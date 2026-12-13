@@ -152,15 +152,20 @@ function hideParts(
 }
 
 function hideCard(card: Element, targets: Targets): void {
+  const explicit = card.matches(explicitCards);
   const allHeadings = queryAll(card, headings);
-  const titles = allHeadings.filter(suggestionHeading);
+  // The short profile title is ambiguous without an identified recommendation widget.
+  const titles = allHeadings.filter(
+    (heading) =>
+      suggestionHeading(heading) ||
+      (explicit && /^Suggested$/i.test(text(heading))),
+  );
   const entries = [
     ...accountParts(card),
     ...queryAll(card, 'a[href]').filter(
       (link) => topicLink(link) || connectLink(link),
     ),
   ];
-  const explicit = card.matches(explicitCards);
   if (explicit) {
     entries.push(
       ...queryAll(card, 'button, [role="button"]').filter(followButton),
@@ -169,18 +174,20 @@ function hideCard(card: Element, targets: Targets): void {
       ),
     );
   }
+  const parts = [...titles, ...entries];
   // Dedicated widgets can include descriptive copy and unlabelled account rows.
+  // Their headings can also contain the widget's dismiss button.
   if (
     titles.length === allHeadings.length &&
     (explicit || !entries.length) &&
     queryAll(card, controls).every((control) =>
-      entries.some((entry) => entry.contains(control)),
+      parts.some((part) => part.contains(control)),
     )
   ) {
     hide(card, targets);
     return;
   }
-  hideParts(card, [...titles, ...entries], targets);
+  hideParts(card, parts, targets);
 }
 
 function adjacentEntries(

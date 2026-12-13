@@ -54,6 +54,8 @@ The December 9, 2026 comparison checked Minimal Twitter 6.6.0 at `f6c4c8282d722a
 
 Home, profile content tabs, and recognized sidebars support nested headings and split rows. An exact suggestion heading anchors classic `UserCell` entries or a modern avatar, same-origin profile link, and Follow action. A final `/i/connect_people` link belongs to the group. In a mixed card, CleanX hides the confirmed parts and preserves adjacent actions such as Edit profile. Dedicated sections and asides with a shallow `h2` also qualify on Notifications, Bookmarks, and History. Follower directories and people search retain their native result rows.
 
+The reported profile panel uses `aside[aria-label="Who to follow"][role="complementary"]`, a “Suggested” heading, and an unlabelled dismiss button nested inside that heading. The short title is recognized only within explicit recommendation widgets. Controls inside recognized headings count as part of the widget, allowing the entire panel and its borders to hide; unrelated controls outside those headings still keep mixed containers visible. Sanitized browser fixtures cover both layouts, delayed insertion, profile content tabs, and restoration of the original dismiss handler.
+
 An accessible-list carousel qualifies through account evidence, a topic label, or a same-origin topic link. Lists timelines and unrelated media carousels stay visible. Ordinary recommendation cards and semantic list items use reversible hide markers. Dedicated virtualized rows, including rows with `role="listitem"`, retain a 1px measured height. Changing a row's contents or destination restores its native presentation when it is reused.
 
 ### Existing layout and feature adapters

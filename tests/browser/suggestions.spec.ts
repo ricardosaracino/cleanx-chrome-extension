@@ -19,12 +19,26 @@ function card(variant: string, id: string): string {
   return `<div id="${id}"><div><div role="heading" aria-level="2">Follower suggestions</div></div>${account(variant, `${id}-account`)}</div>`;
 }
 
+// Sanitized structure of the reported profile panel, including its unlabelled
+// dismiss button inside the heading and its complementary role.
+function suggestedAside(variant: string, id: string): string {
+  return `<div><aside id="${id}" aria-label="Who to follow" role="complementary" style="border-block:1px solid">
+    <div></div>
+    <div><h2 aria-level="2" role="heading"><div></div><div><span>Suggested</span></div><div><div>
+      <button id="${id}-dismiss" role="button" type="button"><div><svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"></path></svg><div><span></span></div></div></button>
+    </div></div></h2></div>
+    <ul role="list"><li role="listitem" tabindex="0" ${variant === 'classic' ? 'data-testid="UserCell"' : ''}>${account('modern', `${id}-user`)}</li></ul>
+    <div></div>
+  </aside></div>`;
+}
+
 async function fixture(variant: string): Promise<string> {
   const recommendations = `<div id="suggestion-cases">
     <section id="nested-card"><div><div><h2>Who to follow</h2></div></div>${account(variant, 'nested-user')}</section>
     ${card(variant, 'aria-card')}
     <section id="topics-card"><div><h3>Topics to follow</h3></div><a href="/i/flow/topics_selector">Pick topics</a></section>
     <section id="suggested-card"><div><h4>Suggested for you</h4></div>${account(variant, 'suggested-user')}</section>
+    ${suggestedAside(variant, 'suggested-aside')}
     <div data-testid="whoToFollow" id="explicit-card">${account(variant, 'explicit-user')}</div>
     <div data-testid="UserRecommendations" id="explicit-recommendations">${account(variant, 'explicit-recommendation-user')}</div>
     <section aria-labelledby="accessible-list-profile"><span hidden id="accessible-list-profile">Accounts</span><div id="reference-carousel" aria-label="Accounts Carousel">${account(variant, 'carousel-user')}</div></section>
@@ -46,6 +60,7 @@ async function fixture(variant: string): Promise<string> {
       document.querySelector('#timeline-cap').insertAdjacentHTML('beforeend', ${JSON.stringify(recommendations)});
       document.querySelector('[data-testid="sidebarColumn"], main ~ aside').insertAdjacentHTML('beforeend', ${JSON.stringify(card(variant, 'sidebar-card'))});
       document.querySelector('#aria-card-account-follow').addEventListener('click', event => { event.currentTarget.textContent = 'Following'; });
+      document.querySelector('#suggested-aside-dismiss').addEventListener('click', () => { document.querySelector('#suggested-aside').remove(); });
     </script></body>`,
   );
 }
@@ -67,6 +82,7 @@ const hiddenCards = [
   'aria-card',
   'topics-card',
   'suggested-card',
+  'suggested-aside',
   'explicit-card',
   'explicit-recommendations',
   'reference-carousel',
@@ -96,6 +112,7 @@ for (const variant of ['classic', 'modern']) {
         },
         `<div id="mixed-actions"><h2>Follower suggestions</h2>${account(variant, 'mixed-entry')}<a href="/i/connect_people">Show more</a><p id="profile-note">Profile controls</p><button id="edit-profile">Edit profile</button></div>
         <section data-testid="UserRecommendations" id="explicit-mixed"><h2>Who to follow</h2><a href="/bob"><span class="x-avatar">B</span>Bob</a><button>Follow</button><button id="explicit-edit">Edit profile</button></section>
+        ${suggestedAside(variant, 'mixed-suggested').replace('</aside>', '<button id="suggested-edit">Edit profile</button></aside>')}
         <div role="list" id="semantic-list"><div role="listitem"><h2>Who to follow</h2></div><div role="listitem">${account(variant, 'semantic-user')}<button id="unrelated-row-action">Edit profile</button></div><div role="listitem"><a href="/i/connect_people">See all</a><button id="unrelated-footer">Help</button></div></div>`,
       );
       const original = await page.locator('#late-root').innerHTML();
@@ -115,6 +132,8 @@ for (const variant of ['classic', 'modern']) {
         '#explicit-mixed h2',
         '#explicit-mixed > a',
         '#explicit-mixed button:first-of-type',
+        '#mixed-suggested h2',
+        '#mixed-suggested-user',
         '#semantic-list h2',
         '#semantic-user',
         '#semantic-list a[href="/i/connect_people"]',
@@ -125,6 +144,7 @@ for (const variant of ['classic', 'modern']) {
         'edit-profile',
         'profile-note',
         'explicit-edit',
+        'suggested-edit',
         'unrelated-row-action',
         'unrelated-footer',
       ]) {
@@ -282,6 +302,8 @@ for (const variant of ['classic', 'modern']) {
       await expect(page.locator('#aria-card-account-follow')).toHaveText(
         'Following',
       );
+      await page.locator('#suggested-aside-dismiss').click();
+      await expect(page.locator('#suggested-aside')).toHaveCount(0);
     } finally {
       await app.close();
     }
@@ -317,6 +339,13 @@ for (const variant of ['classic', 'modern']) {
         card(variant, 'replacement-card'),
       );
       await expect(page.locator('#replacement-card')).toBeHidden();
+      await page.locator('#late-root').evaluate(
+        (root, html) => {
+          root.insertAdjacentHTML('beforeend', html);
+        },
+        suggestedAside(variant, 'late-suggested'),
+      );
+      await expect(page.locator('#late-suggested')).toBeHidden();
       await page.locator('#split-a').evaluate((row) => {
         row.innerHTML =
           '<article id="recycled-post">A newly loaded post</article>';
@@ -365,6 +394,7 @@ for (const variant of ['classic', 'modern']) {
         page.locator('[data-cleanx-collapsed-suggestion]'),
       ).toHaveCount(0);
       await expect(page.locator('#replacement-card')).toBeVisible();
+      await expect(page.locator('#late-suggested-dismiss')).toBeVisible();
     } finally {
       await app.close();
     }
@@ -404,6 +434,7 @@ for (const variant of ['classic', 'modern']) {
         await navigate(page, path);
         await expect(page.locator('#aria-card')).toBeHidden();
         await expect(page.locator('#split-a')).toBeHidden();
+        await expect(page.locator('#suggested-aside')).toBeHidden();
       }
       await openModal(page, '/compose/post', 'url-first');
       await page.locator('#test-modal').evaluate(
@@ -450,6 +481,7 @@ for (const variant of ['classic', 'modern']) {
         .join('');
       const otherCases = `
         <div id="plain-text"><p>Follower suggestions</p>${account(variant, 'plain-user')}</div>
+        <section id="generic-suggested"><h2>Suggested</h2><p>Reading ideas</p></section>
         <div id="mixed-content"><h2>Who to follow</h2>${account(variant, 'mixed-user')}<a id="mixed-footer" href="/i/connect_people">See all</a><h2>Other content</h2><p>Keep this content</p>${account(variant, 'other-account')}</div>
         <div id="mixed-post"><h2>Who to follow</h2>${account(variant, 'mixed-post-user')}<article>Keep this post</article></div>
         <section aria-labelledby="accessible-list-media"><h2 id="accessible-list-media">Photos</h2><div id="media-carousel" aria-label="Media Carousel"><button>Next photo</button></div></section>
@@ -468,6 +500,7 @@ for (const variant of ['classic', 'modern']) {
       for (const id of [
         ...protectedCases.map(([id]) => id),
         'plain-text',
+        'generic-suggested',
         'mixed-content',
         'mixed-post',
         'other-account',
