@@ -15,9 +15,11 @@ import {
 import { suggestionTargets } from './suggestions.ts';
 
 function isTrends(section: Element): boolean {
+
   if (section.querySelector('section')) {
     return false;
   }
+
   if (
     section.matches(selectors.trends) ||
     /^(Trends for you|What’s happening|What's happening|Trending)$/i.test(
@@ -26,14 +28,14 @@ function isTrends(section: Element): boolean {
   ) {
     return true;
   }
+
   const links = queryAll(section, 'a[href]').map(localLinkUrl);
+
   return (
     /^\/explore\/?$/.test(links.at(-1)?.pathname ?? '') &&
     links.some(
       (url) =>
-        url &&
-        /^\/search\/?$/.test(url.pathname) &&
-        url.searchParams.get('src') === 'trend_click',
+        url && /^\/search\/?$/.test(url.pathname) && url.searchParams.get('src') === 'trend_click',
     )
   );
 }
@@ -42,11 +44,10 @@ const nonPostActions =
   '[data-testid="tweetText"], .whitespace-pre-wrap, [data-testid="UserDescription"], [data-profile-bio], [data-testid="UserProfileHeader_Items"], p, blockquote, nav, [role="dialog"], [role="menu"], form, [contenteditable="true"]';
 
 function boostButtonTargets(primary: Element, targets: Targets): void {
-  for (const button of queryAll(
-    primary,
-    `:is(${selectors.posts}) :is(button, [role="button"])`,
-  )) {
+
+  for (const button of queryAll(primary, `:is(${selectors.posts}) :is(button, [role="button"])`)) {
     const label = button.getAttribute('aria-label') ?? button.textContent;
+
     if (
       label?.trim().toLowerCase() !== 'boost' ||
       button.closest(
@@ -55,10 +56,12 @@ function boostButtonTargets(primary: Element, targets: Targets): void {
     ) {
       continue;
     }
+
     // Boost has no test ID. Its row also contains the post's nested More button.
     const menu = button.parentElement?.querySelector(
       '[data-testid="caret"], [data-slot="xds-menu-trigger"]',
     );
+
     if (menu && !button.contains(menu)) {
       mark(targets, button);
     }
@@ -66,6 +69,7 @@ function boostButtonTargets(primary: Element, targets: Targets): void {
 }
 
 function statisticKind(link: Element): string | null {
+
   return (
     /^\/[\w]{1,15}\/status\/\d+\/(likes|retweets(?:\/with_comments)?|quotes|analytics)\/?$/.exec(
       localLinkPath(link),
@@ -73,22 +77,19 @@ function statisticKind(link: Element): string | null {
   );
 }
 
-function statisticTargets(
-  primary: Element,
-  settings: Settings,
-  targets: Targets,
-): void {
+function statisticTargets(primary: Element, settings: Settings, targets: Targets): void {
+
   for (const link of queryAll(primary, 'a[href*="/status/"]')) {
     if (link.closest(nonPostActions)) {
       continue;
     }
+
     const kind = statisticKind(link);
+
     if (
       (settings.hideLikeCount && kind === 'likes') ||
       (settings.hideRepostCount &&
-        (kind === 'retweets' ||
-          kind === 'retweets/with_comments' ||
-          kind === 'quotes'))
+        (kind === 'retweets' || kind === 'retweets/with_comments' || kind === 'quotes'))
     ) {
       mark(targets, link);
     }
@@ -96,6 +97,7 @@ function statisticTargets(
 }
 
 function viewCountTargets(document: Document, targets: Targets): void {
+
   for (const action of queryAll(
     document,
     `[data-engagement-action="analytics"], [data-engagement-action="views"],
@@ -106,6 +108,7 @@ function viewCountTargets(document: Document, targets: Targets): void {
     if (action.closest(nonPostActions)) {
       continue;
     }
+
     if (
       action.matches('[data-engagement-action="generic"]') &&
       !action.querySelector(
@@ -114,37 +117,42 @@ function viewCountTargets(document: Document, targets: Targets): void {
     ) {
       continue;
     }
+
     if (action.matches('a')) {
       if (statisticKind(action) !== 'analytics') {
         continue;
       }
+
       // Post details put views beside the timestamp, outside the action group.
       const separator = action.previousElementSibling;
-      if (
-        separator?.matches('[aria-hidden="true"]') &&
-        separator.textContent?.trim() === '·'
-      ) {
+
+      if (separator?.matches('[aria-hidden="true"]') && separator.textContent?.trim() === '·') {
         mark(targets, separator);
       }
+
       // Modern X wraps the analytics link in a flex item. Collapse that item
       // only when it contains no other action, so it cannot leave an empty gap.
       const parent = action.parentElement;
+
       if (
         parent?.matches('div') &&
         parent.parentElement?.matches('[role="group"]') &&
-        parent.querySelectorAll('a, button, [role="button"], [role="link"]')
-          .length === 1
+        parent.querySelectorAll('a, button, [role="button"], [role="link"]').length === 1
       ) {
         mark(targets, parent);
+
         continue;
       }
     }
+
     mark(targets, action);
   }
 }
 
 function homeTabRow(tablist: Element, primary: Element): Element {
+
   const horizontal = tablist.closest('[data-orientation="horizontal"]');
+
   if (
     horizontal &&
     primary.contains(horizontal) &&
@@ -152,9 +160,10 @@ function homeTabRow(tablist: Element, primary: Element): Element {
   ) {
     return horizontal;
   }
+
   if (tablist.matches('[data-testid="ScrollSnap-List"]')) {
-    const row = tablist.closest('nav[role="navigation"]')?.parentElement
-      ?.parentElement;
+    const row = tablist.closest('nav[role="navigation"]')?.parentElement?.parentElement;
+
     if (
       row?.matches('div') &&
       row !== primary &&
@@ -164,6 +173,7 @@ function homeTabRow(tablist: Element, primary: Element): Element {
       return row;
     }
   }
+
   return tablist;
 }
 
@@ -173,28 +183,25 @@ export function timelineTargets(
   targets: Targets,
   page: PageContext,
 ): void {
+
   const primary = primaryColumn(document);
+
   const home = isHome(page.pathname);
+
   const layoutAllowed = allowsMinimalLayout(page.pathname);
+
   if (primary) {
     contentWidthTargets(primary, settings, targets, page);
-    if (
-      (settings.minimalLayout || settings.hideTimelineBorders) &&
-      layoutAllowed
-    ) {
+
+    if ((settings.minimalLayout || settings.hideTimelineBorders) && layoutAllowed) {
       mark(targets, primary, 'primary');
-      mark(
-        targets,
-        primary.closest('div[class*="--x-main-column-width:"]'),
-        'frame',
-      );
+      mark(targets, primary.closest('div[class*="--x-main-column-width:"]'), 'frame');
     }
+
     if (settings.minimalLayout && layoutAllowed) {
       mark(
         targets,
-        primary.matches('main')
-          ? primary.parentElement
-          : primary.closest('main'),
+        primary.matches('main') ? primary.parentElement : primary.closest('main'),
         'layout',
       );
       mark(
@@ -205,17 +212,15 @@ export function timelineTargets(
         'columns',
       );
     }
+
     if (settings.hideTimelineTabs && home) {
       queryAll(primary, '[role="tablist"]')
-        .filter(
-          (el) => !el.closest('article, [role="dialog"], [role="menu"], form'),
-        )
+        .filter((el) => !el.closest('article, [role="dialog"], [role="menu"], form'))
         .forEach((el) => mark(targets, homeTabRow(el, primary)));
     }
+
     if (settings.hidePostBorders) {
-      queryAll(primary, selectors.posts).forEach((el) =>
-        mark(targets, el, 'post'),
-      );
+      queryAll(primary, selectors.posts).forEach((el) => mark(targets, el, 'post'));
       queryAll(primary, 'li[data-index] > *')
         .filter(
           (el) =>
@@ -230,9 +235,11 @@ export function timelineTargets(
         .filter((el) => !el.closest('article'))
         .forEach((el) => mark(targets, el, 'post-separator'));
     }
+
     if (settings.hideLikeCount || settings.hideRepostCount) {
       statisticTargets(primary, settings, targets);
     }
+
     if (settings.hideBoostButton) {
       boostButtonTargets(primary, targets);
     }
@@ -242,57 +249,62 @@ export function timelineTargets(
     if (sidebar.closest('dialog, [role="dialog"], [role="menu"]')) {
       continue;
     }
+
     const search = sidebar.querySelector(selectors.sidebarSearch);
+
     if (settings.hideSearch) {
       mark(targets, search);
     }
+
     if (settings.transparentSearch) {
       mark(targets, search, 'search');
     }
+
     if (settings.minimalLayout && layoutAllowed) {
       mark(targets, sidebar, 'sidebar');
+
       if (!settings.hideSearch) {
         mark(targets, search, 'float-search');
       }
+
       if (settings.trendsOnHome && home && !settings.hideTrends) {
         queryAll(sidebar, 'section')
           .filter(isTrends)
           .forEach((el) => mark(targets, el, 'float-trends'));
       }
     }
+
     if (settings.hideTrends) {
       queryAll(sidebar, 'section')
         .filter(isTrends)
         .forEach((el) => mark(targets, el));
     }
   }
+
   if (settings.hideTrends) {
-    queryAll(document, '[data-testid="trend"]').forEach((el) =>
-      mark(targets, el),
-    );
+    queryAll(document, '[data-testid="trend"]').forEach((el) => mark(targets, el));
   }
+
   if (settings.hidePromoted) {
     // placementTracking also wraps ordinary videos. Only an enclosing promoted article identifies an ad.
     queryAll(
       document,
       '[data-testid="placementTracking"]:has(article), [data-promoted="true"], article[aria-label="Advertisement"], article[aria-label="Promoted post"]',
     ).forEach((el) => {
+
       const cell = el.closest('li[data-index], [data-testid="cellInnerDiv"]');
+
       mark(targets, cell ?? el, cell ? 'collapsed-ad' : 'hidden');
     });
-    queryAll(document, selectors.promotedRow).forEach((row) =>
-      mark(targets, row, 'collapsed-ad'),
-    );
+    queryAll(document, selectors.promotedRow).forEach((row) => mark(targets, row, 'collapsed-ad'));
   }
+
   if (settings.hideSuggestions) {
     suggestionTargets(document, targets, page);
   }
 
   const actions: Array<[keyof Settings, string]> = [
-    [
-      'hideReplyCount',
-      '[data-testid="reply"], [data-engagement-action="reply"]',
-    ],
+    ['hideReplyCount', '[data-testid="reply"], [data-engagement-action="reply"]'],
     [
       'hideRepostCount',
       '[data-testid="retweet"], [data-testid="unretweet"], [data-engagement-action="repost"], [data-engagement-action="retweet"]',
@@ -306,57 +318,72 @@ export function timelineTargets(
       '[data-testid="bookmark"], [data-testid="removeBookmark"], [data-engagement-action="bookmark"]',
     ],
   ];
+
   for (const [key, selector] of actions) {
     if (settings[key]) {
-      queryAll(document, selector).forEach((el) =>
-        hideNumericText(el, targets),
-      );
+      queryAll(document, selector).forEach((el) => hideNumericText(el, targets));
     }
   }
+
   if (settings.hideViewCount) {
     viewCountTargets(document, targets);
   }
 }
 
 export class FollowingController {
+
   private lastHome = false;
+
   private attempted = false;
 
   reset(): void {
+
     this.attempted = false;
     this.lastHome = false;
   }
 
   userSelected(): void {
+
     this.attempted = true;
   }
 
   reconcile(document: Document): void {
+
     const home = isHome(location.pathname);
+
     if (home !== this.lastHome) {
       this.attempted = false;
     }
+
     this.lastHome = home;
+
     if (!home || this.attempted) {
       return;
     }
+
     const primary = document.querySelector(selectors.primary);
+
     const tab =
       primary &&
       queryAll(primary, '[role="tablist"] [role="tab"]').find((el) => {
+
         const name = (el.getAttribute('aria-label') ?? el.textContent ?? '')
           .replace(/\s+/g, '')
           .toLowerCase();
+
         return (
           el.getAttribute('data-testid') === 'FollowingTab' ||
           name === 'following' ||
           name === 'followingfollowing'
         );
       });
+
     if (!(tab instanceof HTMLElement)) {
       return;
     }
+
     this.attempted = true;
+
     if (tab.getAttribute('aria-selected') !== 'true') {
       tab.click();
     }

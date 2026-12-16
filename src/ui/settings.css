@@ -29,12 +29,7 @@ body[data-surface='popup'] {
 }
 
 body[data-surface='options'] {
-  background: radial-gradient(
-      ellipse at 50% 0,
-      rgba(29, 161, 242, 0.07),
-      transparent 40%
-    )
-    #0b0f14;
+  background: radial-gradient(ellipse at 50% 0, rgba(29, 161, 242, 0.07), transparent 40%) #0b0f14;
   min-height: 100vh;
 }
 
@@ -47,10 +42,21 @@ button,
 a,
 input {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button {
+  color: inherit;
   cursor: pointer;
+}
+
+a {
+  color: #68c5ff;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
 }
 
 button:disabled,
@@ -64,25 +70,6 @@ a:focus-visible,
 input:focus-visible {
   outline: 2px solid #77caff;
   outline-offset: 4px;
-}
-
-button,
-a,
-input {
-  touch-action: manipulation;
-}
-
-a {
-  color: #68c5ff;
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-button {
-  color: inherit;
 }
 
 .app-shell {
@@ -150,6 +137,29 @@ h1 span {
   height: 20px;
   flex: none;
   vertical-align: middle;
+}
+
+.nav-glyph > .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.footer-actions .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.welcome > span > .icon {
+  color: #65bbed;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+}
+
+.section-header h2 .icon {
+  width: 16px;
+  height: 16px;
+  color: #83bfe4;
 }
 
 .icon-button {
@@ -260,13 +270,6 @@ h1 span {
   display: none;
 }
 
-.welcome > span > .icon {
-  color: #65bbed;
-  width: 17px;
-  height: 17px;
-  margin-top: 2px;
-}
-
 .welcome strong {
   font-size: calc(11px * var(--ui-font-scale));
   color: #bbcbd8;
@@ -298,12 +301,6 @@ h1 span {
   align-items: center;
   gap: 8px;
   letter-spacing: 0.1px;
-}
-
-.section-header h2 .icon {
-  width: 16px;
-  height: 16px;
-  color: #83bfe4;
 }
 
 .section-note {
@@ -467,11 +464,6 @@ input[type='range'] {
     border-color 0.15s;
 }
 
-.nav-glyph > .icon {
-  width: 20px;
-  height: 20px;
-}
-
 .nav-toggle:hover .nav-glyph {
   border-color: #7c9ab2;
   background: #243748;
@@ -572,10 +564,6 @@ input[type='range'] {
   grid-template-columns: repeat(3, 1fr);
 }
 
-.profile-default .profile-intro {
-  margin: 10px 0 0;
-}
-
 .segment input {
   position: absolute;
   opacity: 0;
@@ -613,6 +601,10 @@ input[type='range'] {
   line-height: 1.7;
 }
 
+.profile-default .profile-intro {
+  margin: 10px 0 0;
+}
+
 .profile-details {
   margin-top: 12px;
 }
@@ -640,11 +632,6 @@ footer {
   align-items: center;
   font-size: calc(10px * var(--ui-font-scale));
   color: var(--muted);
-}
-
-.footer-actions .icon {
-  width: 12px;
-  height: 12px;
 }
 
 .text-button {

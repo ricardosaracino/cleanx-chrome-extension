@@ -1,10 +1,26 @@
+# Dependencies, generated output, and caches
 node_modules/
+coverage/
 dist/
 release/
 test-results/
 playwright-report/
 .cache/
 .idea/
+tmp/
 *.log
+
+# Managed by npm or third parties
 package-lock.json
 assets/licenses/
+
+# Keep HTML whitespace as written
+*.html
+
+# Preserve test spacing while ESLint checks the code
+*.spec.*
+*.test.*
+!tsconfig.spec.json
+test/
+tests/
+__tests__/

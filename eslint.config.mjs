@@ -1,27 +1,32 @@
 import js from '@eslint/js';
+import html from '@html-eslint/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';
-import prettier from 'eslint-config-prettier/flat';
-import simpleImportSort from 'eslint-plugin-simple-import-sort';
+import prettier from 'eslint-plugin-prettier/recommended';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+
+const codeFiles = ['**/*.{js,mjs,cjs,ts,mts,cts}'];
+
+const testFiles = ['**/*.{spec,test}.*', '**/{test,tests,__tests__}/**'];
 
 export default defineConfig(
   globalIgnores([
     '**/node_modules/**',
+    'coverage/**',
     'dist/**',
     'release/**',
     'test-results/**',
     'playwright-report/**',
     '.cache/**',
     '.idea/**',
+    'tmp/**',
   ]),
   {
-    files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],
+    files: codeFiles,
     extends: [js.configs.recommended],
-    plugins: { 'simple-import-sort': simpleImportSort },
     rules: {
-      'simple-import-sort/imports': 'error',
       'no-duplicate-imports': 'error',
+      curly: ['error', 'all'],
     },
   },
   {
@@ -54,9 +59,26 @@ export default defineConfig(
       globals: { chrome: 'readonly', document: 'readonly', window: 'readonly' },
     },
   },
-  prettier,
   {
-    files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],
-    rules: { curly: ['error', 'all'] },
+    files: codeFiles,
+    ignores: testFiles,
+    extends: [prettier],
+  },
+  {
+    files: ['src/**/*.html'],
+    language: 'html/html',
+    extends: [html.configs.recommended],
+    rules: {
+      // Keep HTML spacing intact while checking attributes and accessibility.
+      'html/attrs-newline': 'off',
+      'html/element-newline': 'off',
+      'html/indent': 'off',
+      'html/no-extra-spacing-tags': 'off',
+      'html/require-closing-tags': ['error', { selfClosing: 'always' }],
+      'html/require-input-label': 'error',
+      'html/no-positive-tabindex': 'error',
+      'html/no-nested-interactive': 'error',
+      'html/no-aria-hidden-on-focusable': 'error',
+    },
   },
 );

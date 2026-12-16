@@ -4,6 +4,7 @@ import type { NavigationId } from '../shared/settings.ts';
 // replaced. Scope modern asides to the known page grid, never arbitrary portals.
 const classicMain =
   'html:not([data-app-version]) main[role="main"]:not([class*="--x-main-column-width"])';
+
 export const pageShell = {
   classicMain,
   classicWrappers: `${classicMain} div:has([data-testid="primaryColumn"])`,
@@ -53,10 +54,12 @@ const reserved = new Set([
 ]);
 
 export function isProfilePath(pathname: string): boolean {
+
   const match =
     /^\/([a-zA-Z0-9_]{1,15})(?:\/(all|with_replies|media|highlights|articles|likes|reposts|followers|following|verified_followers|followers_you_follow|affiliates))?\/?$/.exec(
       pathname,
     );
+
   return !!match?.[1] && !reserved.has(match[1].toLowerCase());
 }
 
@@ -66,17 +69,17 @@ export const isProfileContent = (pathname: string) =>
     pathname,
   );
 
-export const isHome = (pathname: string) =>
-  pathname === '/home' || pathname === '/';
-export const isSearch = (pathname: string) =>
-  /^\/search(?:\/|$)/.test(pathname);
+export const isHome = (pathname: string) => pathname === '/home' || pathname === '/';
+
+export const isSearch = (pathname: string) => /^\/search(?:\/|$)/.test(pathname);
+
 export const allowsContentWidth = (pathname: string) =>
-  !/^\/(?:messages|settings|compose|i\/(?:chat|grok|flow))(?:\/|$)/.test(
-    pathname,
-  );
+  !/^\/(?:messages|settings|compose|i\/(?:chat|grok|flow))(?:\/|$)/.test(pathname);
+
 export const allowsMinimalLayout = allowsContentWidth;
 
 export function primaryColumn(document: Document): Element | null {
+
   return (
     queryAll(document, selectors.primary).find(
       (element) => !element.closest('dialog, [role="dialog"], [role="menu"]'),
@@ -96,13 +99,13 @@ const navPaths: Record<Exclude<NavigationId, 'profile'>, RegExp> = {
   grok: /^\/i\/grok(?:\/|$)/,
   premium:
     /^\/(?:i\/(?:premium(?:_sign_up)?|verified-choose|verified-get-verified)|settings\/premium)(?:\/|$)/,
-  creatorStudio:
-    /^\/i\/(?:creator-studio|creator_studio|creatorstudio|creators|studio)(?:\/|$)/,
+  creatorStudio: /^\/i\/(?:creator-studio|creator_studio|creatorstudio|creators|studio)(?:\/|$)/,
   jobs: /^\/(?:i\/)?jobs(?:\/|$)/,
   articles: /^\/(?:compose\/articles|i\/articles)(?:\/|$)/,
   topics: /^(?:\/i\/topics|\/[\w]+\/topics)(?:\/|$)/,
   verifiedOrgs: /^\/i\/(?:verified-orgs|organizations)(?:\/|$)/,
 };
+
 const testIds: Record<string, NavigationId> = {
   AppTabBar_Home_Link: 'home',
   AppTabBar_Explore_Link: 'explore',
@@ -121,42 +124,47 @@ export function matchNavigation(
   testId: string,
   profileIcon: boolean,
 ): NavigationId | null {
+
   if (testIds[testId]) {
     return testIds[testId];
   }
+
   if (profileIcon) {
     return 'profile';
   }
+
   const normalizedLabel = label.trim().toLowerCase().replace(/\s+/g, ' ');
+
   // Exact labels cover overflow actions without URLs, without matching user-authored text.
-  if (
-    normalizedLabel === 'creator studio' ||
-    normalizedLabel === 'creator studiocreator studio'
-  ) {
+  if (normalizedLabel === 'creator studio' || normalizedLabel === 'creator studiocreator studio') {
     return 'creatorStudio';
   }
+
   if (normalizedLabel === 'calls' || normalizedLabel === 'callscalls') {
     return 'calls';
   }
-  if (
-    pathname === '/i/chat' &&
-    new URLSearchParams(search).get('tab') === 'calls'
-  ) {
+
+  if (pathname === '/i/chat' && new URLSearchParams(search).get('tab') === 'calls') {
     return 'calls';
   }
+
   for (const [id, pattern] of Object.entries(navPaths)) {
     if (pattern.test(pathname)) {
       return id as NavigationId;
     }
   }
+
   return null;
 }
 
 export function navigationId(element: Element): NavigationId | null {
+
   const url = localLinkUrl(element);
+
   if (!url && element.getAttribute('href')) {
     return null;
   }
+
   return matchNavigation(
     url?.pathname ?? '',
     url?.search ?? '',
@@ -167,61 +175,70 @@ export function navigationId(element: Element): NavigationId | null {
 }
 
 export function queryAll(scope: ParentNode, selector: string): Element[] {
+
   return Array.from(scope.querySelectorAll(selector));
 }
 
 export function localLinkUrl(link: Element): URL | null {
+
   const href = link.getAttribute('href');
+
   if (!href) {
     return null;
   }
+
   try {
+
     const url = new URL(href, location.origin);
+
     return url.origin === location.origin ? url : null;
+
   } catch {
+
     return null;
   }
 }
 
 export function localLinkPath(link: Element): string {
+
   return localLinkUrl(link)?.pathname ?? '';
 }
 
 export function profileScopes(document: Document, pathname: string): Element[] {
+
   const scopes = new Set(queryAll(document, selectors.hoverCards));
+
   // Some X rollouts render user previews through a generic popover surface. Require profile-specific
   // links and an avatar before treating a popup as a profile, and never touch an editing form.
   queryAll(
     document,
     '[data-slot="xds-popover-surface"], [data-slot="xds-popover-content"], [role="tooltip"], [role="dialog"]',
   ).forEach((popup) => {
-    if (
-      popup.querySelector('input, textarea, form, [contenteditable="true"]')
-    ) {
+
+    if (popup.querySelector('input, textarea, form, [contenteditable="true"]')) {
       return;
     }
+
     if (
       popup.querySelector(
         '.x-avatar, [data-slot="xds-avatar"], [data-testid^="UserAvatar"], img[src*="profile_images"]',
       ) &&
       queryAll(popup, 'a[href]').some((link) => {
+
         const path = localLinkPath(link);
-        return (
-          isProfilePath(path) &&
-          /\/(following|followers|verified_followers)\/?$/.test(path)
-        );
+
+        return isProfilePath(path) && /\/(following|followers|verified_followers)\/?$/.test(path);
       })
     ) {
       scopes.add(popup);
     }
   });
+
   if (isProfilePath(pathname)) {
     const primary = primaryColumn(document);
+
     if (primary) {
-      queryAll(
-        primary,
-        `${selectors.modernProfile}, [data-testid="profile-header"]`,
-      )
+      queryAll(primary, `${selectors.modernProfile}, [data-testid="profile-header"]`)
         .filter(
           (scope) =>
             !scope.closest(
@@ -233,6 +250,7 @@ export function profileScopes(document: Document, pathname: string): Element[] {
         primary,
         '[data-testid="UserProfileHeader_Items"], [data-testid="UserDescription"], [data-testid="UserName"], [data-testid="UserProfessionalCategory"]',
       ).forEach((anchor) => {
+
         if (
           !anchor.closest(
             'article, [data-testid="tweet"], [data-testid="UserCell"], [role="dialog"]',
@@ -244,10 +262,8 @@ export function profileScopes(document: Document, pathname: string): Element[] {
       });
     }
   }
+
   return [...scopes].filter(
-    (scope) =>
-      !scope.closest(
-        'article, [data-testid="tweet"], form, [contenteditable="true"]',
-      ),
+    (scope) => !scope.closest('article, [data-testid="tweet"], form, [contenteditable="true"]'),
   );
 }

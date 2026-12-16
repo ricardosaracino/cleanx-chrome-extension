@@ -69,9 +69,11 @@ npm run package
 npm run screenshots
 ```
 
-`npm run check` checks Prettier formatting, ESLint, TypeScript, and unit tests. Run `npm run lint:fix` followed by `npm run format` to apply lint fixes and formatting, then run `npm run check` again. Use `npm run lint` or `npm run format:check` for individual checks. Formatting follows `.editorconfig`, with LF line endings and preserved Markdown prose wrapping.
+`npm run check` runs Prettier, ESLint, Stylelint, TypeScript, and the unit tests. Use `npm run lint:app` for JavaScript, TypeScript, and HTML, or `npm run lint:styles` for CSS. Run `npm run lint:fix` followed by `npm run format` to apply fixes across the project.
 
-The development compiler is pinned to TypeScript 6.0.3 for compatibility with typescript-eslint. Linting covers JavaScript and TypeScript; Prettier also formats HTML, CSS, JSON, and Markdown. Generated files, caches, IDE files, the npm lockfile, and third-party licenses are excluded from formatting.
+CleanX follows [Snap Copy’s formatting conventions](https://github.com/ricardosaracino/snap-copy). EditorConfig sets two-space indentation and LF line endings. Prettier targets 100 columns, sorts and merges TypeScript imports, and uses `scripts/block-spacing.cjs` for block spacing and braces. ESLint enforces the same formatting on application code and scripts. HTML and test files keep their existing spacing while ESLint checks the extension pages and test code. Generated files, caches, IDE files, the npm lockfile, and third-party licenses are excluded from formatting.
+
+The development compiler is pinned to TypeScript 6.0.3 for compatibility with typescript-eslint.
 
 `npm run dev` watches TypeScript. Restart it after changing static HTML, CSS, fonts, or the manifest. Reload the extension in Chrome and refresh X after rebuilding content scripts. `npm run package` validates the production manifest, resource paths, icons, and ZIP, and writes `release/cleanx-0.1.5.zip` with a SHA-256 checksum. Build output and local IDE files are ignored by Git.
 

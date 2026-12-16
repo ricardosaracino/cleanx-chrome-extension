@@ -3,8 +3,11 @@ import { mark, type Targets } from './effects.ts';
 import { grokIcons } from './grok.ts';
 import { queryAll } from './selectors.ts';
 
+
 const grokIdentity = `${grokIcons}, [data-testid="GrokDrawerButton"], [data-grok-launcher], [aria-label="Grok" i], [aria-label="Open Grok" i], [aria-label="Ask Grok" i]`;
+
 const windows = '[data-slot="xds-dock-window"], [data-testid="GrokDrawer"]';
+
 const protectedContent =
   'main, article, nav, header[role="banner"], [data-rail-overflow], [role="menu"], [role="dialog"], [role="tooltip"]';
 
@@ -13,21 +16,17 @@ function isGrok(element: Element): boolean {
 }
 
 function isOpen(window: Element): boolean {
-  if (
-    window.matches(
-      '[data-state="open"], [data-expanded="true"], [aria-expanded="true"]',
-    )
-  ) {
+
+  if (window.matches('[data-state="open"], [data-expanded="true"], [aria-expanded="true"]')) {
     return true;
   }
-  if (
-    window.matches(
-      '[data-closed], [data-state="closed"], [aria-expanded="false"]',
-    )
-  ) {
+
+  if (window.matches('[data-closed], [data-state="closed"], [aria-expanded="false"]')) {
     return false;
   }
+
   const header = window.querySelector('[data-testid="GrokDrawerHeader"]');
+
   return (
     !!window.querySelector(
       'textarea, [contenteditable="true"], [role="log"], [role="dialog"], [data-testid="GrokDrawerContent"], [data-slot="xds-dock-content"], [data-slot="xds-dock-body"], [aria-expanded="true"]',
@@ -42,14 +41,21 @@ function floatingContainer(control: Element): Element | null {
     node = node.parentElement
   ) {
     const style = getComputedStyle(node);
+
     if (style.position !== 'fixed') {
       continue;
     }
+
     const rect = node.getBoundingClientRect();
+
     const width = rect.width || parseFloat(style.width);
+
     const height = rect.height || parseFloat(style.height);
+
     const right = parseFloat(style.right);
+
     const bottom = parseFloat(style.bottom);
+
     if (
       right >= 0 &&
       right <= 80 &&
@@ -60,34 +66,37 @@ function floatingContainer(control: Element): Element | null {
     ) {
       return node;
     }
+
     return null;
   }
+
   return null;
 }
 
-export function dockTargets(
-  document: Document,
-  settings: Settings,
-  targets: Targets,
-): void {
+export function dockTargets(document: Document, settings: Settings, targets: Targets): void {
+
   for (const window of queryAll(document, windows)) {
     if (isOpen(window)) {
       continue;
     }
+
     const legacy = window.matches('[data-testid="GrokDrawer"]');
+
     const launcher = window.querySelector(
-      legacy
-        ? '[data-testid="GrokDrawerHeader"]'
-        : '[data-slot="xds-dock-launcher"]',
+      legacy ? '[data-testid="GrokDrawerHeader"]' : '[data-slot="xds-dock-launcher"]',
     );
+
     if (!launcher) {
       continue;
     }
+
     mark(targets, window, 'dock-launcher');
+
     if (settings.hideGrokDrawer && (legacy || isGrok(launcher))) {
       mark(targets, window);
     }
   }
+
   // Keep clearance for other collapsed dock controls as well as Grok.
   for (const launcher of queryAll(
     document,
@@ -97,31 +106,36 @@ export function dockTargets(
       mark(targets, launcher, 'dock-launcher');
     }
   }
+
   for (const identity of queryAll(document, grokIdentity)) {
     const control = identity.closest(
       'button, a, [role="button"], [data-slot="xds-dock-launcher"], [data-grok-launcher]',
     );
+
     if (!control || control.closest(windows)) {
       continue;
     }
-    const launcher = control.closest(
-      '[data-slot="xds-dock-launcher"], [data-grok-launcher]',
-    );
+
+    const launcher = control.closest('[data-slot="xds-dock-launcher"], [data-grok-launcher]');
+
     const dock = control.closest('[data-slot="xds-dock"]');
+
     if (
       isOpen(control) ||
-      control.closest(
-        '[data-slot="xds-dock-content"], [data-slot="xds-dock-body"]',
-      )
+      control.closest('[data-slot="xds-dock-content"], [data-slot="xds-dock-body"]')
     ) {
       continue;
     }
+
     if (!dock && control.closest(protectedContent)) {
       continue;
     }
+
     const target = launcher ?? (dock ? control : floatingContainer(control));
+
     if (target) {
       mark(targets, target, 'dock-launcher');
+
       if (settings.hideGrokDrawer) {
         mark(targets, target);
       }

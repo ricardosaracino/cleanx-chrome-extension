@@ -1,0 +1,17 @@
+{
+  "extends": ["stylelint-config-recommended"],
+  "ignoreFiles": [
+    "node_modules/**",
+    "coverage/**",
+    "dist/**",
+    "release/**",
+    "test-results/**",
+    "playwright-report/**",
+    ".cache/**",
+    ".idea/**",
+    "tmp/**"
+  ],
+  "rules": {
+    "no-empty-source": null
+  }
+}

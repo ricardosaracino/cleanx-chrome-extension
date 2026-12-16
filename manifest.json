@@ -28,11 +28,7 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://x.com/*",
-        "https://twitter.com/*",
-        "https://mobile.twitter.com/*"
-      ],
+      "matches": ["https://x.com/*", "https://twitter.com/*", "https://mobile.twitter.com/*"],
       "js": ["content.js"],
       "run_at": "document_start"
     }
@@ -40,11 +36,7 @@
   "web_accessible_resources": [
     {
       "resources": ["fonts/*.woff2"],
-      "matches": [
-        "https://x.com/*",
-        "https://twitter.com/*",
-        "https://mobile.twitter.com/*"
-      ]
+      "matches": ["https://x.com/*", "https://twitter.com/*", "https://mobile.twitter.com/*"]
     }
   ],
   "content_security_policy": {
