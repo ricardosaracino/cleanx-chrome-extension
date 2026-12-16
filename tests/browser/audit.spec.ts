@@ -511,6 +511,51 @@ for (const variant of ['classic', 'modern']) {
     });
   });
 
+  test(`${variant}: view counts hide the analytics link and dot beside a post timestamp`, async () => {
+    await withFixture(variant, '/alice/status/123', async (page, settings) => {
+      await page.locator('#post [role="group"]').evaluate((group) => {
+        group.insertAdjacentHTML(
+          'beforebegin',
+          `<div id="post-metadata">
+            <div><a href="/alice/status/123"><time>12:00 PM · Jan 1, 2026</time></a></div>
+            <div aria-hidden="true"><span>·</span></div>
+            <a href="/alice/status/123/analytics" role="link">
+              <div><span data-testid="app-text-transition-container">12.3K</span></div> <span>Views</span>
+            </a>
+          </div>
+          <div data-testid="tweetText"><a href="/alice/status/123/analytics">Shared link</a></div>`,
+        );
+      });
+      const row = page.locator('#post-metadata');
+      const views = row.locator('a[href*="/analytics"]');
+      const dot = row.locator('[aria-hidden="true"]');
+      await expect(views).toBeVisible();
+      await expect(dot).toBeVisible();
+      await setPreferences(settings, { hideViewCount: true });
+      await expect(views).toBeHidden();
+      await expect(dot).toBeHidden();
+      await expect(row.locator('time')).toBeVisible();
+      await expect(page.getByText('Shared link')).toBeVisible();
+      await views.evaluate((link) => {
+        link.setAttribute(
+          'href',
+          'https://example.org/alice/status/123/analytics',
+        );
+      });
+      await expect(views).toBeVisible();
+      await expect(dot).toBeVisible();
+      await views.evaluate((link) => {
+        link.setAttribute('href', '/alice/status/123/analytics/?source=post');
+      });
+      await replaceNative(page, '#post-metadata');
+      await expect(views).toBeHidden();
+      await expect(dot).toBeHidden();
+      await setPreferences(settings, { hideViewCount: false });
+      await expect(views).toBeVisible();
+      await expect(dot).toBeVisible();
+    });
+  });
+
   test(`${variant}: count controls cover modern view actions and post statistics independently`, async () => {
     await withFixture(variant, '/alice/status/123', async (page, settings) => {
       await page.evaluate(() => {

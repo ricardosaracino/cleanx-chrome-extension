@@ -74,7 +74,10 @@ function statisticTargets(
 function viewCountTargets(document: Document, targets: Targets): void {
   for (const action of queryAll(
     document,
-    '[data-engagement-action="analytics"], [data-engagement-action="views"], [role="group"] > [data-engagement-action="generic"], [role="group"] a[href*="/analytics"]',
+    `[data-engagement-action="analytics"], [data-engagement-action="views"],
+     [role="group"] > [data-engagement-action="generic"],
+     [role="group"] a[href*="/analytics"],
+     :is(${selectors.posts}) :has(time) > a[href*="/analytics"]`,
   )) {
     if (action.closest(nonStatistics)) {
       continue;
@@ -90,6 +93,14 @@ function viewCountTargets(document: Document, targets: Targets): void {
     if (action.matches('a')) {
       if (statisticKind(action) !== 'analytics') {
         continue;
+      }
+      // Post details put views beside the timestamp, outside the action group.
+      const separator = action.previousElementSibling;
+      if (
+        separator?.matches('[aria-hidden="true"]') &&
+        separator.textContent?.trim() === '·'
+      ) {
+        mark(targets, separator);
       }
       // Modern X wraps the analytics link in a flex item. Collapse that item
       // only when it contains no other action, so it cannot leave an empty gap.
