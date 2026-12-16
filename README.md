@@ -19,7 +19,7 @@ Every customization starts off. The master switch enables the extension without 
 
 | Section         | Available controls                                                                                                                                                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Timeline        | Minimal layout, 600–1000px width, Following preference, trends, individual engagement counts, ads, suggestions, Home tabs, timeline and post borders                                                      |
+| Timeline        | Minimal layout, 600–1000px width, Following preference, trends, individual engagement counts, ads, Boost button, suggestions, Home tabs, timeline and post borders                                        |
 | Left Navigation | Hide individual menu items, including Calls and Creator Studio; logo, account button, More, labels, centering, unread badges, and the closed Grok launcher                                                |
 | Interface       | Open Sans on X, Grok AI summary buttons, sidebar search visibility and transparency, Post button, notification counts in the browser title                                                                |
 | Profile         | Default profile page; verification banner; hide bio and translation, professional category, location, website, follower/following links, affiliates, and followers you follow on profiles and hover cards |
@@ -47,6 +47,8 @@ View, Reply, Repost, Like, and Bookmark counts are individual rows under **Hide 
 **Affiliates**, directly below **Followers and following**, hides the entire Affiliates link and count on profiles, their content tabs including Photos, and recognized hover cards. It starts off and works independently of the follower controls. Empty wrappers collapse, while shared rows retain their other details. Switching it off, pausing, or resetting restores CleanX's changes. The Affiliates directory and matching links in biographies, website fields, posts, and editing forms remain usable.
 
 The profile-detail switches also apply to recognized hover cards. **Bio** hides its translation control and recognized translated text together with the biography. **Professional category** independently hides the account's category. **Followers and following** hides counts and links while keeping the Follow/Following action available. Empty field wrappers collapse and return when their settings are switched off.
+
+**Boost button**, under **Timeline → Hide distractions**, hides the Boost button beside a post’s More (…) menu. It starts off and works independently of **Promoted posts** and **View counts**. The menu remains available. Turning the switch off, pausing CleanX, or resetting restores the button.
 
 **Follow suggestions**, under **Timeline → Hide distractions**, also hides recognized recommendation cards, account carousels, and groups of suggestion rows on profiles and their content tabs. It works independently of Minimal layout and includes sidebar recommendations. Follower directories and people-search results remain available. Turning the switch off, pausing, or resetting restores the original content and controls.
 

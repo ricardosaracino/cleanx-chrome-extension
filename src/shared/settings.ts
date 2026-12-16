@@ -27,6 +27,7 @@ export const booleanSettings = {
   },
   hideViewCount: { label: 'View counts' },
   hidePromoted: { label: 'Promoted posts' },
+  hideBoostButton: { label: 'Boost button' },
   hideSuggestions: { label: 'Follow suggestions' },
   hideTimelineTabs: {
     label: 'Home timeline tabs',

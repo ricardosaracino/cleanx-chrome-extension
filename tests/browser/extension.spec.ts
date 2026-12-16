@@ -287,6 +287,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       'Like counts',
       'Bookmark counts',
       'Promoted posts',
+      'Boost button',
       'Follow suggestions',
       'Home timeline tabs',
       'Timeline borders',
@@ -350,6 +351,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       'Repost counts',
       'Like counts',
       'Bookmark counts',
+      'Boost button',
       'Followers and following',
     ]) {
       await expect(
@@ -399,6 +401,14 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       exact: true,
     });
     await expect(bookmark).toBeChecked();
+    const boost = popup.getByRole('switch', {
+      name: 'Boost button',
+      exact: true,
+    });
+    await boost.check();
+    await expect(
+      app.settings.getByRole('switch', { name: 'Boost button', exact: true }),
+    ).toBeChecked();
     await expect(
       popup.locator(
         '.setting-row:has(#hideLikeCount) + .setting-row .setting-label',
@@ -454,6 +464,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
     await popup.screenshot({ path: 'test-results/popup.png' });
     await app.settings.getByRole('button', { name: 'Reset defaults' }).click();
     await expect(bookmark).not.toBeChecked();
+    await expect(boost).not.toBeChecked();
     await expect(
       app.settings.getByRole('switch', {
         name: 'Bookmark counts',

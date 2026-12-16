@@ -24,6 +24,7 @@ test('install defaults are neutral even with the master switch enabled', () => {
   assert.equal(settings.hideAccountButton, false);
   assert.equal(settings.hideMore, false);
   assert.equal(settings.hideBookmarkCount, false);
+  assert.equal(settings.hideBoostButton, false);
   assert.equal(settings.hideVerificationBanner, false);
   assert.equal(settings.hideAffiliates, false);
 });
@@ -40,6 +41,7 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
     'cleanx.hideAccountButton': 1,
     'cleanx.hideMore': null,
     'cleanx.hideBookmarkCount': 'true',
+    'cleanx.hideBoostButton': 'true',
     'cleanx.hideVerificationBanner': 'true',
     'cleanx.hideAffiliates': 'true',
   });
@@ -60,6 +62,7 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
   assert.equal(previousPreferences.hideGrokSummaries, false);
   assert.equal(previousPreferences.hideProfessionalCategory, false);
   assert.equal(previousPreferences.hideBookmarkCount, false);
+  assert.equal(previousPreferences.hideBoostButton, false);
   assert.equal(previousPreferences.hideVerificationBanner, false);
   assert.equal(previousPreferences.hideAffiliates, false);
   assert.equal(
@@ -104,6 +107,7 @@ test('reset removes retired preferences while preserving unrelated storage', asy
     'cleanx.hideAccountButton': true,
     'cleanx.hideMore': true,
     'cleanx.hideBookmarkCount': true,
+    'cleanx.hideBoostButton': true,
     'cleanx.hideVerificationBanner': true,
     'cleanx.hideAffiliates': true,
     'cleanx.profileDefaultPage': 'photos',

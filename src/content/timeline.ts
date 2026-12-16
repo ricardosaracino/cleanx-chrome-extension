@@ -38,8 +38,32 @@ function isTrends(section: Element): boolean {
   );
 }
 
-const nonStatistics =
+const nonPostActions =
   '[data-testid="tweetText"], .whitespace-pre-wrap, [data-testid="UserDescription"], [data-profile-bio], [data-testid="UserProfileHeader_Items"], p, blockquote, nav, [role="dialog"], [role="menu"], form, [contenteditable="true"]';
+
+function boostButtonTargets(primary: Element, targets: Targets): void {
+  for (const button of queryAll(
+    primary,
+    `:is(${selectors.posts}) :is(button, [role="button"])`,
+  )) {
+    const label = button.getAttribute('aria-label') ?? button.textContent;
+    if (
+      label?.trim().toLowerCase() !== 'boost' ||
+      button.closest(
+        `${nonPostActions}, dialog, article article, [data-testid="quoteTweet"], [data-testid="card.wrapper"]`,
+      )
+    ) {
+      continue;
+    }
+    // Boost has no test ID. Its row also contains the post's nested More button.
+    const menu = button.parentElement?.querySelector(
+      '[data-testid="caret"], [data-slot="xds-menu-trigger"]',
+    );
+    if (menu && !button.contains(menu)) {
+      mark(targets, button);
+    }
+  }
+}
 
 function statisticKind(link: Element): string | null {
   return (
@@ -55,7 +79,7 @@ function statisticTargets(
   targets: Targets,
 ): void {
   for (const link of queryAll(primary, 'a[href*="/status/"]')) {
-    if (link.closest(nonStatistics)) {
+    if (link.closest(nonPostActions)) {
       continue;
     }
     const kind = statisticKind(link);
@@ -79,7 +103,7 @@ function viewCountTargets(document: Document, targets: Targets): void {
      [role="group"] a[href*="/analytics"],
      :is(${selectors.posts}) :has(time) > a[href*="/analytics"]`,
   )) {
-    if (action.closest(nonStatistics)) {
+    if (action.closest(nonPostActions)) {
       continue;
     }
     if (
@@ -208,6 +232,9 @@ export function timelineTargets(
     }
     if (settings.hideLikeCount || settings.hideRepostCount) {
       statisticTargets(primary, settings, targets);
+    }
+    if (settings.hideBoostButton) {
+      boostButtonTargets(primary, targets);
     }
   }
 

@@ -511,6 +511,82 @@ for (const variant of ['classic', 'modern']) {
     });
   });
 
+  test(`${variant}: Boost button hides only the promotion control beside the post menu`, async () => {
+    await withFixture(variant, '/alice/status/123', async (page, settings) => {
+      await page.locator('#post').evaluate((post, layout) => {
+        const menu =
+          layout === 'classic'
+            ? 'data-testid="caret"'
+            : 'data-slot="xds-menu-trigger"';
+        const controls = `
+          <button type="button" role="button" class="boost"><div><div><span><span>Boost</span></span></div></div></button>
+          <div><button aria-label="Grok actions">Grok</button></div>
+          <div><div><div><button ${menu} aria-haspopup="menu" aria-label="More">…</button></div></div></div>`;
+        post.insertAdjacentHTML(
+          'afterbegin',
+          `
+          <div id="post-tools">${controls}</div>
+          <div data-testid="tweetText" class="keep">${controls}</div>
+          <div role="menu" class="keep">${controls}</div>
+          <div data-testid="card.wrapper" class="keep">${controls}</div>
+          <div><button class="keep">Boost</button></div>`,
+        );
+        post.insertAdjacentHTML(
+          'beforebegin',
+          `<div class="keep">${controls}</div>`,
+        );
+        post
+          .querySelector('#post-tools [aria-haspopup="menu"]')!
+          .addEventListener('click', (event) => {
+            (event.currentTarget as Element).setAttribute(
+              'aria-expanded',
+              'true',
+            );
+          });
+      }, variant);
+      const toggle = settings.getByRole('switch', {
+        name: 'Boost button',
+        exact: true,
+      });
+      const boost = page.locator('#post-tools .boost');
+      const more = page.locator('#post-tools [aria-haspopup="menu"]');
+      await expect(toggle).not.toBeChecked();
+      await expect(boost).toBeVisible();
+      await toggle.check();
+      await expect(boost).toBeHidden();
+      await expect(
+        page.locator('#post-tools [aria-label="Grok actions"]'),
+      ).toBeVisible();
+      await more.click();
+      await expect(more).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('#ad')).toBeVisible();
+      await expect(page.locator('#views')).toBeVisible();
+      for (const other of await page
+        .locator('.keep .boost, button.keep')
+        .all()) {
+        await expect(other).toBeVisible();
+      }
+
+      await replaceNative(page, '#post-tools .boost');
+      await expect(boost).toBeHidden();
+      await boost.evaluate((button) => {
+        button.textContent = 'Boost your reach';
+      });
+      await expect(boost).toBeVisible();
+      await boost.evaluate((button) => {
+        button.textContent = 'Boost';
+      });
+      await expect(boost).toBeHidden();
+      await setPreferences(settings, { enabled: false });
+      await expect(boost).toBeVisible();
+      await setPreferences(settings, { enabled: true, hideViewCount: true });
+      await expect(boost).toBeHidden();
+      await toggle.uncheck();
+      await expect(boost).toBeVisible();
+      await expect(page.locator('#views')).toBeHidden();
+    });
+  });
+
   test(`${variant}: view counts hide the analytics link and dot beside a post timestamp`, async () => {
     await withFixture(variant, '/alice/status/123', async (page, settings) => {
       await page.locator('#post [role="group"]').evaluate((group) => {
