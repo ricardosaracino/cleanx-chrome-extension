@@ -6,7 +6,7 @@ import {
   navigationItems,
   resetSettings,
   saveSettings,
-  timelineWidths,
+  timelineWidthRange,
   watchSettings,
   type BooleanKey,
   type BooleanSetting,
@@ -15,7 +15,6 @@ import {
   type Settings,
 } from '../shared/settings.ts';
 import { icon } from './icons.ts';
-
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -29,29 +28,28 @@ function row(key: BooleanKey): string {
   return `<div class="setting-row"><div class="setting-copy"><label class="setting-label" for="${key}">${spec.label}</label>${spec.description ? `<span class="setting-description" id="${key}-help">${spec.description}</span>` : ''}</div><input type="checkbox" role="switch" class="switch" id="${key}" data-setting="${key}" ${spec.description ? `aria-describedby="${key}-help"` : ''}></div>`;
 }
 
-function section(
-  id: string,
-  title: string,
-  symbol: Parameters<typeof icon>[0],
-  content: string,
-  note = '',
-): string {
+function rows(...keys: BooleanKey[]): string {
 
-  return `<section class="settings-section" aria-labelledby="heading-${id}"><div class="section-header"><h2 id="heading-${id}">${icon(symbol)}${title}</h2>${note}</div>${content}</section>`;
+  return keys.map(row).join('');
+}
+
+function section(id: string, title: string, content: string, cardClass = ''): string {
+
+  const classes = cardClass ? `card ${cardClass}` : 'card';
+
+  return `<section class="settings-section" aria-labelledby="heading-${id}"><h2 class="section-header" id="heading-${id}">${title}</h2><div class="${classes}">${content}</div></section>`;
 }
 
 function render(): void {
 
-  const minWidth = timelineWidths[0];
+  const { min, max, step } = timelineWidthRange;
 
-  const maxWidth = timelineWidths[timelineWidths.length - 1];
-
-  const width = `<div class="width-control"><div class="width-heading"><label for="timelineWidth">Timeline width</label><output class="width-value" id="width-value" for="timelineWidth">Default</output><button class="default-button" id="width-default" aria-label="Restore default timeline width">Default</button></div><input type="range" id="timelineWidth" min="${minWidth}" max="${maxWidth}" step="50" value="700" aria-describedby="width-help"><div class="range-labels" id="width-help"><span>${minWidth} px</span><span>${maxWidth} px</span></div></div>`;
+  const width = `<div class="width-control"><div class="width-heading"><label for="timelineWidth">Timeline width</label><output class="width-value" id="width-value" for="timelineWidth">Default</output><button class="default-button" id="width-default" aria-label="Restore default timeline width">Default</button></div><input type="range" id="timelineWidth" min="${min}" max="${max}" step="${step}" value="${min}" aria-describedby="width-help"><div class="range-labels" id="width-help"><span>${min} px</span><span>${max} px</span></div></div>`;
 
   const nav = navigationItems
     .map(
       (item) =>
-        `<button class="nav-toggle" data-navigation="${item.id}" aria-label="Hide ${item.label}" aria-pressed="false" title="Hide ${item.label}"><span class="nav-glyph">${icon(item.icon)}${'isNew' in item ? '<span class="new-dot"></span>' : ''}</span><span class="nav-label">${item.label}</span></button>`,
+        `<button class="nav-toggle" data-navigation="${item.id}" aria-label="Hide ${item.label}" aria-pressed="false" title="Hide ${item.label}"><span class="nav-glyph">${icon(item.icon)}</span><span class="nav-label">${item.label}</span></button>`,
     )
     .join('');
 
@@ -64,50 +62,76 @@ function render(): void {
     )
     .join('')}</div></fieldset></div>`;
 
-  const profilePage = `<div class="label-mode profile-default"><fieldset aria-describedby="profile-default-help"><legend>Default profile page</legend><div class="segments">${Object.entries(
+  const profilePage = `<div class="label-mode profile-default"><fieldset><legend>Default profile page</legend><div class="segments">${Object.entries(
     { default: 'Default', all: 'Posts All', photos: 'Photos' },
   )
     .map(
       ([value, label]) =>
         `<label class="segment"><input type="radio" name="profileDefaultPage" value="${value}"><span>${label}</span></label>`,
     )
-    .join(
-      '',
-    )}</div></fieldset><p class="profile-intro" id="profile-default-help">Choose the starting view for your next profile visit. Default follows X.</p></div>`;
+    .join('')}</div></fieldset></div>`;
 
   find('sections').innerHTML =
     section(
       'timeline',
-      'Timeline',
-      'sliders',
-      `<div class="card">${width}${(['minimalLayout', 'followingDefault', 'hideTrends', 'trendsOnHome'] as BooleanKey[]).map((key) => row(key)).join('')}</div><h3 class="subheading">Hide distractions</h3><div class="card">${(['hideViewCount', 'hideReplyCount', 'hideRepostCount', 'hideLikeCount', 'hideBookmarkCount', 'hidePromoted', 'hideBoostButton', 'hideSuggestions', 'hideTimelineTabs', 'hideTimelineBorders', 'hidePostBorders'] as BooleanKey[]).map((key) => row(key)).join('')}</div>`,
+      `${icon('sliders')}Timeline`,
+      width + rows('minimalLayout', 'followingDefault', 'hideTrends', 'trendsOnHome'),
+    ) +
+    section(
+      'distractions',
+      'Distractions',
+      rows(
+        'hideViewCount',
+        'hideReplyCount',
+        'hideRepostCount',
+        'hideLikeCount',
+        'hideBookmarkCount',
+        'hidePromoted',
+        'hideBoostButton',
+        'hideSuggestions',
+        'hideTimelineTabs',
+        'hideTimelineBorders',
+        'hidePostBorders',
+      ),
     ) +
     section(
       'navigation',
-      'Left Navigation',
-      'list',
-      `<div class="card nav-card"><p class="nav-help">Select the items you’d like to hide.</p><div class="nav-grid">${nav}</div><div class="nav-options">${row('hideLogo')}${row('hideAccountButton')}${row('hideMore')}${labels}${row('centerNavigation')}${row('hideUnreadBadge')}${row('hideGrokDrawer')}</div></div>`,
-      '<span class="section-note">2 new controls</span>',
+      'Navigation',
+      `<p class="nav-help">Select the items you’d like to hide.</p><div class="nav-grid">${nav}</div><div class="nav-options">${rows('hideLogo', 'hideAccountButton', 'hideMore')}${labels}${rows('centerNavigation', 'hideUnreadBadge', 'hideGrokDrawer')}</div>`,
+      'nav-card',
     ) +
     section(
       'interface',
       'Interface',
-      'eye',
-      `<div class="card">${(['openSans', 'hideGrokSummaries', 'hideSearch', 'transparentSearch', 'hidePostButton', 'hideTitleNotifications'] as BooleanKey[]).map((key) => row(key)).join('')}</div>`,
+      rows(
+        'openSans',
+        'hideGrokSummaries',
+        'hideSearch',
+        'transparentSearch',
+        'hidePostButton',
+        'hideTitleNotifications',
+      ),
     ) +
     section(
       'profile',
       'Profile',
-      'person',
-      `<div class="card">${profilePage}${row('hideVerificationBanner')}</div><div class="card profile-details"><p class="profile-intro">Hide details on profile pages and hover cards.</p>${(['hideBio', 'hideProfessionalCategory', 'hideLocation', 'hideWebsite', 'hideFollowCount', 'hideAffiliates', 'hideMutualFollowers'] as BooleanKey[]).map((key) => row(key)).join('')}</div>`,
-      '<span class="new-badge">NEW</span>',
+      profilePage +
+        rows(
+          'hideVerificationBanner',
+          'hideBio',
+          'hideProfessionalCategory',
+          'hideLocation',
+          'hideWebsite',
+          'hideFollowCount',
+          'hideAffiliates',
+          'hideMutualFollowers',
+        ),
+      'profile-details',
     );
 
   find('open-options').innerHTML = icon('arrow');
 
   find('welcome-icon').innerHTML = icon('spark');
-
-  find('privacy-link').insertAdjacentHTML('afterbegin', icon('lock'));
 
   find('version').textContent = `v${chrome.runtime.getManifest().version}`;
 }
@@ -141,7 +165,9 @@ function syncUI(): void {
     );
   }
 
-  find<HTMLInputElement>('timelineWidth').value = String(settings.timelineWidth ?? 700);
+  find<HTMLInputElement>('timelineWidth').value = String(
+    settings.timelineWidth ?? timelineWidthRange.min,
+  );
 
   find('width-value').textContent =
     settings.timelineWidth === null ? 'Default' : `${settings.timelineWidth}px`;
@@ -212,6 +238,7 @@ async function init(): Promise<void> {
   find('sections').setAttribute('aria-busy', 'false');
 
   watchSettings((next) => {
+
     settings = next;
 
     syncUI();

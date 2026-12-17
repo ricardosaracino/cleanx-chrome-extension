@@ -1,0 +1,14 @@
+:root {
+  --black: #000;
+  --blue: #1da1f2;
+  --body-text: #d4d4d8;
+  --secondary: #a1a1aa;
+  --divider: #3f3f46;
+  color-scheme: dark;
+  font-family: 'Open Sans Variable', 'Segoe UI', sans-serif;
+  background: var(--black);
+}
+
+* {
+  box-sizing: border-box;
+}

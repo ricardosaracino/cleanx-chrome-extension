@@ -3,14 +3,8 @@ export const booleanSettings = {
     label: 'Minimal layout',
     description: 'Center content, float Post, and pin profile headers without profile search.',
   },
-  followingDefault: {
-    label: 'Start on Following',
-    description: 'Choose Following when you enter Home.',
-  },
-  hideTrends: {
-    label: 'Hide trends',
-    description: 'Remove trends and What’s happening.',
-  },
+  followingDefault: { label: 'Start on Following' },
+  hideTrends: { label: 'Hide trends' },
   trendsOnHome: {
     label: 'Keep trends on Home',
     description: 'Keep the trends card when Minimal layout is on.',
@@ -19,11 +13,7 @@ export const booleanSettings = {
   hideRepostCount: { label: 'Repost counts' },
   hideLikeCount: { label: 'Like counts' },
   hideBookmarkCount: { label: 'Bookmark counts' },
-  hideFollowCount: {
-    label: 'Followers and following',
-    description:
-      'Hide follower/following links and the “Not followed by anyone you’re following” message on profiles and hover cards.',
-  },
+  hideFollowCount: { label: 'Followers and following' },
   hideViewCount: { label: 'View counts' },
   hidePromoted: { label: 'Promoted posts' },
   hideBoostButton: { label: 'Boost button' },
@@ -52,24 +42,15 @@ export const booleanSettings = {
     label: 'Hide floating Grok button',
     description: 'Keep Grok available in posts and profiles.',
   },
-  openSans: {
-    label: 'Open Sans font',
-    description: 'A softer, more readable typeface for X.',
-  },
-  hideGrokSummaries: {
-    label: 'Hide Grok AI summaries',
-    description: 'Remove summary and explanation buttons across X.',
-  },
+  openSans: { label: 'Open Sans font' },
+  hideGrokSummaries: { label: 'Hide Grok AI summaries' },
   hideSearch: { label: 'Hide the sidebar search bar' },
   transparentSearch: { label: 'Transparent search bar' },
   hidePostButton: { label: 'Hide the Post button' },
   hideTitleNotifications: {
     label: 'Hide notifications in the tab title',
   },
-  hideVerificationBanner: {
-    label: 'Verification banner',
-    description: 'Hide the “You aren’t verified yet” prompt on profile pages.',
-  },
+  hideVerificationBanner: { label: 'Verification banner' },
   hideBio: { label: 'Bio' },
   hideProfessionalCategory: { label: 'Professional category' },
   hideLocation: { label: 'Location' },
@@ -83,13 +64,13 @@ export const navigationItems = [
   { id: 'explore', label: 'Explore', icon: 'search' },
   { id: 'notifications', label: 'Notifications', icon: 'bell' },
   { id: 'messages', label: 'Messages', icon: 'mail' },
-  { id: 'calls', label: 'Calls', icon: 'phone', isNew: true },
+  { id: 'calls', label: 'Calls', icon: 'phone' },
   { id: 'bookmarks', label: 'Bookmarks', icon: 'bookmark' },
   { id: 'lists', label: 'Lists', icon: 'list' },
   { id: 'communities', label: 'Communities', icon: 'people' },
   { id: 'grok', label: 'Grok', icon: 'spark' },
   { id: 'premium', label: 'Premium', icon: 'diamond' },
-  { id: 'creatorStudio', label: 'Creator Studio', icon: 'studio', isNew: true },
+  { id: 'creatorStudio', label: 'Creator Studio', icon: 'studio' },
   { id: 'jobs', label: 'Jobs', icon: 'case' },
   { id: 'articles', label: 'Articles', icon: 'article' },
   { id: 'topics', label: 'Topics', icon: 'chat' },
@@ -141,7 +122,7 @@ const settingKeys: SettingKey[] = [
   ...toggleKeys,
 ];
 
-export const timelineWidths = [600, 650, 700, 750, 800, 850, 900, 950, 1000] as const;
+export const timelineWidthRange = { min: 600, max: 1000, step: 25 } as const;
 
 export function defaultSettings(): Settings {
 
@@ -170,8 +151,12 @@ export function normalizeSettings(input: Record<string, unknown>): Settings {
     }
   }
 
-  if (timelineWidths.includes(input.timelineWidth as (typeof timelineWidths)[number])) {
-    output.timelineWidth = input.timelineWidth as number;
+  const { min, max, step } = timelineWidthRange;
+
+  const width = input.timelineWidth;
+
+  if (typeof width === 'number' && width >= min && width <= max && (width - min) % step === 0) {
+    output.timelineWidth = width;
   }
 
   if (['default', 'always', 'hover', 'never'].includes(input.navigationLabels as string)) {

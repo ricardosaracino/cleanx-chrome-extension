@@ -1,6 +1,6 @@
 {
   "name": "cleanx",
-  "version": "0.1.5",
+  "version": "0.2.2",
   "private": true,
   "description": "Make room for what matters on X.",
   "type": "module",
@@ -21,7 +21,7 @@
     "test:e2e": "npm run build && playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "package": "npm run check && npm run build && node scripts/package.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "npm run build && node scripts/screenshots.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

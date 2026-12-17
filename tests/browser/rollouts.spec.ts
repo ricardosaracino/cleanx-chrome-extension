@@ -129,7 +129,7 @@ for (const variant of ['classic', 'modern']) {
         });
         for (const path of routes) {
           await renderContentPage(page, path);
-          for (const width of [600, 800, 1000]) {
+          for (const width of [600, 775, 1000]) {
             await setPreferences(app.settings, { timelineWidth: width });
             for (const selector of [
               '#page-shell',

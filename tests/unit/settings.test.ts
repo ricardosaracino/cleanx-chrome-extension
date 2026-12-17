@@ -81,14 +81,16 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
   );
 });
 
-test('timeline widths accept 600–1000px in 50px steps and reject invalid values', () => {
-  for (const width of [600, 650, 700, 750, 800, 850, 900, 950, 1000]) {
-    assert.equal(
-      fromStorage({ 'cleanx.timelineWidth': width }).timelineWidth,
-      width,
-    );
+test('saved timeline widths from 600–1000px in 25px steps load unchanged', () => {
+  for (let width = 600; width <= 1000; width += 25) {
+    const settings = fromStorage({ 'cleanx.timelineWidth': width });
+    assert.equal(settings.timelineWidth, width);
+    assert.equal(countChanges(settings), 1);
   }
-  for (const width of [550, 925, 1050, '1000', NaN, Infinity, null]) {
+});
+
+test('invalid timeline widths leave the native default in place', () => {
+  for (const width of [575, 610, 825.5, 990, 1025, '1000', NaN, Infinity, null]) {
     assert.equal(
       normalizeSettings({ timelineWidth: width }).timelineWidth,
       null,
@@ -148,6 +150,8 @@ test('changing a single control writes only that setting and the schema version'
   try {
     await saveSettings({ hideBio: true });
     assert.deepEqual(saved, { 'cleanx.version': 1, 'cleanx.hideBio': true });
+    await saveSettings({ timelineWidth: 825 });
+    assert.deepEqual(saved, { 'cleanx.version': 1, 'cleanx.timelineWidth': 825 });
     await saveSettings({ hideBookmarkCount: true });
     assert.deepEqual(saved, {
       'cleanx.version': 1,

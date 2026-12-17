@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <title>CleanX · Your X, your rules</title>
-    <link rel="icon" type="image/x-icon" href="icons/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="icons/cleanx.svg" />
     <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="settings.css" />
     <script type="module" src="settings.js"></script>
@@ -17,7 +17,7 @@
           <img src="icons/cleanx.svg" width="40" height="40" alt="" />
           <div>
             <h1>CleanX</h1>
-            <p>A little less noise.</p>
+            <p>A cleaner experience</p>
           </div>
         </div>
         <div class="header-actions">
@@ -63,25 +63,33 @@
       </main>
       <footer>
         <div class="footer-actions">
-          <a
-            href="privacy.html"
-            target="_blank"
-            rel="noopener"
-            id="privacy-link"
-            >Private by design</a
+          <p
+            class="save-status"
+            id="save-status"
+            role="status"
+            aria-live="polite"
           >
+            Changes save automatically
+          </p>
           <button class="text-button" id="reset" disabled>
             Reset defaults
           </button>
         </div>
-        <p
-          class="save-status"
-          id="save-status"
-          role="status"
-          aria-live="polite"
-        >
-          Changes save automatically
-        </p>
+        <div class="options-footer">
+          <a
+            id="privacy-link"
+            href="privacy.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Privacy Policy (opens in a new tab)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1" />
+            </svg>
+            Private by design
+          </a>
+        </div>
       </footer>
     </div>
   </body>

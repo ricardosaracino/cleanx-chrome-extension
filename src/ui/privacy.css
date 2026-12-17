@@ -1,0 +1,59 @@
+@import './base.css';
+
+:root {
+  font:
+    16px/1.4 'Open Sans Variable',
+    sans-serif;
+  color: #fafafa;
+}
+
+body {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 6vw, 4rem) 1.25rem;
+  color: var(--body-text);
+  font: inherit;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2 {
+  color: #fafafa;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 1rem 0 0;
+  font-size: clamp(1.5rem, 5vw, 2.125rem);
+}
+
+p {
+  margin: 0.75rem 0 0;
+}
+
+h1 + p {
+  margin: 0.5rem 0 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--divider);
+  color: var(--secondary);
+  font-size: 0.875rem;
+}
+
+h2 {
+  margin: 2rem 0 0;
+  font-size: 1.25rem;
+}
+
+a {
+  color: #e879f9;
+  text-underline-offset: 0.15em;
+}
+
+a:hover,
+a:focus-visible {
+  color: #fafafa;
+}

@@ -1,64 +1,87 @@
-# Chrome Web Store release guide
+# CleanX 0.2.2 · Chrome Web Store update
+
+Update the [existing CleanX listing](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj) in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). The item ID is `mllbjmjfffdibcobaeegjickngeidhgj`.
+
+## Submission files
+
+Run `npm run package` and `npm run screenshots` from the project root. Both commands run locally.
+
+| Dashboard field              | File                                                               |
+| ---------------------------- | ------------------------------------------------------------------ |
+| Package → Upload new package | `release/cleanx-0.2.2.zip`                                         |
+| Store icon                   | `release/store-icon128.png`                                        |
+| Screenshot 1 · Timeline      | [01-timeline.png](../assets/screenshots/store/01-timeline.png)     |
+| Screenshot 2 · Distractions  | [02-counts.png](../assets/screenshots/store/02-counts.png)         |
+| Screenshot 3 · Navigation    | [03-navigation.png](../assets/screenshots/store/03-navigation.png) |
+| Screenshot 4 · Interface     | [04-interface.png](../assets/screenshots/store/04-interface.png)   |
+| Screenshot 5 · Profile       | [05-profile.png](../assets/screenshots/store/05-profile.png)       |
+
+The five [store screenshots](../assets/screenshots/store/) are 1280×800. The narrower [README images](../assets/screenshots/) and toolbar preview are for documentation. Keep `release/cleanx-0.2.2.zip.sha256` for local integrity checks.
 
 ## Listing copy
 
-**Name:** CleanX
+| Field             | Value                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| Name              | CleanX                                                                                             |
+| Short description | Make X your own. Customize your timeline, navigation, and profiles with simple, optional controls. |
+| Language          | English                                                                                            |
+| Category          | Functionality & UI                                                                                 |
+| Support           | [CleanX repository](https://github.com/ricardosaracino/cleanx)                                     |
 
-**Short description:** Make X your own. Customize your timeline, navigation, and profiles with simple, optional controls.
+### Detailed description
 
-**Detailed description:**
+CleanX lets you choose what you see on X (Twitter). Give posts more room, hide the numbers under them or start on Following. Every customization starts off.
 
-Make room for what matters on X.
+- Set your timeline width from 600 to 1000 pixels in 25-pixel steps. Center the timeline with Minimal layout or hide trends.
+- Hide view, reply, repost, like and bookmark counts independently. The buttons still work. You can also hide promoted posts, the Boost button and follow suggestions.
+- Hide individual navigation items, show icons alone or reveal labels on hover. Control unread badges and the floating Grok button separately.
+- Use Open Sans, hide Grok AI summary buttons or remove the notification count from the browser tab.
+- Choose the default profile view and hide details such as bios, websites and follower links. These changes affect your browser and leave your account information intact.
 
-CleanX gives you simple controls for a calmer interface. Choose exactly what to change, with a dark settings panel and clear, individual switches. Nothing changes until you turn a customization on.
+Open CleanX from the Chrome toolbar. Changes apply automatically to open X tabs. Turn off Enable CleanX to pause and keep your choices, or use Reset defaults to clear them.
 
-- Simplify your timeline: choose a width from 600–1000px, remove borders, hide distractions, and start on Following.
-- Choose your navigation: hide menu items, including Calls and Creator Studio, and control labels and badges.
-- Refine the interface: use Open Sans, hide Grok AI summary buttons, adjust the search bar, and hide notification counts in the browser tab.
-- Clean up profiles: pin the native profile header with Minimal layout, and hide bios, locations, websites, follower/following links, and mutual-follow summaries on profiles and hover cards.
-- Pause at any time or reset everything to its original defaults.
+CleanX reads the X page in your browser to apply your choices. It saves preferences locally in Chrome and has no advertising or analytics. It never sends your browsing activity, profiles or posts to the developer.
 
-Your settings stay in local browser storage. No analytics, account connection, or remote font requests. CleanX can run alongside Minimal Twitter; leave overlapping controls at their defaults when using both.
+CleanX works in desktop Chrome and is independent of X.
 
-Works on desktop Chrome. CleanX is an independent project and is not affiliated with X.
+### What's new in 0.2.2
 
-## Privacy and permission fields
+The updated dark settings panel groups controls into five sections. Timeline width now adjusts in 25-pixel steps, engagement counts have their own Distractions section and all Profile controls appear together. Open Private by design to read the privacy policy offline. Your saved preferences carry over, with no new permissions.
 
-**Single purpose:** Let users customize the appearance and visible interface elements of X in their browser.
+## Privacy practices
 
-**Storage justification:** Save the user's selected customization preferences locally and apply changes across open X tabs.
+### Single purpose
 
-**Site access justification:** Content scripts access x.com, twitter.com, and mobile.twitter.com only to apply the user's selected visual customizations.
+Customize the layout and visible controls on X according to the user's preferences.
 
-**Data handling:** Website content is processed locally to identify interface elements. No profile, post, or browsing content is retained or transmitted. Only user-selected preferences are stored locally. No analytics or advertising identifiers are collected.
+### Storage
 
-**Remote code:** None. Scripts, styles, and fonts are packaged with the extension.
+CleanX saves preferences in Chrome's local extension storage so they persist across browser sessions and apply to all open X tabs. It does not sync settings across devices.
 
-**Privacy policy URL:** Publish `docs/privacy-policy.md` at a stable public URL and use that URL in the dashboard. The packaged privacy page is also available from CleanX settings.
+### Site access
 
-## Submission assets
+The content script runs only on HTTPS pages at x.com, twitter.com and mobile.twitter.com. It checks the page address, tab title and page elements to apply the selected layout, navigation, count and profile settings as the page changes.
 
-Run `npm run package` and `npm run screenshots` to generate:
+### Remote code
 
-- `release/cleanx-0.1.5.zip` and its SHA-256 checksum.
-- `release/store-icon128.png`.
-- Five 1280×800 screenshots in `release/screenshots/`, including separate profile and count-control views.
-- A separate 500×590 popup preview for development; use the 1280×800 images for the listing.
+No. The extension bundles its scripts, styles, icons and fonts.
 
-The screenshots show the actual extension settings with sample preferences enabled. The extension's installation defaults remain neutral.
+### Data use
 
-## Reviewer instructions
+Page content is processed in the tab. CleanX stores only local settings and does not send page content or browsing history to the developer or advertisers. Choosing Following or a default profile view can cause X to load content through its own controls. Review the dashboard disclosures and Limited Use certification against the [privacy policy](../PRIVACY.md).
 
-1. Install CleanX and visit X in a signed-in account. No separate CleanX account is required.
-2. Open the extension. Confirm the initial page is unchanged, then enable individual controls.
-3. On a profile, enable Bio or Website. Confirm the matching profile field disappears and returns when switched off.
-4. Test Calls and Creator Studio where those entries are available for the account.
-5. Test pause and reset. The choices should persist after reopening settings or restarting Chrome.
+### Privacy policy URL
 
-Version 0.1.5 keeps profile headers pinned and hides profile search with desktop Minimal layout. It includes an optional Grok AI summary switch, displays Reply/Repost/Like counts directly below View counts, and places Followers and following in Profile. Follower links and mutual-follow blocks disappear completely, including empty wrapper spacing. The current build supports 600–1000px timeline widths and a 500px popup, with corrected column clipping and loader placement. The former Unstick and Birthdate controls are removed and their stored values are ignored; other preferences remain saved. No permissions or storage-schema migrations were added.
+The existing listing links to [docs/privacy-policy.md](https://github.com/ricardosaracino/cleanx/blob/main/docs/privacy-policy.md). Once the updated policy is public on `main`, use `https://github.com/ricardosaracino/cleanx/blob/main/PRIVACY.md` to link directly to the same text bundled with the extension. Check that it opens while signed out before changing the dashboard URL.
 
-## Before submission
+## Test instructions for reviewers
 
-Complete the authenticated checks in `docs/validation.md`, publish the privacy URL and support destination, then upload the ZIP through the publisher's Chrome Web Store account. This repository does not submit or publish the extension automatically.
+1. Install CleanX and open its toolbar popup. On a fresh install, all customizations are off. No CleanX account is needed.
+2. Open a signed-in X timeline in desktop Chrome. On a wide window, set Timeline width to 775px and enable Minimal layout. Open full settings and confirm the same width appears.
+3. Under Distractions, turn on Like counts. Confirm that counts disappear while the Like buttons remain available. Under Profile, turn on Bio and visit a profile with a bio.
+4. Turn off Enable CleanX. The original page returns and your settings stay selected. Turn it back on, then use Reset defaults to clear your choices.
+5. Open Private by design from the popup or full settings page. The bundled policy opens in a new tab and works offline.
 
-References: [publishing](https://developer.chrome.com/docs/webstore/publish), [privacy fields](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy), and [store images](https://developer.chrome.com/docs/webstore/images).
+## Before review
+
+Complete the [signed-in checks](validation.md#remaining-checks-before-chrome-web-store-submission). Confirm 0.2.2 is higher than the last package uploaded for this item, including unpublished drafts. After upload, check the installation results, [listing fields](https://developer.chrome.com/docs/webstore/cws-dashboard-listing), [privacy practices](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) and existing distribution settings. The publisher can then [submit the update for review](https://developer.chrome.com/docs/webstore/update).

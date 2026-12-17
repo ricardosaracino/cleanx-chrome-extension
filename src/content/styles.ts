@@ -1,4 +1,4 @@
-import type { Settings } from '../shared/settings.ts';
+import { timelineWidthRange, type Settings } from '../shared/settings.ts';
 import { pageShell, selectors } from './selectors.ts';
 
 declare const __CLEANX_FONT_CSS__: string;
@@ -68,7 +68,7 @@ export function createStyles(settings: Settings, fontURL: string): string {
       ${minimal} ${layout}:not(main){display:block!important}
       ${minimal} ${classicMain}{align-items:center!important}
       ${minimal} ${layout} [data-cleanx-columns]{margin-inline:0!important}
-      ${minimal} ${primary}{--x-timeline-max-width:100%!important;--cleanx-content-width:min(${settings.timelineWidth ?? 600}px,calc(100vw - var(--cleanx-nav-clearance,88px) - 16px));box-sizing:border-box!important;width:var(--cleanx-content-width)!important;max-width:var(--cleanx-content-width)!important;flex:0 0 auto!important;margin-inline-start:max(var(--cleanx-nav-clearance,88px),calc((100vw - var(--cleanx-content-width)) / 2))!important;margin-inline-end:0!important}
+      ${minimal} ${primary}{--x-timeline-max-width:100%!important;--cleanx-content-width:min(${settings.timelineWidth ?? timelineWidthRange.min}px,calc(100vw - var(--cleanx-nav-clearance,88px) - 16px));box-sizing:border-box!important;width:var(--cleanx-content-width)!important;max-width:var(--cleanx-content-width)!important;flex:0 0 auto!important;margin-inline-start:max(var(--cleanx-nav-clearance,88px),calc((100vw - var(--cleanx-content-width)) / 2))!important;margin-inline-end:0!important}
       ${minimal} :is(${layout},${frame},${columns},${primary}){overflow-x:clip!important}
       ${minimal} [data-cleanx-nav-fixed]{position:fixed!important;inset:0 auto auto 0!important;display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;width:max-content!important;height:100dvh!important;max-height:100dvh!important;overflow:visible!important;z-index:20}
       ${minimal} [data-cleanx-compose]{--x-sidebar-expanded:0;position:fixed!important;inset:auto 16px 24px auto!important;width:max-content!important;min-width:52px!important;max-width:240px!important;margin:0!important;z-index:30}

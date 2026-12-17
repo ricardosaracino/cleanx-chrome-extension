@@ -1,6 +1,5 @@
 import { primaryColumn, queryAll } from './selectors.ts';
 
-
 export type PageContext = {
   pathname: string;
   modalOpen: boolean;
@@ -20,6 +19,7 @@ const modalRoute = (path: string) =>
   );
 
 function hasModal(document: Document): boolean {
+
   return queryAll(
     document,
     'dialog:modal, [role="dialog"][aria-modal="true"], [role="dialog"][aria-labelledby="modal-header"]:not([aria-modal="false"]), [role="dialog"][data-slot="xds-modal-surface"]:not([aria-modal="false"])',

@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { build, context } from 'esbuild';
 import sharp from 'sharp';
 
+import { renderPrivacyPage } from './privacy.ts';
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const output = join(root, 'dist');
@@ -41,13 +43,17 @@ await writeFile(
 
 await writeFile(join(output, 'options.html'), template);
 
-await cp(join(root, 'src/ui/settings.css'), join(output, 'settings.css'));
-
-await cp(join(root, 'src/ui/privacy.html'), join(output, 'privacy.html'));
-
-for (const file of ['cleanx.svg', 'favicon.ico']) {
-  await cp(join(root, 'assets', file), join(output, 'icons', file));
+for (const file of ['base.css', 'settings.css', 'privacy.css']) {
+  await cp(join(root, 'src/ui', file), join(output, file));
 }
+
+const privacyTemplate = await readFile(join(root, 'src/ui/privacy.html'), 'utf8');
+
+const policy = await readFile(join(root, 'PRIVACY.md'), 'utf8');
+
+await writeFile(join(output, 'privacy.html'), renderPrivacyPage(privacyTemplate, policy));
+
+await cp(join(root, 'assets/cleanx.svg'), join(output, 'icons/cleanx.svg'));
 
 const fontDir = join(root, 'node_modules/@fontsource-variable/open-sans');
 

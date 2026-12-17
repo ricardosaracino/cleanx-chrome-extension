@@ -1,5 +1,31 @@
 # Validation record
 
+**0.2.2** · December 17, 2026 · Windows · Node.js 24.13.0.
+
+## Chrome Web Store package
+
+- `npm run package` passed formatting, lint, TypeScript and all 16 unit tests. It reproduced the same ZIP used for the upgrade checks.
+- All 137 Chromium tests passed, including both offline privacy page tests and the four Minimal Twitter 6.6.0 compatibility cases. The tests used classic and redesigned X fixtures in isolated browser profiles.
+- Upgrades from local builds of 0.1.4 (`d2f0d4e`) and 0.1.5 (`2c7a371`) to the unpacked 0.2.2 ZIP preserved every stored key in both test profiles. The popup and options page retained Bio and the respective 900px and 1000px timeline widths. Both upgrades opened the privacy policy offline.
+- All 37 files in `release/cleanx-0.2.2.zip` matched `dist/` byte for byte. The archive checksum matched the SHA-256 file. The root manifest differs from both earlier manifests only in its version. The packaged policy matches the HTML rendered from [PRIVACY.md](../PRIVACY.md).
+- The 128×128 store icon matches the packaged icon. The [five store images](../assets/screenshots/store/) are opaque 1280×800 PNGs in settings order. The 520px-wide README images and 500×590 popup preview are separate.
+
+The [signed-in X checks](#remaining-checks-before-chrome-web-store-submission) and [publisher dashboard steps](store-listing.md#before-review) remain open.
+
+**0.2.1** · December 17, 2026 · Windows · Node.js 24.13.0.
+
+## Settings layout
+
+After the width checks, all ten focused Chromium tests passed with the updated settings. The popup and options page now expose Timeline, Distractions, Navigation, Interface, and Profile as separate level-two headings. Tests checked the selected navigation outline and icon color, removal of unused help text and badges, and synchronization after reset. The 320px options view and 500px popup both fit without horizontal scrolling.
+
+## Timeline width and saved preferences
+
+The slider covers all 17 widths from 600px through 1000px in 25px steps. Browser tests checked each saved value, a reload at 1000px, and a change to 975px from the popup. Restoring Default returned both sliders to 600px and cleared the width customization.
+
+For the upgrade check, five temporary Chromium profiles saved preferences in the unpacked 0.1.5 release and reopened with 0.2.1 using the same test extension ID. The cases covered Default and explicit widths of 600px, 900px, 950px, and 1000px. Every storage key and value matched after the upgrade, including an unrelated Bio preference. Only an explicit width counted as a customization.
+
+Formatting, linting, TypeScript, all 14 unit tests, and all 135 Chromium tests passed, including the four Minimal Twitter 6.6.0 compatibility cases. The production ZIP and its SHA-256 checksum were verified. The browser tests used fixtures without a signed-in X account.
+
 **0.1.5** · December 12, 2026 · Windows · Node.js 24.13.0.
 
 ## Native profile visitor verification banner
@@ -368,18 +394,19 @@ This was a check of fetched public markup, not an authenticated live-X session. 
 
 ## Remaining checks before Chrome Web Store submission
 
-In a signed-in desktop Chrome session, load `dist` and refresh X:
+Load the new `dist/` build in a desktop Chrome test profile, sign in to X and refresh the page.
 
 1. Confirm Calls and Creator Studio hide and restore in the actual account's sidebar and overflow menu.
-2. Check all five profile fields on your profile, another user's profile, and their hover previews. Check an absent-field profile and an editing dialog.
+2. Check the Profile switches on your profile, another user's profile and their hover previews. Check a profile with missing fields and an editing dialog. Verify that Posts All and Photos respect manual tab changes.
 3. Scroll a real timeline with ordinary videos and promoted posts. Look for blank spaces, overlapping rows, and incorrect filtering.
 4. Enable Minimal layout and confirm the account sits directly below navigation without unnecessary scrolling. Enable Center vertically, shorten the window, and open both the account menu and floating Post composer. Confirm Post sits at the bottom right and clears a visible dock launcher.
 5. Set Navigation labels to Icons and confirm Chat, More, Profile, and account text disappear, leaving their icons/avatar. Open More and the account menu; check their menu text and actions. Check Labels, Hover with keyboard focus, and Default restoration.
-6. Change timeline width from 600px to 1000px on Home, profiles and their tabs, notifications, Explore, bookmarks, lists, communities, post details, and search. Confirm headers, tabs, loaders, and content expand with normal media proportions and the full right edge remains visible. Resize narrower and wider, checking sidebar space and horizontal scrolling. Check trends, Following, and all three X themes; Chat, standalone Grok, settings, and compose should retain native layout.
+6. Try 600px, 775px and 1000px timeline widths on Home, profiles, notifications, Explore, bookmarks, lists, communities, post details and search. Confirm that the full right edge stays visible and media keeps its proportions. Resize the window and check trends, Following and all three X themes. Chat, standalone Grok, settings and compose should retain their native layouts.
 7. Turn on Hide floating Grok button and confirm the launcher disappears, including after navigating between pages and while Chat is open. Open Grok from a post, use and close the conversation, and confirm the launcher hides again. Turn the toggle off and check restoration.
 8. Repeat the additional controls with the installed Minimal Twitter extension enabled. Check pause/reset and navigate between Home, profiles, search, and messages.
 9. With Minimal layout on, scroll another user's profile and its content tabs. Confirm Back, name, and the native Follow/Following controls remain pinned and profile search is hidden. Resize below and above 1100px, and check your own profile's native controls. Confirm the removed Unstick and Birthdate controls are absent and their old saved values have no effect.
 10. Enable Followers and following and Followers you follow independently and together. Check entire links, labels, mutual-follow avatars, and blank spacing disappear on full profiles and hover cards, while Affiliates and unrelated metadata remain. Toggle each back off and pause/reset.
-11. Enable Hide Grok AI summaries and check profile, post, thread, and action-menu summary buttons disappear. Verify the separate Grok navigation/drawer controls and opened conversations still work; disable the summary switch to restore contextual actions.
+11. Enable Hide Grok AI summaries and check that summary buttons disappear on profiles, posts, threads and action menus. Verify that the separate Grok navigation and drawer controls and opened conversations still work. Turn off the switch to restore contextual actions.
+12. Under Distractions, hide each engagement count separately. Check timeline posts and post details. Confirm the associated buttons stay usable and that hiding Boost leaves the post menu available.
 
-The release ZIP is ready to load and review. Authenticated behavior and Chrome Web Store acceptance are not claimed as verified. Publish the privacy/support destinations and complete these checks before submitting the package.
+Use the [release guide](store-listing.md) to verify the public privacy policy and support links before submitting the update.

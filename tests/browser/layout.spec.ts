@@ -131,7 +131,7 @@ for (const layout of ['classic', 'modern']) {
         hideGrokDrawer: true,
         timelineWidth: 600,
       });
-      for (const width of [600, 800, 1000]) {
+      for (const width of [600, 775, 1000]) {
         await setPreferences(app.settings, { timelineWidth: width });
         await expect
           .poll(async () => (await geometry(page)).content.width)

@@ -3,7 +3,6 @@ import { mark, type Targets } from './effects.ts';
 import { grokIcons } from './grok.ts';
 import { queryAll } from './selectors.ts';
 
-
 const grokIdentity = `${grokIcons}, [data-testid="GrokDrawerButton"], [data-grok-launcher], [aria-label="Grok" i], [aria-label="Open Grok" i], [aria-label="Ask Grok" i]`;
 
 const windows = '[data-slot="xds-dock-window"], [data-testid="GrokDrawer"]';
@@ -12,6 +11,7 @@ const protectedContent =
   'main, article, nav, header[role="banner"], [data-rail-overflow], [role="menu"], [role="dialog"], [role="tooltip"]';
 
 function isGrok(element: Element): boolean {
+
   return element.matches(grokIdentity) || !!element.querySelector(grokIdentity);
 }
 
@@ -35,6 +35,7 @@ function isOpen(window: Element): boolean {
 }
 
 function floatingContainer(control: Element): Element | null {
+
   for (
     let node: Element | null = control;
     node && node !== document.body;

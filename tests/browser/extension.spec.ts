@@ -207,7 +207,7 @@ for (const layout of ['classic', 'modern']) {
       const page = await app.context.newPage();
       await page.goto('https://x.com/home');
       await setPreferences(app.settings, {
-        timelineWidth: 750,
+        timelineWidth: 725,
         minimalLayout: true,
         openSans: true,
         hideTitleNotifications: true,
@@ -218,7 +218,7 @@ for (const layout of ['classic', 'modern']) {
       });
       await expect(page.locator('[data-cleanx-primary]')).toHaveCSS(
         'width',
-        '750px',
+        '725px',
       );
       await expect(page.locator('form[role=search]')).toBeHidden();
       await expect(
@@ -267,20 +267,11 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
         /Zen Writer|Photos tab|Inter font|Custom CSS|Typefully|Hide all counts|Engagement counts|Unstick the header|Birthdate/,
       ),
     ).toHaveCount(0);
-    const timeline = app.settings.getByRole('region', {
-      name: 'Timeline',
+    const distractions = app.settings.getByRole('region', {
+      name: 'Distractions',
       exact: true,
     });
-    await expect(
-      timeline.locator('.card').last().locator('.setting-label').first(),
-    ).toHaveText('View counts');
-    expect(
-      await timeline
-        .locator('.card')
-        .last()
-        .locator('.setting-label')
-        .allTextContents(),
-    ).toEqual([
+    await expect(distractions.locator('.setting-label')).toHaveText([
       'View counts',
       'Reply counts',
       'Repost counts',
@@ -306,12 +297,17 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
     const slider = app.settings.getByRole('slider', { name: 'Timeline width' });
     await expect(slider).toHaveAttribute('min', '600');
     await expect(slider).toHaveAttribute('max', '1000');
-    await expect(slider).toHaveAttribute('step', '50');
+    await expect(slider).toHaveAttribute('step', '25');
     await expect(app.settings.locator('#width-help')).toHaveText(
       '600 px1000 px',
     );
+    await expect(slider).toHaveValue('600');
+    await expect(app.settings.locator('#width-value')).toHaveText('Default');
+    await setPreferences(app.settings, { timelineWidth: 950 });
+    await expect(slider).toHaveValue('950');
+    await expect(app.settings.locator('#width-value')).toHaveText('950px');
     await slider.press('Home');
-    for (const width of [600, 650, 700, 750, 800, 850, 900, 950, 1000]) {
+    for (let width = 600; width <= 1000; width += 25) {
       if (width !== 600) {
         await slider.press('ArrowRight');
       }
@@ -334,6 +330,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       name: 'Profile',
       exact: true,
     });
+    await expect(profile.locator('.card')).toHaveCount(1);
     await expect(
       profile.getByRole('switch', {
         name: 'Followers and following',
@@ -425,13 +422,16 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       .getByRole('switch', { name: 'Bookmark counts', exact: true })
       .check();
     await expect(bookmark).toBeChecked();
-    await expect(
-      popup.getByRole('slider', { name: 'Timeline width' }),
-    ).toHaveValue('1000');
+    const popupSlider = popup.getByRole('slider', { name: 'Timeline width' });
+    await expect(popupSlider).toHaveValue('1000');
+    await popupSlider.press('ArrowLeft');
+    await expect(app.settings.locator('#width-value')).toHaveText('975px');
     await popup
       .getByRole('button', { name: 'Restore default timeline width' })
       .click();
     await expect(app.settings.locator('#width-value')).toHaveText('Default');
+    await expect(slider).toHaveValue('600');
+    await expect(popupSlider).toHaveValue('600');
     await expect(
       popup.getByRole('switch', {
         name: 'Hide Grok AI summaries',
@@ -450,6 +450,35 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       [popup, 500],
     ] as const) {
       await surface.setViewportSize({ width, height: 590 });
+      await expect(surface.getByRole('heading', { level: 2 })).toHaveText([
+        'Timeline',
+        'Distractions',
+        'Navigation',
+        'Interface',
+        'Profile',
+      ]);
+      await expect(
+        surface.locator('h2:not(#heading-timeline) svg, .new-badge, .section-note, .new-dot'),
+      ).toHaveCount(0);
+      await expect(surface.locator('.profile-details p')).toHaveCount(0);
+      for (const name of [
+        'Start on Following',
+        'Hide trends',
+        'Open Sans font',
+        'Hide Grok AI summaries',
+        'Verification banner',
+        'Followers and following',
+      ]) {
+        await expect(
+          surface.getByRole('switch', { name, exact: true }),
+        ).toHaveAccessibleDescription('');
+      }
+      const calls = surface.getByRole('button', { name: 'Hide Calls' });
+      const glyph = calls.locator('.nav-glyph');
+      await expect(calls).toHaveAttribute('aria-pressed', 'true');
+      await expect(glyph).toHaveCSS('border-color', 'rgb(29, 161, 242)');
+      await expect(glyph.locator('svg')).toHaveCSS('stroke', 'rgb(29, 161, 242)');
+      await expect(glyph).toHaveCSS('background-color', 'rgb(38, 38, 38)');
       expect(
         await surface.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -463,6 +492,9 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
     expect(audit.violations).toEqual([]);
     await popup.screenshot({ path: 'test-results/popup.png' });
     await app.settings.getByRole('button', { name: 'Reset defaults' }).click();
+    await expect(
+      popup.getByRole('button', { name: 'Hide Calls' }),
+    ).toHaveAttribute('aria-pressed', 'false');
     await expect(bookmark).not.toBeChecked();
     await expect(boost).not.toBeChecked();
     await expect(

@@ -26,6 +26,11 @@ if (JSON.stringify(manifest.content_scripts[0].matches) !== JSON.stringify(expec
 const resources = [
   manifest.action.default_popup,
   manifest.options_ui.page,
+  'privacy.html',
+  'privacy.css',
+  'base.css',
+  'fonts.css',
+  'icons/cleanx.svg',
   ...Object.values(manifest.icons),
   ...manifest.content_scripts.flatMap((script) => [...(script.js ?? []), ...(script.css ?? [])]),
 ];

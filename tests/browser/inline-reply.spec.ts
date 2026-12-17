@@ -71,7 +71,7 @@ for (const variant of ['classic', 'modern']) {
       for (const preferences of [
         { minimalLayout: true, timelineWidth: null },
         { minimalLayout: false, timelineWidth: 800 },
-        { minimalLayout: true, timelineWidth: 950 },
+        { minimalLayout: true, timelineWidth: 825 },
       ]) {
         await setPreferences(app.settings, preferences);
         await expect(primary).toHaveCSS(
