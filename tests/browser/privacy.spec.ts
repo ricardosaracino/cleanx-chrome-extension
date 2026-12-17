@@ -36,8 +36,9 @@ for (const [surface, width] of [
       await expect(link.locator('svg')).toHaveCSS('width', '14px');
       await expect(link.locator('svg')).toHaveCSS('height', '14px');
       await expect(link.locator('svg')).toHaveCSS('fill', 'none');
-      const footer = source.locator('footer > :last-child');
-      await expect(footer).toHaveCSS('border-top', '1px solid rgb(63, 63, 70)');
+      const footer = source.locator('footer');
+      await expect(footer).toHaveCSS('border-top-width', '0px');
+      await expect(footer.locator(':scope > *')).toHaveCount(2);
       const version = footer.locator('#version');
       await expect(version).toHaveText(
         await source.evaluate(() => `v${chrome.runtime.getManifest().version}`),

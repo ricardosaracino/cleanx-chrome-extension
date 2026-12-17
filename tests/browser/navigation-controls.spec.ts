@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import {
+  clearPreferences,
+  expectSavedPreference,
+  layoutFixture,
+  setPreferences,
+} from '../support/layout.ts';
 import { addNavigationCases } from '../support/rollouts.ts';
 
 for (const layout of ['classic', 'modern']) {
@@ -170,9 +175,7 @@ for (const layout of ['classic', 'modern']) {
       );
       await setPreferences(app.settings, { enabled: true });
       await expectLabels(null);
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(page.locator('[data-cleanx-nav-control]')).toHaveCount(0);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
       await expect(page.locator('#chat-label')).toHaveCSS('opacity', '1');
@@ -291,9 +294,7 @@ for (const layout of ['classic', 'modern']) {
       await setPreferences(app.settings, { enabled: true });
       await expect(page.locator('#account')).toBeHidden();
       await expect(page.locator('#nav-more')).toBeHidden();
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(page.locator('#account')).toBeVisible();
       await expect(page.locator('#nav-more')).toBeVisible();
     } finally {
@@ -385,7 +386,7 @@ test('account and More switches have the requested order and sync across setting
     await expect(app.settings.locator('#master-description')).toHaveText(
       '2 customizations enabled',
     );
-    await expect(app.settings.locator('#save-status')).toContainText('Saved');
+    await expectSavedPreference(app.settings, 'hideMore', true);
     await app.settings.reload();
     const popup = await app.context.newPage();
     await popup.goto(`chrome-extension://${app.id}/popup.html`);
@@ -410,7 +411,7 @@ test('account and More switches have the requested order and sync across setting
     await expect(popup.locator('#master-description')).toHaveText(
       'Paused. Your choices are saved.',
     );
-    await app.settings.getByRole('button', { name: 'Reset defaults' }).click();
+    await clearPreferences(app.settings);
     for (const name of names) {
       await expect(
         popup.getByRole('switch', { name, exact: true }),

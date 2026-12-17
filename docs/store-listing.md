@@ -7,7 +7,7 @@ Update the [existing CleanX listing](https://chromewebstore.google.com/detail/cl
 Run `npm run package` and `npm run screenshots` from the project root. Both commands run locally.
 
 | Dashboard field              | File                                                               |
-| ---------------------------- | ------------------------------------------------------------------ |
+|------------------------------|--------------------------------------------------------------------|
 | Package → Upload new package | `release/cleanx-0.2.2.zip`                                         |
 | Store icon                   | `release/store-icon128.png`                                        |
 | Screenshot 1 · Timeline      | [01-timeline.png](../assets/screenshots/store/01-timeline.png)     |
@@ -21,7 +21,7 @@ The five [store screenshots](../assets/screenshots/store/) are 1280×800. The na
 ## Listing copy
 
 | Field             | Value                                                                                              |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
+|-------------------|----------------------------------------------------------------------------------------------------|
 | Name              | CleanX                                                                                             |
 | Short description | Make X your own. Customize your timeline, navigation, and profiles with simple, optional controls. |
 | Language          | English                                                                                            |
@@ -38,7 +38,7 @@ CleanX lets you choose what you see on X (Twitter). Give posts more room, hide t
 - Use Open Sans, hide Grok AI summary buttons or remove the notification count from the browser tab.
 - Choose the default profile view and hide details such as bios, websites and follower links. These changes affect your browser and leave your account information intact.
 
-Open CleanX from the Chrome toolbar. Changes apply automatically to open X tabs. Turn off Enable CleanX to pause and keep your choices, or use Reset defaults to clear them.
+Open CleanX from the Chrome toolbar. Changes apply automatically to open X tabs. Turn off Enable CleanX to pause and keep your choices.
 
 CleanX reads the X page in your browser to apply your choices. It saves preferences locally in Chrome and has no advertising or analytics. It never sends your browsing activity, profiles or posts to the developer.
 
@@ -77,9 +77,9 @@ Use `https://github.com/ricardosaracino/cleanx-chrome-extension/blob/main/PRIVAC
 ## Test instructions for reviewers
 
 1. Install CleanX and open its toolbar popup. On a fresh install, all customizations are off. No CleanX account is needed.
-2. Open a signed-in X timeline in desktop Chrome. On a wide window, set Timeline width to 775px and enable Minimal layout. Open full settings and confirm the same width appears.
+2. Open a signed-in X timeline in desktop Chrome. On a wide window, set Timeline width to 775px and enable Minimal layout. Open CleanX’s options from Chrome’s extensions page and confirm the same width appears.
 3. Under Distractions, turn on Like counts. Confirm that counts disappear while the Like buttons remain available. Under Profile, turn on Bio and visit a profile with a bio.
-4. Turn off Enable CleanX. The original page returns and your settings stay selected. Turn it back on, then use Reset defaults to clear your choices.
+4. Turn off Enable CleanX. The original page returns and your settings stay selected. Turn it back on and confirm your customizations return.
 5. Open Private by design from the popup or full settings page. The bundled policy opens in a new tab and works offline.
 
 ## Before review

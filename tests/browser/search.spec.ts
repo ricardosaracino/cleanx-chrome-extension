@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
 
 const sidebarSelector = '[data-testid="sidebarColumn"], main ~ aside';
 const primarySelector =
@@ -172,9 +172,7 @@ for (const variant of ['classic', 'modern']) {
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
       await setPreferences(app.settings, { enabled: true });
       await expect(sidebar).toHaveCSS('display', 'none');
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(sidebar).toBeVisible();
       await expect(page.locator('#search-filters')).toBeVisible();
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);

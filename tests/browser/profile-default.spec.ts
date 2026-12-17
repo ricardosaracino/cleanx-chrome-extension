@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { setPreferences } from '../support/layout.ts';
+import {
+  clearPreferences,
+  expectSavedPreference,
+  setPreferences,
+} from '../support/layout.ts';
 import {
   profileDefaultFixture,
   type ProfileFixtureOptions,
@@ -283,9 +287,7 @@ for (const cancel of ['input', 'pause', 'reset', 'modal']) {
         await setPreferences(app.settings, { enabled: false });
       }
       if (cancel === 'reset') {
-        await app.settings
-          .getByRole('button', { name: 'Reset defaults' })
-          .click();
+        await clearPreferences(app.settings);
       }
       if (cancel === 'modal') {
         await app.page.evaluate(() => {
@@ -347,7 +349,7 @@ test('the Profile group matches Navigation Labels and synchronizes accessible ch
     await expect(
       group.getByRole('radio', { name: 'Photos', exact: true }),
     ).toBeChecked();
-    await expect(app.settings.locator('#save-status')).toContainText('Saved');
+    await expectSavedPreference(app.settings, 'profileDefaultPage', 'photos');
     await app.settings.reload();
     const popup = await app.context.newPage();
     await popup.goto('chrome-extension://' + app.id + '/popup.html');
@@ -384,7 +386,7 @@ test('the Profile group matches Navigation Labels and synchronizes accessible ch
     await labels
       .locator('..')
       .screenshot({ path: '.cache/profile-default-navigation.png' });
-    await app.settings.getByRole('button', { name: 'Reset defaults' }).click();
+    await clearPreferences(app.settings);
     await expect(
       popupGroup.getByRole('radio', { name: 'Default', exact: true }),
     ).toBeChecked();

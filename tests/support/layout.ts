@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 // Native flex spacers, a separate account branch, and a nested width cap reproduce the
 // structures missing from the original fixtures. Both extensions see the same HTML.
@@ -104,4 +104,19 @@ export async function setPreferences(
       ),
     );
   }, patch);
+}
+
+export async function clearPreferences(page: Page): Promise<void> {
+  await page.evaluate(() => chrome.storage.local.clear());
+}
+
+export async function expectSavedPreference(
+  page: Page,
+  key: string,
+  value: unknown,
+): Promise<void> {
+  const name = `cleanx.${key}`;
+  await expect
+    .poll(() => page.evaluate((key) => chrome.storage.local.get(key), name))
+    .toEqual({ [name]: value });
 }

@@ -4,7 +4,6 @@ import {
   defaultSettings,
   loadSettings,
   navigationItems,
-  resetSettings,
   saveSettings,
   timelineWidthRange,
   watchSettings,
@@ -74,7 +73,7 @@ function render(): void {
   find('sections').innerHTML =
     section(
       'timeline',
-      `${icon('sliders')}Timeline`,
+      'Timeline',
       width + rows('minimalLayout', 'followingDefault', 'hideTrends', 'trendsOnHome'),
     ) +
     section(
@@ -129,8 +128,6 @@ function render(): void {
       'profile-details',
     );
 
-  find('open-options').innerHTML = icon('arrow');
-
   find('welcome-icon').innerHTML = icon('spark');
 
   find('version').textContent = `v${chrome.runtime.getManifest().version}`;
@@ -181,16 +178,10 @@ function syncUI(): void {
   }
 }
 
-function status(message: string, isError = false): void {
+function reportLoadError(): void {
 
-  find('save-status').textContent = message;
-
-  find('save-status').classList.toggle('error', isError);
-}
-
-function reportError(): void {
-
-  status('Couldn’t save. Reopen settings and try again.', true);
+  find('master-description').textContent =
+    'Settings couldn’t load. Reload the extension and reopen this page.';
 }
 
 function update(patch: Partial<Omit<Settings, 'version'>>): void {
@@ -199,28 +190,17 @@ function update(patch: Partial<Omit<Settings, 'version'>>): void {
 
   syncUI();
 
-  status('Saving…');
-
   pendingWrites = pendingWrites
-    .then(async () => {
-
-      await saveSettings(patch);
-
-      status('Saved · Changes apply automatically');
-    })
+    .then(() => saveSettings(patch))
     .catch(async () => {
 
-      reportError();
+      settings = await loadSettings();
 
-      try {
+      syncUI();
 
-        settings = await loadSettings();
-        syncUI();
-
-      } catch {
-        /* Keep the error visible. */
-      }
-    });
+      find('master-description').textContent = 'Couldn’t save. Reopen settings and try again.';
+    })
+    .catch(reportLoadError);
 }
 
 async function init(): Promise<void> {
@@ -233,8 +213,6 @@ async function init(): Promise<void> {
 
   find<HTMLInputElement>('enabled').disabled = false;
 
-  find<HTMLButtonElement>('reset').disabled = false;
-
   find('sections').setAttribute('aria-busy', 'false');
 
   watchSettings((next) => {
@@ -242,7 +220,7 @@ async function init(): Promise<void> {
     settings = next;
 
     syncUI();
-  }, reportError);
+  }, reportLoadError);
 
   find('enabled').addEventListener('change', (event) =>
     update({ enabled: (event.target as HTMLInputElement).checked }),
@@ -290,30 +268,6 @@ async function init(): Promise<void> {
         update({ profileDefaultPage: input.value as ProfileDefaultPage }),
       ),
     );
-
-  find('reset').addEventListener('click', () => {
-
-    pendingWrites = pendingWrites
-      .then(async () => {
-
-        await resetSettings();
-
-        settings = defaultSettings();
-
-        syncUI();
-
-        status('Defaults restored · No customizations enabled');
-      })
-      .catch(reportError);
-  });
-
-  find('open-options').addEventListener('click', () => {
-
-    void chrome.runtime.openOptionsPage().catch(reportError);
-  });
 }
 
-void init().catch(() => {
-
-  status('Settings couldn’t load. Reload the extension and reopen this page.', true);
-});
+void init().catch(reportLoadError);

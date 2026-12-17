@@ -25,14 +25,8 @@ export const booleanSettings = {
   hideTimelineBorders: { label: 'Timeline borders' },
   hidePostBorders: { label: 'Post borders' },
   hideLogo: { label: 'Hide the X logo' },
-  hideAccountButton: {
-    label: 'Hide account button',
-    description: 'Hide your profile avatar and account menu in the left navigation.',
-  },
-  hideMore: {
-    label: 'Hide More',
-    description: 'Hide the More (…) menu button in the left navigation.',
-  },
+  hideAccountButton: { label: 'Hide account button' },
+  hideMore: { label: 'Hide More' },
   centerNavigation: {
     label: 'Center vertically',
     description: 'Center navigation and your account together.',

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
 
 // Reproduce the screenshot's callout without relying on its color or utility classes.
 const banner = `
@@ -188,9 +188,7 @@ for (const variant of ['classic', 'modern']) {
       await expect(space).toBeVisible();
       await setPreferences(app.settings, { enabled: true });
       await expect(space).toBeHidden();
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(toggle).not.toBeChecked();
       await expect(space).toBeVisible();
       expect(await page.locator('[data-cleanx-hidden]').count()).toBe(0);
@@ -369,9 +367,7 @@ for (const variant of ['classic', 'modern']) {
       await expect(card).toBeVisible();
       await setPreferences(app.settings, { enabled: true });
       await expect(card).toBeHidden();
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(toggle).not.toBeChecked();
       await expect(card).toBeVisible();
       await expect(space).toBeVisible();

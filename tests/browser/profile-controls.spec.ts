@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import {
+  clearPreferences,
+  expectSavedPreference,
+  layoutFixture,
+  setPreferences,
+} from '../support/layout.ts';
 
 const details = `
   <span data-slot="xds-avatar" role="img" aria-label="Alice">A</span>
@@ -256,9 +261,7 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(app.settings, { enabled: true });
       await expect(page.locator('#generic-card .bio-row')).toBeHidden();
       await expect(page.locator('#generic-card .affiliates-row')).toBeHidden();
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(page.locator('#generic-card .bio-row')).toBeVisible();
       await expect(page.locator('#generic-card .count-row')).toBeVisible();
       await expect(page.locator('#generic-card .affiliates-row')).toBeVisible();
@@ -302,7 +305,8 @@ for (const name of [
         ).toHaveAttribute('id', 'hideAffiliates');
       }
       await toggle.check();
-      await expect(app.settings.locator('#save-status')).toContainText('Saved');
+      const key = await toggle.evaluate((input) => input.id);
+      await expectSavedPreference(app.settings, key, true);
       await app.settings.reload();
       await expect(toggle).toBeChecked();
       const popup = await app.context.newPage();
@@ -316,9 +320,7 @@ for (const name of [
       await expect(toggle).not.toBeChecked();
       await toggle.check();
       await expect(popupToggle).toBeChecked();
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(toggle).not.toBeChecked();
       await expect(popupToggle).not.toBeChecked();
     } finally {

@@ -18,9 +18,6 @@ const paths = {
   chat: '<path d="M21 11a9 9 0 0 1-9 9H3l2-5a9 9 0 1 1 16-4Z"/><path d="M8 9h8m-8 4h5"/>',
   building: '<path d="M4 21V6l8-3v18M12 8h8v13M2 21h20M7 8v2m0 3v2m9-3v2m0 3v2"/>',
   person: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
-  sliders:
-    '<path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-  arrow: '<path d="M7 17 17 7M7 7h10v10"/>',
 };
 
 export function icon(name: keyof typeof paths): string {

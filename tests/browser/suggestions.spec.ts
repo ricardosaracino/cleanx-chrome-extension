@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
 import { closeModal, openModal } from '../support/modals.ts';
 
 function account(variant: string, id: string): string {
@@ -290,9 +290,7 @@ for (const variant of ['classic', 'modern']) {
       );
       await setPreferences(app.settings, { enabled: true });
       await expect(page.locator('#aria-card')).toBeHidden();
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(page.locator('#suggestion-cases')).toHaveJSProperty(
         'innerHTML',
         original,

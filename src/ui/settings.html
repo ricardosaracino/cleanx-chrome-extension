@@ -1,94 +1,68 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <title>CleanX · Your X, your rules</title>
-    <link rel="icon" type="image/svg+xml" href="icons/cleanx.svg" />
-    <link rel="stylesheet" href="fonts.css" />
-    <link rel="stylesheet" href="settings.css" />
-    <script type="module" src="settings.js"></script>
-  </head>
-  <body data-surface="options">
-    <div class="app-shell">
-      <header class="app-header">
-        <div class="brand">
-          <img src="icons/cleanx.svg" width="40" height="40" alt="" />
-          <div>
-            <h1>CleanX</h1>
-            <p>A cleaner experience</p>
-          </div>
-        </div>
-        <button
-          class="icon-button popup-only"
-          id="open-options"
-          aria-label="Open full settings"
-          title="Open full settings"
-        ></button>
-      </header>
-      <main id="main">
-        <div class="master-card">
-          <div>
-            <div class="master-heading">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>CleanX · A cleaner X experience</title>
+  <link rel="icon" type="image/svg+xml" href="icons/cleanx.svg" />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="settings.css" />
+  <script type="module" src="settings.js"></script>
+</head>
+<body data-surface="options">
+<div class="app-shell">
+  <header class="app-header">
+    <h1>CleanX</h1>
+    <p>A cleaner X experience</p>
+  </header>
+  <main id="main">
+    <div class="master-card">
+      <div>
+        <div class="master-heading">
               <span class="status-dot" id="status-dot"></span
               ><label for="enabled">Enable CleanX</label>
-            </div>
-            <p id="master-description">Loading your preferences…</p>
-          </div>
-          <input
-            id="enabled"
-            class="switch"
-            type="checkbox"
-            role="switch"
-            disabled
-          />
         </div>
-        <div class="welcome" id="welcome" hidden>
-          <span id="welcome-icon"></span>
-          <div>
-            <strong>Your X. Your rules.</strong>
-            <p>Start with one small change. Every customization is optional.</p>
-          </div>
-        </div>
-        <div id="sections" aria-busy="true"></div>
-        <noscript
-          ><p>
-            JavaScript is required to manage your extension settings.
-          </p></noscript
-        >
-      </main>
-      <footer>
-        <div class="footer-actions">
-          <p
-            class="save-status"
-            id="save-status"
-            role="status"
-            aria-live="polite"
-          >
-            Changes save automatically
-          </p>
-          <button class="text-button" id="reset" disabled>
-            Reset defaults
-          </button>
-        </div>
-        <div class="options-footer">
-          <a
-            id="privacy-link"
-            href="privacy.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Privacy Policy (opens in a new tab)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="5" y="10" width="14" height="11" rx="2" />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1" />
-            </svg>
-            Private by design
-          </a>
-          <span class="version" id="version"></span>
-        </div>
-      </footer>
+        <p id="master-description" role="status">Loading your preferences…</p>
+      </div>
+      <input
+        id="enabled"
+        class="switch"
+        type="checkbox"
+        role="switch"
+        disabled
+      />
     </div>
-  </body>
+    <div class="welcome" id="welcome" hidden>
+      <span id="welcome-icon"></span>
+      <div>
+        <strong>Your X. Your rules.</strong>
+        <p>Start with one small change. Every customization is optional.</p>
+      </div>
+    </div>
+    <div id="sections" aria-busy="true"></div>
+    <noscript
+    ><p>
+      JavaScript is required to manage your extension settings.
+    </p></noscript
+    >
+  </main>
+  <footer>
+    <a
+      id="privacy-link"
+      href="privacy.html"
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Privacy Policy (opens in a new tab)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1" />
+      </svg>
+      Private by design
+    </a>
+    <span class="version" id="version"></span>
+  </footer>
+</div>
+</body>
 </html>

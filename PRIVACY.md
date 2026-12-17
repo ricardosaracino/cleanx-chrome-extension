@@ -24,7 +24,7 @@ CleanX bundles its scripts, styles, icons and Open Sans font. You can open the s
 
 ## Your controls
 
-Remove CleanX from Chrome to clear its local settings and extension data. You can also use Reset defaults to clear your saved preferences or turn off Enable CleanX to pause the extension and keep your choices.
+Turn off Enable CleanX to pause the extension and keep your choices. Remove CleanX from Chrome to clear its local settings and extension data.
 
 ## Contact
 

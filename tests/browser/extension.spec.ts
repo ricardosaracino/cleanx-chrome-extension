@@ -4,7 +4,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { setPreferences } from '../support/layout.ts';
+import {
+  clearPreferences,
+  expectSavedPreference,
+  setPreferences,
+} from '../support/layout.ts';
 
 for (const layout of ['classic', 'modern']) {
   test(`${layout}: neutral install, profile cleanup, dynamic hover cards, and reversal`, async () => {
@@ -147,9 +151,7 @@ for (const layout of ['classic', 'modern']) {
       ).toBeVisible();
       // A second stylesheet arriving later must remain effective when CleanX is reset.
       await page.addStyleTag({ content: '#calls{display:none!important}' });
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(page.locator('#studio')).toBeVisible();
       await expect(page.locator('#calls')).toBeHidden();
       await expect(page.locator('nav a[href="/jobs"]')).toBeHidden();
@@ -244,9 +246,7 @@ for (const layout of ['classic', 'modern']) {
         'width',
         '600px',
       );
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(page).toHaveTitle('(8) Notifications / X');
       await expect(page.locator('[data-cleanx-primary]')).toHaveCount(0);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
@@ -315,16 +315,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       await expect(app.settings.locator('#width-value')).toHaveText(
         `${width}px`,
       );
-      await expect
-        .poll(() =>
-          app.settings.evaluate(
-            async () =>
-              (await chrome.storage.local.get('cleanx.timelineWidth'))[
-                'cleanx.timelineWidth'
-              ],
-          ),
-        )
-        .toBe(width);
+      await expectSavedPreference(app.settings, 'timelineWidth', width);
     }
     const profile = app.settings.getByRole('region', {
       name: 'Profile',
@@ -364,7 +355,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
     await app.settings
       .getByRole('button', { name: 'Hide Calls', exact: true })
       .click();
-    await expect(app.settings.locator('#save-status')).toContainText('Saved');
+    await expectSavedPreference(app.settings, 'hideNav.calls', true);
     await app.settings.reload();
     await expect(slider).toHaveValue('1000');
     await expect(
@@ -450,6 +441,21 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       [popup, 500],
     ] as const) {
       await surface.setViewportSize({ width, height: 590 });
+      const header = surface.locator('header');
+      const title = header.locator('h1');
+      const tagline = header.locator('p');
+      await expect(title).toHaveText('CleanX');
+      await expect(tagline).toHaveText('A cleaner X experience');
+      await expect(tagline).toHaveCSS('font-weight', '400');
+      await expect(tagline).toHaveCSS('color', 'rgb(179, 179, 179)');
+      const titleBox = (await title.boundingBox())!;
+      const taglineBox = (await tagline.boundingBox())!;
+      expect(taglineBox.x).toBeGreaterThan(titleBox.x + titleBox.width);
+      expect(taglineBox.y).toBeLessThan(titleBox.y + titleBox.height);
+      expect(taglineBox.height).toBeLessThan(titleBox.height);
+      await expect(
+        surface.locator('header img, header button, #save-status, #reset'),
+      ).toHaveCount(0);
       await expect(surface.getByRole('heading', { level: 2 })).toHaveText([
         'Timeline',
         'Distractions',
@@ -458,12 +464,14 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
         'Profile',
       ]);
       await expect(
-        surface.locator('h2:not(#heading-timeline) svg, .new-badge, .section-note, .new-dot'),
+        surface.locator('h2 svg, .new-badge, .section-note, .new-dot'),
       ).toHaveCount(0);
       await expect(surface.locator('.profile-details p')).toHaveCount(0);
       for (const name of [
         'Start on Following',
         'Hide trends',
+        'Hide account button',
+        'Hide More',
         'Open Sans font',
         'Hide Grok AI summaries',
         'Verification banner',
@@ -491,7 +499,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       .analyze();
     expect(audit.violations).toEqual([]);
     await popup.screenshot({ path: 'test-results/popup.png' });
-    await app.settings.getByRole('button', { name: 'Reset defaults' }).click();
+    await clearPreferences(app.settings);
     await expect(
       popup.getByRole('button', { name: 'Hide Calls' }),
     ).toHaveAttribute('aria-pressed', 'false');

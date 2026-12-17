@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
 import { addNavigationCases, renderContentPage } from '../support/rollouts.ts';
 
 for (const variant of ['classic', 'modern']) {
@@ -226,9 +226,7 @@ for (const variant of ['classic', 'modern']) {
       }
       await renderContentPage(page, '/notifications');
       await expect(page.locator('#page-shell')).toHaveCSS('width', '998px');
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
       await expect(page.locator('#page-shell')).toHaveCSS('max-width', '600px');
     } finally {

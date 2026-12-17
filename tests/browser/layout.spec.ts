@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
 
 async function geometry(page: Page) {
   return page.evaluate(() => {
@@ -214,9 +214,7 @@ for (const layout of ['classic', 'modern']) {
         'fixed',
       );
       await expect(page.locator('#timeline-cap')).toHaveCSS('width', '998px');
-      await app.settings
-        .getByRole('button', { name: 'Reset defaults' })
-        .click();
+      await clearPreferences(app.settings);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
       await expect(page.locator('#timeline-cap')).toHaveCSS('width', '598px');
     } finally {
