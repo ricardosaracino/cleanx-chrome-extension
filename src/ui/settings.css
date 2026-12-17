@@ -103,22 +103,6 @@ h1 span {
   margin: 5px 0 0;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.version {
-  font-size: calc(10px * var(--ui-font-scale));
-  color: var(--muted);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 3px 6px;
-  font-variant-numeric: tabular-nums;
-}
-
 .icon {
   width: 20px;
   height: 20px;
@@ -532,7 +516,8 @@ footer {
   margin-top: 16px;
 }
 
-.footer-actions {
+.footer-actions,
+.options-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -543,6 +528,16 @@ footer {
   margin-top: 6px;
   padding-top: 8px;
   border-top: 1px solid var(--divider);
+}
+
+.version {
+  font-size: calc(10px * var(--ui-font-scale));
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-variant-numeric: tabular-nums;
 }
 
 #privacy-link {

@@ -1,12 +1,10 @@
-# CleanX
+# CleanX Chrome Extension
 
-A little less noise on X. CleanX is a Chrome extension with optional timeline, navigation, interface, and profile controls, a dark settings panel, and locally bundled Open Sans.
+A cleaner experience on X. CleanX is a Chrome extension with optional timeline, navigation, interface, and profile controls, a dark settings panel, and locally bundled Open Sans.
 
-[Install CleanX from the Chrome Web Store](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj)
+[Install](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj) · [Load unpacked](#load-it-in-chrome) · [Controls](#controls) · [Compatibility](#alongside-minimal-twitter) · [Development](#development) · [Structure](#structure) · [Release and privacy](#release-status-and-privacy) · [License](#license)
 
 Special thanks to [Minimal Theme for Twitter / X](https://github.com/typefully/minimal-twitter), originally created by Thomas Wang and developed by the Typefully team. Their open-source work helped inform CleanX's layout and compatibility handling.
-
-## Screenshots
 
 This example uses a 750px timeline and hides view and like counts. All customizations start off.
 
@@ -83,6 +81,8 @@ CleanX has its own preferences and namespaced styles. Use it for the additional 
 ## Development
 
 ```sh
+git clone https://github.com/ricardosaracino/cleanx-chrome-extension.git
+cd cleanx-chrome-extension
 npm ci
 npx playwright install chromium
 npm run check

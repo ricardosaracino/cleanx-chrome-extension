@@ -36,9 +36,19 @@ for (const [surface, width] of [
       await expect(link.locator('svg')).toHaveCSS('width', '14px');
       await expect(link.locator('svg')).toHaveCSS('height', '14px');
       await expect(link.locator('svg')).toHaveCSS('fill', 'none');
-      await expect(source.locator('footer > :last-child')).toHaveCSS(
-        'border-top', '1px solid rgb(63, 63, 70)',
+      const footer = source.locator('footer > :last-child');
+      await expect(footer).toHaveCSS('border-top', '1px solid rgb(63, 63, 70)');
+      const version = footer.locator('#version');
+      await expect(version).toHaveText(
+        await source.evaluate(() => `v${chrome.runtime.getManifest().version}`),
       );
+      await source.evaluate(() => document.fonts.ready);
+      const row = (await footer.boundingBox())!;
+      const badge = (await version.boundingBox())!;
+      const privacy = (await link.boundingBox())!;
+      expect(privacy.x).toBeCloseTo(row.x);
+      expect(badge.x + badge.width).toBeCloseTo(row.x + row.width);
+      expect(badge.y + badge.height / 2).toBeCloseTo(privacy.y + privacy.height / 2, 1);
       await link.hover();
       await expect(link).toHaveCSS('color', 'rgb(29, 161, 242)');
       await expect(link).toHaveCSS('text-decoration-line', 'underline');
@@ -86,7 +96,7 @@ for (const [surface, width] of [
       await expect(logo).toHaveCSS('height', '48px');
       expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
       await expect(policy.getByRole('link')).toHaveAttribute(
-        'href', 'https://github.com/ricardosaracino/cleanx/issues',
+        'href', 'https://github.com/ricardosaracino/cleanx-chrome-extension/issues',
       );
       const layout = await policy.evaluate(async () => {
         await document.fonts.ready;

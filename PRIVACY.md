@@ -28,4 +28,4 @@ Remove CleanX from Chrome to clear its local settings and extension data. You ca
 
 ## Contact
 
-Report a privacy concern through the [CleanX repository](https://github.com/ricardosaracino/cleanx/issues). Please avoid including private information in public reports.
+Report a privacy concern through the [CleanX repository](https://github.com/ricardosaracino/cleanx-chrome-extension/issues). Please avoid including private information in public reports.

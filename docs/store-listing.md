@@ -26,7 +26,7 @@ The five [store screenshots](../assets/screenshots/store/) are 1280×800. The na
 | Short description | Make X your own. Customize your timeline, navigation, and profiles with simple, optional controls. |
 | Language          | English                                                                                            |
 | Category          | Functionality & UI                                                                                 |
-| Support           | [CleanX repository](https://github.com/ricardosaracino/cleanx)                                     |
+| Support           | [CleanX repository](https://github.com/ricardosaracino/cleanx-chrome-extension)                    |
 
 ### Detailed description
 
@@ -72,7 +72,7 @@ Page content is processed in the tab. CleanX stores only local settings and does
 
 ### Privacy policy URL
 
-The existing listing links to [docs/privacy-policy.md](https://github.com/ricardosaracino/cleanx/blob/main/docs/privacy-policy.md). Once the updated policy is public on `main`, use `https://github.com/ricardosaracino/cleanx/blob/main/PRIVACY.md` to link directly to the same text bundled with the extension. Check that it opens while signed out before changing the dashboard URL.
+Use `https://github.com/ricardosaracino/cleanx-chrome-extension/blob/main/PRIVACY.md` to link directly to the [CleanX privacy policy](../PRIVACY.md). The existing listing links to [docs/privacy-policy.md](https://github.com/ricardosaracino/cleanx-chrome-extension/blob/main/docs/privacy-policy.md). Check that the direct link opens while signed out before changing the dashboard URL.
 
 ## Test instructions for reviewers
 
