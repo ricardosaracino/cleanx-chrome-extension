@@ -7,7 +7,7 @@ Update the [existing CleanX listing](https://chromewebstore.google.com/detail/cl
 Run `npm run package` and `npm run screenshots` from the project root. Both commands run locally.
 
 | Dashboard field              | File                                                               |
-|------------------------------|--------------------------------------------------------------------|
+| ---------------------------- | ------------------------------------------------------------------ |
 | Package → Upload new package | `release/cleanx-0.2.2.zip`                                         |
 | Store icon                   | `release/store-icon128.png`                                        |
 | Screenshot 1 · Timeline      | [01-timeline.png](../assets/screenshots/store/01-timeline.png)     |
@@ -21,7 +21,7 @@ The five [store screenshots](../assets/screenshots/store/) are 1280×800. The na
 ## Listing copy
 
 | Field             | Value                                                                                              |
-|-------------------|----------------------------------------------------------------------------------------------------|
+| ----------------- | -------------------------------------------------------------------------------------------------- |
 | Name              | CleanX                                                                                             |
 | Short description | Make X your own. Customize your timeline, navigation, and profiles with simple, optional controls. |
 | Language          | English                                                                                            |

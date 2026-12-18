@@ -9,7 +9,7 @@ Special thanks to [Minimal Theme for Twitter / X](https://github.com/typefully/m
 This example uses a 750px timeline and hides view and like counts. All customizations start off.
 
 | ![Timeline with Minimal layout enabled and the width set to 750px](assets/screenshots/01-timeline.png) | ![Distractions with view and like counts hidden](assets/screenshots/02-counts.png)                                                                                                                             |
-|--------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Navigation with Calls and Creator Studio hidden](assets/screenshots/03-navigation.png)               | ![Interface with Open Sans enabled and Grok AI summaries hidden](assets/screenshots/04-interface.png)<br>![Profile controls for the default page, bio and follower details](assets/screenshots/05-profile.png) |
 
 <details>
@@ -31,7 +31,7 @@ Every customization starts off. The master switch enables the extension without 
 ## Controls
 
 | Section      | Available controls                                                                                                                                                                                        |
-|--------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Timeline     | Minimal layout, 600–1000px width, Following preference, and trends                                                                                                                                        |
 | Distractions | Individual engagement counts, promoted posts, Boost button, follow suggestions, Home tabs, timeline and post borders                                                                                      |
 | Navigation   | Individual menu items including Calls and Creator Studio, logo, account button, More, labels, centering, unread badges, and the closed Grok launcher                                                      |
