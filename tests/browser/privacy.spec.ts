@@ -47,8 +47,8 @@ for (const [surface, width] of [
       const row = (await footer.boundingBox())!;
       const badge = (await version.boundingBox())!;
       const privacy = (await link.boundingBox())!;
-      expect(privacy.x).toBeCloseTo(row.x);
-      expect(badge.x + badge.width).toBeCloseTo(row.x + row.width);
+      expect(badge.x).toBeCloseTo(row.x);
+      expect(privacy.x + privacy.width).toBeCloseTo(row.x + row.width);
       expect(badge.y + badge.height / 2).toBeCloseTo(privacy.y + privacy.height / 2, 1);
       await link.hover();
       await expect(link).toHaveCSS('color', 'rgb(29, 161, 242)');
