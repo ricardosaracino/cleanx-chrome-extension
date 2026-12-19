@@ -284,10 +284,74 @@ for (const variant of ['classic', 'modern']) {
   });
 }
 
+test('profile dates collapse the padded metadata row only while it is empty', async () => {
+  const app = await launchCleanX();
+  try {
+    await app.context.route('https://x.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<main><div data-testid="primaryColumn" style="display:flex;flex-direction:column">
+          <div id="name">Alice</div>
+          <div id="details" style="margin-block:12px;min-height:40px">
+            <div data-testid="UserProfileHeader_Items">
+              <span data-testid="UserLocation">Earth</span>
+              <span data-testid="UserBirthdate"><svg></svg>Born May 2</span>
+              <div id="date-link" style="display:inline-flex;margin-right:12px">
+                <a data-testid="UserJoinDate" href="/alice/about" role="none">
+                  <svg></svg><span>Joined March 2020</span><svg></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div role="tablist">Posts</div>
+          <article><span data-testid="UserBirthdate">Post</span></article>
+          <form><span data-testid="UserJoinDate">Edit profile</span></form>
+        </div></main>`,
+      }),
+    );
+    const page = await app.context.newPage();
+    await page.goto('https://x.com/alice/media?filter=photo');
+    const row = page.locator('#details');
+    const dateLink = page.locator('#date-link');
+    const location = row.getByTestId('UserLocation');
+    const birthdate = row.getByTestId('UserBirthdate');
+    await setPreferences(app.settings, { hideProfileJoinDate: true });
+    await expect(dateLink).toHaveCSS('display', 'none');
+    await expect(birthdate).toBeVisible();
+    await setPreferences(app.settings, { hideProfileBirthdate: true });
+    await expect(birthdate).toBeHidden();
+    await expect(location).toBeVisible();
+    await setPreferences(app.settings, { hideLocation: true });
+    await expect(row).toHaveCSS('display', 'none');
+    const name = await page.locator('#name').boundingBox();
+    const tabs = await page.getByRole('tablist').boundingBox();
+    expect(tabs!.y).toBe(name!.y + name!.height);
+    await expect(page.locator('article span')).toBeVisible();
+    await expect(page.locator('form span')).toBeVisible();
+    await row.evaluate((el) => {
+      el.firstElementChild!.insertAdjacentHTML('beforeend', '<span id="other">More info</span>');
+    });
+    await expect(page.locator('#other')).toBeVisible();
+    await expect(dateLink).toBeHidden();
+    await page.locator('#other').evaluate((el) => el.remove());
+    await expect(row).toBeHidden();
+    await setPreferences(app.settings, { hideProfileJoinDate: false });
+    await expect(dateLink.locator('a')).toBeVisible();
+    await expect(birthdate).toBeHidden();
+    await clearPreferences(app.settings);
+    await expect(birthdate).toBeVisible();
+    await expect(location).toBeVisible();
+  } finally {
+    await app.close();
+  }
+});
+
 for (const name of [
-  'Professional category',
-  'Verification banner',
-  'Affiliates',
+  'Hide professional category',
+  'Hide verification banner',
+  'Hide date of birth',
+  'Hide date joined',
+  'Hide affiliates',
 ]) {
   test(`${name} defaults off, persists and syncs between options and popup`, async () => {
     const app = await launchCleanX();
@@ -297,7 +361,7 @@ for (const name of [
         exact: true,
       });
       await expect(toggle).not.toBeChecked();
-      if (name === 'Affiliates') {
+      if (name === 'Hide affiliates') {
         await expect(
           app.settings.locator(
             '.profile-details .setting-row:has(#hideFollowCount) + .setting-row input',

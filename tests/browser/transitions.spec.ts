@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 
 for (const variant of ['classic', 'modern']) {
   test(`${variant}: replacement panels stay hidden from insertion through staged page mounts`, async () => {
@@ -17,7 +17,6 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(app.settings, {
         minimalLayout: true,
         timelineWidth: 800,
-        trendsOnHome: true,
       });
       await expect(page.locator('form[role=search]')).toBeVisible();
       await expect(page.locator('#trends')).toBeVisible();
@@ -180,7 +179,6 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(app.settings, {
         minimalLayout: true,
         timelineWidth: 800,
-        trendsOnHome: true,
       });
       await expect(page.locator('[data-cleanx-sidebar]')).toHaveCount(1);
       await expect(page.locator('#trends')).toBeVisible();
@@ -314,6 +312,7 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(app.settings, { enabled: true });
       await expect(page.locator('#other-panel')).toBeHidden();
       await app.settings.evaluate(async () => chrome.storage.local.clear());
+      await useNativeAppearance(app.settings);
       await expect(page.locator('#other-panel')).toBeVisible();
       await expect(
         page.locator('#cleanx-styles, #cleanx-layout-styles'),

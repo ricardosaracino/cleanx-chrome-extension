@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 
 const sidebarSelector = '[data-testid="sidebarColumn"], main ~ aside';
 const primarySelector =
@@ -37,7 +37,6 @@ for (const variant of ['classic', 'modern']) {
         minimalLayout: true,
         timelineWidth: 800,
         hideSearch: false,
-        trendsOnHome: true,
         hideTimelineTabs: true,
       });
       const page = await app.context.newPage();
@@ -85,7 +84,6 @@ for (const variant of ['classic', 'modern']) {
       );
       await setPreferences(app.settings, {
         minimalLayout: true,
-        trendsOnHome: true,
         hideSearch: false,
       });
       const page = await app.context.newPage();
@@ -173,6 +171,7 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(app.settings, { enabled: true });
       await expect(sidebar).toHaveCSS('display', 'none');
       await clearPreferences(app.settings);
+      await useNativeAppearance(app.settings);
       await expect(sidebar).toBeVisible();
       await expect(page.locator('#search-filters')).toBeVisible();
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);

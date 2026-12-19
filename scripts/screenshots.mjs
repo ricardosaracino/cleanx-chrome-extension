@@ -1,6 +1,6 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 
-import { launchCleanX } from '../tests/support/extension.ts';
+import { launchCleanX, popupViewport } from '../tests/support/extension.ts';
 
 const screenshots = 'assets/screenshots';
 
@@ -13,7 +13,8 @@ try {
 
   const page = app.settings;
 
-  await page.setViewportSize({ width: 1280, height: 800 });
+  // Leave enough horizontal space for an 8:5 crop around the taller Interface card.
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() =>
     chrome.storage.local.set({
@@ -22,57 +23,61 @@ try {
       'cleanx.hideViewCount': true,
       'cleanx.hideLikeCount': true,
       'cleanx.hideNav.calls': true,
-      'cleanx.hideNav.creatorStudio': true,
+      'cleanx.hideNav.articles': true,
       'cleanx.hideBio': true,
+      'cleanx.hideProfileBirthdate': true,
+      'cleanx.hideProfileJoinDate': true,
       'cleanx.hideMutualFollowers': true,
       'cleanx.hideFollowCount': true,
       'cleanx.hideGrokSummaries': true,
       'cleanx.openSans': true,
     }),
   );
-  await page.locator('#minimalLayout:checked').waitFor();
+  await page.locator('#hideViewCount:checked').waitFor();
   await page.evaluate(() => document.fonts.ready);
 
-  // Use the rendered section order and include the header and footer just once.
-  const sections = await page.locator('.settings-section').evaluateAll((elements) =>
-    elements.map((section, index) => {
+  const sections = await page.locator('.settings-section').all();
 
-      const id = section.querySelector('h2').id.replace('heading-', '');
+  const session = await app.context.newCDPSession(page);
 
-      const first = index === 0 ? document.querySelector('header') : section;
+  for (const [index, section] of sections.entries()) {
+    const id = (await section.locator('h2').getAttribute('id')).replace('heading-', '');
 
-      const last = index === elements.length - 1 ? document.querySelector('footer') : section;
+    const name = id === 'distractions' ? 'counts' : id;
+
+    const filename = `${String(index + 1).padStart(2, '0')}-${name}.png`;
+
+    // Demonstrate the optional explanations on the post controls. Measure after the layout changes.
+    const details = id === 'distractions';
+
+    await page.locator('#showDetails').setChecked(details);
+    await page.locator('#hideViewCount-help').waitFor({ state: details ? 'visible' : 'hidden' });
+
+    const { clip, storeBottom } = await section.evaluate((element) => {
+
+      const first = element.previousElementSibling ? element : document.querySelector('header');
+
+      const last = element.nextElementSibling ? element : document.querySelector('footer');
 
       const { x, width, top } = first.getBoundingClientRect();
 
       const { bottom } = last.getBoundingClientRect();
 
-      const grid = section.querySelector('.nav-grid');
-
       const margin = 12;
 
-      const y = Math.floor(top) - margin;
+      const y = Math.floor(top + window.scrollY) - margin;
 
       return {
-        name: id === 'distractions' ? 'counts' : id,
         clip: {
           x: x - margin,
           y,
           width: width + 2 * margin,
-          height: Math.ceil(bottom) + margin - y,
+          height: Math.ceil(bottom + window.scrollY) + margin - y,
         },
-        // The store view focuses on the icon grid so the tall navigation card stays legible.
-        storeBottom: grid
-          ? grid.getBoundingClientRect().bottom
-          : section.getBoundingClientRect().bottom + margin,
+        // Keep the version footer in the README only.
+        storeBottom: element.getBoundingClientRect().bottom + window.scrollY + margin,
       };
-    }),
-  );
-
-  const session = await app.context.newCDPSession(page);
-
-  for (const [index, { name, clip, storeBottom }] of sections.entries()) {
-    const filename = `${String(index + 1).padStart(2, '0')}-${name}.png`;
+    });
 
     await page.screenshot({ path: `${screenshots}/${filename}`, fullPage: true, clip });
 
@@ -92,7 +97,7 @@ try {
 
   const popup = await app.context.newPage();
 
-  await popup.setViewportSize({ width: 500, height: 590 });
+  await popup.setViewportSize(popupViewport);
   await popup.goto(`chrome-extension://${app.id}/popup.html`);
   await popup.locator('#enabled:enabled').waitFor();
   await popup.evaluate(() => document.fonts.ready);

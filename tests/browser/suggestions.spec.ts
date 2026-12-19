@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 import { closeModal, openModal } from '../support/modals.ts';
 
 function account(variant: string, id: string): string {
@@ -241,6 +241,7 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: profile suggestion cards and rows hide completely and restore native controls`, async () => {
     const app = await launchCleanX();
     try {
+      await useNativeAppearance(app.settings);
       const html = await fixture(variant);
       await app.context.route('https://x.com/**', (route) =>
         route.fulfill({ contentType: 'text/html', body: html }),
@@ -249,7 +250,7 @@ for (const variant of ['classic', 'modern']) {
       await page.goto('https://x.com/alice');
       const original = await page.locator('#suggestion-cases').innerHTML();
       const switchControl = app.settings.getByRole('switch', {
-        name: 'Follow suggestions',
+        name: 'Hide follow suggestions',
         exact: true,
       });
       await expect(switchControl).not.toBeChecked();
@@ -291,6 +292,7 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(app.settings, { enabled: true });
       await expect(page.locator('#aria-card')).toBeHidden();
       await clearPreferences(app.settings);
+      await useNativeAppearance(app.settings);
       await expect(page.locator('#suggestion-cases')).toHaveJSProperty(
         'innerHTML',
         original,

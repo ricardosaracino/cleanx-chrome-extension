@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { launchCleanX } from '../support/extension.ts';
+import { launchCleanX, popupViewport } from '../support/extension.ts';
 
 for (const [surface, width] of [
   ['options', 1280],
@@ -20,10 +20,7 @@ for (const [surface, width] of [
       await app.context.setOffline(true);
       const base = `chrome-extension://${app.id}/`;
       const source = app.settings;
-      await source.setViewportSize({
-        width: surface === 'popup' ? 500 : 320,
-        height: 590,
-      });
+      await source.setViewportSize(surface === 'popup' ? popupViewport : { width: 320, height: 590 });
       await source.goto(`${base}${surface}.html`);
       await source.locator('#enabled:enabled').waitFor();
       const link = source.getByRole('link', { name: 'Private by design' });

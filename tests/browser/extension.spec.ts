@@ -3,15 +3,16 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-import { launchCleanX } from '../support/extension.ts';
+import { launchCleanX, popupViewport } from '../support/extension.ts';
 import {
   clearPreferences,
   expectSavedPreference,
   setPreferences,
+  useNativeAppearance,
 } from '../support/layout.ts';
 
 for (const layout of ['classic', 'modern']) {
-  test(`${layout}: neutral install, profile cleanup, dynamic hover cards, and reversal`, async () => {
+  test(`${layout}: native layout, profile cleanup, dynamic hover cards, and reversal`, async () => {
     const app = await launchCleanX();
     try {
       await app.context.route('https://x.com/**', (route) =>
@@ -21,6 +22,7 @@ for (const layout of ['classic', 'modern']) {
       );
       const page = await app.context.newPage();
       const errors: string[] = [];
+      await useNativeAppearance(app.settings);
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto('https://x.com/alice');
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
@@ -66,16 +68,33 @@ for (const layout of ['classic', 'modern']) {
         }
         card.insertAdjacentHTML(
           'beforeend',
-          '<div data-testid="UserBirthdate" id="hover-birthdate"><svg data-icon="icon-birthday"></svg>Born January 1</div>',
+          `<div data-testid="UserBirthdate" id="hover-birthdate"><svg data-icon="icon-birthday"></svg>Born January 1</div>
+          <a data-testid="UserJoinDate" id="hover-joined" href="/alice/about">Joined May 2022</a>
+          <a id="hover-event" href="/events"><svg data-icon="icon-calendar"></svg>Events</a>`,
         );
         document.getElementById('hover-root')!.append(card);
       }, layout === 'modern');
       await expect(page.locator('#hover-bio')).toBeHidden();
       await expect(page.locator('#hover-site')).toBeHidden();
       await expect(page.locator('#hover-birthdate')).toBeVisible();
+      const metadata = page.locator('#birthdate').locator('..');
+      await app.settings.getByRole('switch', { name: 'Hide date of birth' }).check();
+      await expect(page.locator('#birthdate')).toBeHidden();
+      await expect(page.locator('#hover-birthdate')).toBeHidden();
+      await expect(page.locator('#joined')).toBeVisible();
+      await expect(page.locator('#hover-joined')).toBeVisible();
+      await app.settings.getByRole('switch', { name: 'Hide date joined' }).check();
+      await expect(metadata).toHaveCSS('display', 'none');
+      await expect(page.locator('#joined')).toBeHidden();
+      await expect(page.locator('#hover-joined')).toBeHidden();
+      await expect(page.locator('#hover-event')).toBeVisible();
+      await app.settings.getByRole('switch', { name: 'Hide date of birth' }).uncheck();
+      await expect(page.locator('#birthdate')).toBeVisible();
+      await expect(page.locator('#joined')).toBeHidden();
       await setPreferences(app.settings, { enabled: false });
       await expect(page.locator('#bio')).toBeVisible();
       await expect(page.locator('#hover-bio')).toBeVisible();
+      await expect(page.locator('#hover-joined')).toBeVisible();
       await expect(page.locator('#profile')).toHaveJSProperty(
         'innerHTML',
         native,
@@ -103,6 +122,7 @@ for (const layout of ['classic', 'modern']) {
       });
       await setPreferences(app.settings, {
         'hideNav.calls': true,
+        'hideNav.messages': true,
         'hideNav.creatorStudio': true,
         'hideNav.jobs': true,
         hideReplyCount: true,
@@ -118,6 +138,19 @@ for (const layout of ['classic', 'modern']) {
       for (const id of ['calls', 'studio', 'views', 'ad', 'suggestion']) {
         await expect(page.locator(`#${id}`)).toBeHidden();
       }
+      // A rail shortcut can point at a different URL than its final destination.
+      await setPreferences(app.settings, { navigationLabels: 'never' });
+      await page.locator('#studio').evaluate((item) => {
+        item.outerHTML = `
+          <a id="studio" href="/i/jf/creators" aria-label="Creator Studio">
+            <svg data-icon="icon-rocket"></svg>
+          </a>
+          <a id="external-studio" href="https://example.org/studio">Creator Studio</a>`;
+      });
+      await expect(page.locator('#studio')).toBeHidden();
+      await expect(page.locator('#external-studio')).toBeVisible();
+      const chat = page.locator('nav a[href="/messages"], nav a[href="/i/chat"]');
+      await expect(chat).toBeHidden();
       await expect(page.locator('#post')).toBeVisible();
       await expect(
         page.locator('#post [role=group] button').first(),
@@ -142,17 +175,26 @@ for (const layout of ['classic', 'modern']) {
       });
       await expect(
         page.getByRole('menuitem', {
-          name: 'Creator Studio',
+          name: 'Calls',
           includeHidden: true,
         }),
       ).toBeHidden();
+      const studioItem = page.getByRole('menuitem', { name: 'Creator Studio', includeHidden: true });
+      await expect(studioItem).toBeHidden();
+      const studioToggle = app.settings.getByRole('button', { name: 'Creator Studio' });
+      await expect(studioToggle).toHaveAttribute('aria-pressed', 'false');
+      await studioToggle.click();
+      await expectSavedPreference(app.settings, 'hideNav.creatorStudio', false);
+      await expect(page.locator('#studio')).toBeVisible();
+      await expect(studioItem).toBeVisible();
+      await expect(page.locator('#calls')).toBeHidden();
       await expect(
         page.getByRole('menuitem', { name: 'Settings' }),
       ).toBeVisible();
       // A second stylesheet arriving later must remain effective when CleanX is reset.
       await page.addStyleTag({ content: '#calls{display:none!important}' });
       await clearPreferences(app.settings);
-      await expect(page.locator('#studio')).toBeVisible();
+      await expect(chat).toBeVisible();
       await expect(page.locator('#calls')).toBeHidden();
       await expect(page.locator('nav a[href="/jobs"]')).toBeHidden();
       await expect(page.locator('#views')).toBeVisible();
@@ -172,7 +214,11 @@ for (const layout of ['classic', 'modern']) {
       );
       const page = await app.context.newPage();
       await page.goto('https://x.com/home');
-      await setPreferences(app.settings, { followingDefault: true });
+      const timeline = app.settings.getByRole('group', { name: 'Default timeline' });
+      const forYou = timeline.getByRole('radio', { name: 'For You' });
+      await expect(forYou).toBeChecked();
+      await timeline.getByRole('radio', { name: 'Following' }).check();
+      await expectSavedPreference(app.settings, 'followingDefault', true);
       await expect(
         page.getByRole('tab', { name: 'Following' }),
       ).toHaveAttribute('aria-selected', 'true');
@@ -191,6 +237,11 @@ for (const layout of ['classic', 'modern']) {
       await expect(page.locator('[role=tablist]')).toBeHidden();
       await expect(
         page.locator('[role=tab]').filter({ hasText: 'Following' }),
+      ).toHaveAttribute('aria-selected', 'true');
+      await forYou.check();
+      await expectSavedPreference(app.settings, 'followingDefault', false);
+      await expect(
+        page.locator('[role=tab]').filter({ hasText: 'For you' }),
       ).toHaveAttribute('aria-selected', 'true');
     } finally {
       await app.close();
@@ -248,6 +299,8 @@ for (const layout of ['classic', 'modern']) {
       );
       await clearPreferences(app.settings);
       await expect(page).toHaveTitle('(8) Notifications / X');
+      await expect(page.locator('#bio')).toHaveCSS('font-family', /Open Sans Variable/);
+      await useNativeAppearance(app.settings);
       await expect(page.locator('[data-cleanx-primary]')).toHaveCount(0);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
     } finally {
@@ -256,33 +309,275 @@ for (const layout of ['classic', 'modern']) {
   });
 }
 
+test('For You works with both appearance defaults off and waits for Home tabs', async () => {
+  const app = await launchCleanX();
+  try {
+    await useNativeAppearance(app.settings);
+    await app.context.route('https://x.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<main data-testid="primaryColumn"></main>',
+      }),
+    );
+    const page = await app.context.newPage();
+    await page.goto('https://x.com/home');
+    await page.evaluate(() => {
+      document.querySelector('main')!.innerHTML =
+        '<div role="tablist"><button role="tab" aria-selected="false">For you</button><button role="tab" aria-selected="true">Following</button></div>';
+      const tabs = document.querySelectorAll('[role="tab"]');
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => {
+          for (const item of tabs) {
+            item.setAttribute('aria-selected', String(item === tab));
+          }
+        });
+      }
+    });
+    const forYou = page.getByRole('tab', { name: 'For you' });
+    await expect(forYou).toHaveAttribute('aria-selected', 'true');
+    const following = page.getByRole('tab', { name: 'Following' });
+    await following.click();
+    await app.settings.locator('#showDetails').check();
+    await expect(following).toHaveAttribute('aria-selected', 'true');
+    await app.settings.getByRole('radio', { name: 'Following' }).check();
+    await expectSavedPreference(app.settings, 'followingDefault', true);
+    await app.settings.getByRole('radio', { name: 'For You' }).check();
+    await expect(forYou).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#cleanx-styles')).toHaveCount(0);
+  } finally {
+    await app.close();
+  }
+});
+
+test('Close popup keeps CleanX enabled and saves the last change', async () => {
+  const app = await launchCleanX();
+  try {
+    await app.settings.bringToFront();
+    await app.settings.evaluate(() => chrome.action.openPopup());
+    await app.settings.waitForFunction(() =>
+      chrome.extension.getViews({ type: 'popup' })[0]?.document.querySelector('#showDetails:enabled'),
+    );
+    await expect.poll(() =>
+      app.settings.evaluate(() => chrome.extension.getViews({ type: 'popup' })[0]?.innerWidth),
+    ).toBe(popupViewport.width);
+    await app.settings.evaluate(() => {
+      const popup = chrome.extension.getViews({ type: 'popup' })[0]!.document;
+      popup.getElementById('showDetails')!.click();
+      popup.getElementById('close-popup')!.click();
+    });
+    await app.settings.waitForFunction(() => chrome.extension.getViews({ type: 'popup' }).length === 0);
+    await expect(
+      app.settings.getByRole('switch', { name: 'Enable customizations', exact: true }),
+    ).toBeChecked();
+    await expectSavedPreference(app.settings, 'showDetails', true);
+  } finally {
+    await app.close();
+  }
+});
+
+test('Show descriptions keeps the first two switches and shortcut buttons compact', async () => {
+  const app = await launchCleanX();
+  try {
+    const popup = await app.context.newPage();
+    await popup.setViewportSize(popupViewport);
+    await popup.goto(`chrome-extension://${app.id}/popup.html`);
+    const details = popup.getByRole('switch', { name: 'Show descriptions' });
+    const instruction = 'Select the shortcuts to show in the sidebar and More menu.';
+    await expect(details).not.toBeChecked();
+    await expect(popup.getByRole('group', { name: 'Default profile tab' })).toBeInViewport({
+      ratio: 1,
+    });
+    for (const show of [false, true]) {
+      await details.setChecked(show);
+      for (const surface of [popup, app.settings]) {
+        await expect(surface.locator('#showDetails')).toBeChecked({ checked: show });
+        await expect(surface.locator('#minimalLayout-help')).toBeVisible({ visible: show });
+        const cardLayout = await surface.locator('.master-card, .card').evaluateAll((cards) =>
+          cards.map((card) => {
+            const { left, right, width } = card.getBoundingClientRect();
+            return { width, centered: left === document.body.clientWidth - right };
+          }),
+        );
+        expect(cardLayout).toEqual(
+          Array(6).fill({ width: surface === popup ? 482 : 572, centered: true }),
+        );
+        await expect(surface.getByText('A cleaner X experience', { exact: true })).toBeVisible();
+        await expect(surface.locator('.master-card')).toHaveText(
+          'Enable customizations Show descriptions',
+        );
+        await expect(surface.getByRole('switch').first()).toHaveAccessibleName('Enable customizations');
+        for (const [selector, size, weight] of [
+          ['.setting-label, .width-heading label, .nav-heading, .choice-group legend', '17px', '500'],
+          ['.section-header', '20px', '700'],
+        ] as const) {
+          const styles = await surface.locator(selector).evaluateAll((items) =>
+            items.map((item) => {
+              const { fontFamily, fontSize, fontWeight } = getComputedStyle(item);
+              return { fontFamily, fontSize, fontWeight };
+            }),
+          );
+          expect([...new Set(styles.map((style) => style.fontFamily))]).toEqual([
+            expect.stringMatching(/^"Open Sans Variable"/),
+          ]);
+          expect([...new Set(styles.map((style) => style.fontSize))]).toEqual([size]);
+          expect([...new Set(styles.map((style) => style.fontWeight))]).toEqual([weight]);
+        }
+        await expect(surface.getByText(instruction, { exact: true })).toBeVisible({ visible: show });
+        await expect(
+          surface.getByRole('switch', { name: 'Use Open Sans font', exact: true }),
+        ).toHaveAccessibleDescription(show ? 'Use Open Sans font for text on X.' : '');
+        for (const [key, metric] of [
+          ['View', 'views'],
+          ['Reply', 'replies'],
+          ['Repost', 'reposts'],
+          ['Like', 'likes'],
+          ['Bookmark', 'bookmarks'],
+        ]) {
+          await expect(surface.locator(`#hide${key}Count`)).toHaveAccessibleDescription(
+            show ? `Hide the number of ${metric} on each post.` : '',
+          );
+        }
+        const shortcuts = surface.getByRole('group', { name: 'Show navigation items' });
+        await expect(shortcuts).toHaveAccessibleDescription(show ? instruction : '');
+        await expect(shortcuts.getByRole('button')).toHaveText([
+          'Home', 'Explore', 'Notifications', 'Chat', 'Calls', 'Grok',
+          'Subscription', 'History', 'Creator Studio', 'Articles', 'Profile',
+        ]);
+        await expect(shortcuts.getByRole('button', { pressed: true })).toHaveCount(11);
+        expect(
+          await shortcuts.evaluate((grid) => {
+            const style = getComputedStyle(grid);
+            return [
+              style.gridTemplateColumns.split(' ').length,
+              style.gridTemplateRows.split(' ').length,
+            ];
+          }),
+        ).toEqual([6, 2]);
+        await expect(surface.locator('.master-card small, .nav-toggle small')).toHaveCount(0);
+        await expect(
+          surface.locator('.master-card input[aria-describedby], .nav-toggle[aria-describedby]'),
+        ).toHaveCount(0);
+      }
+    }
+    await expectSavedPreference(app.settings, 'showDetails', true);
+    await app.settings.reload();
+    await expect(app.settings.locator('#minimalLayout-help')).toBeVisible();
+    await app.settings.locator('#showDetails').uncheck();
+    await expect(popup.locator('#minimalLayout-help')).toBeHidden();
+    await expect(popup.getByText(instruction, { exact: true })).toBeHidden();
+  } finally {
+    await app.close();
+  }
+});
+
+test('Profiles groups related switches and gives each row room in both settings views', async () => {
+  const app = await launchCleanX();
+  try {
+    const popup = await app.context.newPage();
+    await popup.setViewportSize(popupViewport);
+    await popup.goto(`chrome-extension://${app.id}/popup.html`);
+    for (const surface of [popup, app.settings]) {
+      const profiles = surface.getByRole('region', { name: 'Profiles', exact: true });
+      for (const [name, ids] of [
+        [
+          'Account details',
+          ['hideVerificationBanner', 'hideBio', 'hideProfessionalCategory', 'hideLocation', 'hideWebsite'],
+        ],
+        ['Dates', ['hideProfileBirthdate', 'hideProfileJoinDate']],
+        ['Connections', ['hideFollowCount', 'hideAffiliates', 'hideMutualFollowers']],
+      ] as const) {
+        const controls = profiles.getByRole('group', { name }).getByRole('switch');
+        await expect(controls).toHaveCount(ids.length);
+        expect(await controls.evaluateAll((items) => items.map((item) => item.id))).toEqual(ids);
+      }
+      const heights = await profiles.locator('.setting-row').evaluateAll((rows) =>
+        rows.map((row) => row.getBoundingClientRect().height),
+      );
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(48);
+      expect(Math.max(...heights)).toBeLessThanOrEqual(56);
+    }
+  } finally {
+    await app.close();
+  }
+});
+
+test('hiding Search or Post preserves its independent transparency setting', async () => {
+  const app = await launchCleanX();
+  try {
+    const popup = await app.context.newPage();
+    await popup.goto(`chrome-extension://${app.id}/popup.html`);
+    for (const [hide, transparent] of [
+      ['hideSearch', 'transparentSearch'],
+      ['hidePostButton', 'transparentPostButton'],
+    ] as const) {
+      const option = app.settings.locator(`#${transparent}`);
+      const control = popup.locator(`#${transparent}`);
+      await expect(control).not.toBeChecked();
+      await control.check();
+      await expectSavedPreference(app.settings, transparent, true);
+      await expect(option).toBeChecked();
+      await app.settings.locator(`#${hide}`).check();
+      await expect(control).toBeDisabled();
+      await popup.reload();
+      await expect(control).toBeDisabled();
+      await expect(control).toBeChecked();
+      await popup.locator(`#${hide}`).uncheck();
+      await expect(option).toBeEnabled();
+      await expect(option).toBeChecked();
+    }
+  } finally {
+    await app.close();
+  }
+});
+
 test('settings UI is accessible, persistent, and has no excluded features', async () => {
   const app = await launchCleanX();
   try {
     await expect(
-      app.settings.getByRole('heading', { name: 'Profile', exact: true }),
+      app.settings.getByRole('heading', {
+        name: 'Profiles',
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
       app.settings.getByText(
-        /Zen Writer|Photos tab|Inter font|Custom CSS|Typefully|Hide all counts|Engagement counts|Unstick the header|Birthdate/,
+        /Zen Writer|Photos tab|Inter font|Custom CSS|Typefully|Hide all counts|Engagement counts|Unstick the header/,
       ),
     ).toHaveCount(0);
     const distractions = app.settings.getByRole('region', {
-      name: 'Distractions',
+      name: 'Posts',
       exact: true,
     });
     await expect(distractions.locator('.setting-label')).toHaveText([
-      'View counts',
-      'Reply counts',
-      'Repost counts',
-      'Like counts',
-      'Bookmark counts',
-      'Promoted posts',
-      'Boost button',
-      'Follow suggestions',
-      'Home timeline tabs',
-      'Timeline borders',
-      'Post borders',
+      'Hide view counts',
+      'Hide reply counts',
+      'Hide repost counts',
+      'Hide like counts',
+      'Hide bookmark counts',
+      'Hide promoted posts',
+      'Hide Boost button',
+    ]);
+    const general = app.settings.getByRole('region', {
+      name: 'Interface',
+      exact: true,
+    });
+    await expect(general.getByRole('heading', { level: 2 })).toHaveText(
+      'Interface',
+    );
+    await expect(general.locator('.setting-label')).toHaveText([
+      'Hide unread badges',
+      'Hide Trends',
+      'Hide follow suggestions',
+      'Hide home timeline tabs',
+      'Hide timeline borders',
+      'Hide post borders',
+      'Hide Grok button',
+      'Hide Grok summaries',
+      'Hide search bar',
+      'Transparent search bar',
+      'Hide post button',
+      'Transparent Post button',
+      'Hide tab notifications',
     ]);
     await expect(app.settings.locator('details, #all-engagement')).toHaveCount(
       0,
@@ -291,9 +586,12 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       hideStickyHeader: true,
       hideBirthdate: true,
     });
-    await expect(app.settings.locator('#master-description')).toHaveText(
-      '0 customizations enabled',
-    );
+    await expect(app.settings.locator('#master-description')).toHaveCount(0);
+    expect(
+      await app.settings.locator('#sections .switch:checked').evaluateAll((inputs) =>
+        inputs.map((input) => input.id),
+      ),
+    ).toEqual(['minimalLayout', 'openSans']);
     const slider = app.settings.getByRole('slider', { name: 'Timeline width' });
     await expect(slider).toHaveAttribute('min', '600');
     await expect(slider).toHaveAttribute('max', '1000');
@@ -302,7 +600,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       '600 px1000 px',
     );
     await expect(slider).toHaveValue('600');
-    await expect(app.settings.locator('#width-value')).toHaveText('Default');
+    await expect(app.settings.locator('#width-value')).toHaveText('600px');
     await setPreferences(app.settings, { timelineWidth: 950 });
     await expect(slider).toHaveValue('950');
     await expect(app.settings.locator('#width-value')).toHaveText('950px');
@@ -318,175 +616,187 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       await expectSavedPreference(app.settings, 'timelineWidth', width);
     }
     const profile = app.settings.getByRole('region', {
-      name: 'Profile',
+      name: 'Profiles',
       exact: true,
     });
     await expect(profile.locator('.card')).toHaveCount(1);
     await expect(
       profile.getByRole('switch', {
-        name: 'Followers and following',
+        name: 'Hide followers & following counts',
         exact: true,
       }),
     ).toBeVisible();
     await app.settings
-      .getByRole('switch', { name: 'Reply counts', exact: true })
+      .getByRole('switch', { name: 'Hide reply counts', exact: true })
       .check();
     await app.settings
-      .getByRole('switch', { name: 'Hide Grok AI summaries', exact: true })
+      .getByRole('switch', { name: 'Hide Grok summaries', exact: true })
       .check();
     for (const name of [
-      'View counts',
-      'Repost counts',
-      'Like counts',
-      'Bookmark counts',
-      'Boost button',
-      'Followers and following',
+      'Hide view counts',
+      'Hide repost counts',
+      'Hide like counts',
+      'Hide bookmark counts',
+      'Hide Boost button',
+      'Hide followers & following counts',
     ]) {
       await expect(
         app.settings.getByRole('switch', { name, exact: true }),
       ).not.toBeChecked();
     }
     await app.settings
-      .getByRole('switch', { name: 'Bookmark counts', exact: true })
+      .getByRole('switch', { name: 'Hide bookmark counts', exact: true })
       .check();
     await app.settings
-      .getByRole('switch', { name: 'Bio', exact: true })
+      .getByRole('switch', { name: 'Hide bio', exact: true })
       .check();
     await app.settings
-      .getByRole('button', { name: 'Hide Calls', exact: true })
+      .getByRole('button', { name: 'Calls', exact: true })
       .click();
     await expectSavedPreference(app.settings, 'hideNav.calls', true);
     await app.settings.reload();
     await expect(slider).toHaveValue('1000');
     await expect(
-      app.settings.getByRole('switch', { name: 'Reply counts', exact: true }),
+      app.settings.getByRole('switch', { name: 'Hide reply counts', exact: true }),
     ).toBeChecked();
     await expect(
       app.settings.getByRole('switch', {
-        name: 'Bookmark counts',
+        name: 'Hide bookmark counts',
         exact: true,
       }),
     ).toBeChecked();
     await expect(
       app.settings.getByRole('switch', {
-        name: 'Hide Grok AI summaries',
+        name: 'Hide Grok summaries',
         exact: true,
       }),
     ).toBeChecked();
     await expect(
-      app.settings.getByRole('switch', { name: 'Bio', exact: true }),
+      app.settings.getByRole('switch', { name: 'Hide bio', exact: true }),
     ).toBeChecked();
     await expect(
-      app.settings.getByRole('button', { name: 'Hide Calls', exact: true }),
-    ).toHaveAttribute('aria-pressed', 'true');
+      app.settings.getByRole('button', { name: 'Calls', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'false');
     const popup = await app.context.newPage();
-    await popup.setViewportSize({ width: 500, height: 590 });
+    await popup.setViewportSize(popupViewport);
     await popup.goto(`chrome-extension://${app.id}/popup.html`);
-    await expect(popup.locator('body')).toHaveCSS('width', '500px');
+    await expect(popup.locator('body')).toHaveCSS('width', '550px');
     await expect(popup.locator('body')).toHaveCSS('max-height', '590px');
     const bookmark = popup.getByRole('switch', {
-      name: 'Bookmark counts',
+      name: 'Hide bookmark counts',
       exact: true,
     });
     await expect(bookmark).toBeChecked();
     const boost = popup.getByRole('switch', {
-      name: 'Boost button',
+      name: 'Hide Boost button',
       exact: true,
     });
     await boost.check();
     await expect(
-      app.settings.getByRole('switch', { name: 'Boost button', exact: true }),
+      app.settings.getByRole('switch', { name: 'Hide Boost button', exact: true }),
     ).toBeChecked();
     await expect(
       popup.locator(
         '.setting-row:has(#hideLikeCount) + .setting-row .setting-label',
       ),
-    ).toHaveText('Bookmark counts');
+    ).toHaveText('Hide bookmark counts');
     await bookmark.uncheck();
     await expect(
       app.settings.getByRole('switch', {
-        name: 'Bookmark counts',
+        name: 'Hide bookmark counts',
         exact: true,
       }),
     ).not.toBeChecked();
     await app.settings
-      .getByRole('switch', { name: 'Bookmark counts', exact: true })
+      .getByRole('switch', { name: 'Hide bookmark counts', exact: true })
       .check();
     await expect(bookmark).toBeChecked();
     const popupSlider = popup.getByRole('slider', { name: 'Timeline width' });
     await expect(popupSlider).toHaveValue('1000');
     await popupSlider.press('ArrowLeft');
     await expect(app.settings.locator('#width-value')).toHaveText('975px');
-    await popup
-      .getByRole('button', { name: 'Restore default timeline width' })
-      .click();
-    await expect(app.settings.locator('#width-value')).toHaveText('Default');
+    await expect(popup.locator('.width-control button')).toHaveCount(0);
+    await popupSlider.press('Home');
+    await expect(app.settings.locator('#width-value')).toHaveText('600px');
     await expect(slider).toHaveValue('600');
     await expect(popupSlider).toHaveValue('600');
     await expect(
       popup.getByRole('switch', {
-        name: 'Hide Grok AI summaries',
+        name: 'Hide Grok summaries',
         exact: true,
       }),
     ).toBeChecked();
     await expect(
-      popup.getByRole('switch', { name: 'Bio', exact: true }),
+      popup.getByRole('switch', { name: 'Hide bio', exact: true }),
     ).toBeChecked();
-    await popup.getByRole('switch', { name: 'Location', exact: true }).check();
+    await popup.getByRole('switch', { name: 'Hide location', exact: true }).check();
     await expect(
-      app.settings.getByRole('switch', { name: 'Location', exact: true }),
+      app.settings.getByRole('switch', { name: 'Hide location', exact: true }),
     ).toBeChecked();
     for (const [surface, width] of [
       [app.settings, 320],
-      [popup, 500],
+      [popup, popupViewport.width],
     ] as const) {
-      await surface.setViewportSize({ width, height: 590 });
-      const header = surface.locator('header');
-      const title = header.locator('h1');
-      const tagline = header.locator('p');
-      await expect(title).toHaveText('CleanX');
-      await expect(tagline).toHaveText('A cleaner X experience');
-      await expect(tagline).toHaveCSS('font-weight', '400');
-      await expect(tagline).toHaveCSS('color', 'rgb(179, 179, 179)');
-      const titleBox = (await title.boundingBox())!;
-      const taglineBox = (await tagline.boundingBox())!;
-      expect(taglineBox.x).toBeGreaterThan(titleBox.x + titleBox.width);
-      expect(taglineBox.y).toBeLessThan(titleBox.y + titleBox.height);
-      expect(taglineBox.height).toBeLessThan(titleBox.height);
+      await surface.setViewportSize({ width, height: popupViewport.height });
+      await expect(surface.getByRole('heading', { level: 1 })).toHaveText('CleanX');
+      await expect(surface.getByRole('button', { name: 'Close popup' })).toHaveCount(
+        surface === popup ? 1 : 0,
+      );
       await expect(
-        surface.locator('header img, header button, #save-status, #reset'),
+        surface.locator('.status-dot, .welcome, .nav-help, .setting-description'),
+      ).toHaveCount(0);
+      await expect(
+        surface.locator('header img, header button:not(#close-popup), #save-status, #reset'),
       ).toHaveCount(0);
       await expect(surface.getByRole('heading', { level: 2 })).toHaveText([
-        'Timeline',
-        'Distractions',
+        'General / Timeline',
         'Navigation',
         'Interface',
-        'Profile',
+        'Posts',
+        'Profiles',
       ]);
       await expect(
         surface.locator('h2 svg, .new-badge, .section-note, .new-dot'),
       ).toHaveCount(0);
       await expect(surface.locator('.profile-details p')).toHaveCount(0);
+      const shortcutRows = await surface.locator('.nav-toggle').evaluateAll((buttons) =>
+        buttons.map((button) => button.getBoundingClientRect().top),
+      );
+      const rowSizes = [...new Set(shortcutRows)].map((top) =>
+        shortcutRows.filter((row) => row === top).length,
+      );
+      expect(rowSizes).toEqual(width === 320 ? [4, 4, 3] : [6, 5]);
       for (const name of [
-        'Start on Following',
-        'Hide trends',
-        'Hide account button',
-        'Hide More',
-        'Open Sans font',
-        'Hide Grok AI summaries',
-        'Verification banner',
-        'Followers and following',
+        'Minimal layout',
+        'Hide Trends',
+        'Hide X logo',
+        'Hide account',
+        'Hide More menu',
+        'Use Open Sans font',
+        'Hide Grok summaries',
+        'Hide verification banner',
+        'Hide followers & following counts',
       ]) {
         await expect(
           surface.getByRole('switch', { name, exact: true }),
         ).toHaveAccessibleDescription('');
       }
-      const calls = surface.getByRole('button', { name: 'Hide Calls' });
-      const glyph = calls.locator('.nav-glyph');
-      await expect(calls).toHaveAttribute('aria-pressed', 'true');
-      await expect(glyph).toHaveCSS('border-color', 'rgb(29, 161, 242)');
-      await expect(glyph.locator('svg')).toHaveCSS('stroke', 'rgb(29, 161, 242)');
-      await expect(glyph).toHaveCSS('background-color', 'rgb(38, 38, 38)');
+      for (const [name, selected] of [['Home', true], ['Calls', false]] as const) {
+        const button = surface.getByRole('button', { name, exact: true });
+        const glyph = button.locator('.nav-glyph');
+        const color = selected ? 'rgb(29, 161, 242)' : 'rgb(179, 179, 179)';
+        await expect(button).toHaveAttribute('aria-pressed', String(selected));
+        await expect(button.locator('.nav-label')).toHaveCSS('color', color);
+        await expect(glyph.locator('svg')).toHaveCSS('stroke', color);
+        await expect(glyph).toHaveCSS('background-color', 'rgb(38, 38, 38)');
+        if (selected) {
+          await expect(glyph).toHaveCSS('border-color', color);
+        }
+        const slashed = await glyph.evaluate(
+          (el) => getComputedStyle(el, '::after').content !== 'none',
+        );
+        expect(slashed).toBe(!selected);
+      }
       expect(
         await surface.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -501,13 +811,13 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
     await popup.screenshot({ path: 'test-results/popup.png' });
     await clearPreferences(app.settings);
     await expect(
-      popup.getByRole('button', { name: 'Hide Calls' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+      popup.getByRole('button', { name: 'Calls' }),
+    ).toHaveAttribute('aria-pressed', 'true');
     await expect(bookmark).not.toBeChecked();
     await expect(boost).not.toBeChecked();
     await expect(
       app.settings.getByRole('switch', {
-        name: 'Bookmark counts',
+        name: 'Hide bookmark counts',
         exact: true,
       }),
     ).not.toBeChecked();

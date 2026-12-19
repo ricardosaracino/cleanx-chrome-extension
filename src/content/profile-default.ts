@@ -67,8 +67,7 @@ function matches(url: URL, destination: URL): boolean {
   return (
     url.origin === destination.origin &&
     path(url) === path(destination) &&
-    (destination.searchParams.get('filter') !== 'photo' ||
-      url.searchParams.get('filter') === 'photo')
+    url.searchParams.get('filter') === destination.searchParams.get('filter')
   );
 }
 
@@ -331,7 +330,7 @@ export class ProfileDefaultController {
     }
   }
 
-  private selectMenu(trigger: HTMLElement, destination: URL, label: 'all' | 'photos'): void {
+  private selectMenu(trigger: HTMLElement, destination: URL, label: Attempt['choice']): void {
 
     const attempt = this.attempt!;
 
@@ -432,9 +431,13 @@ export class ProfileDefaultController {
     }
 
     const destination = new URL(
-      attempt.root + (attempt.choice === 'all' ? '/all' : '/media?filter=photo'),
+      attempt.root + (attempt.choice === 'all' ? '/all' : '/media'),
       location.origin,
     );
+
+    if (attempt.choice === 'photos') {
+      destination.searchParams.set('filter', 'photo');
+    }
 
     const root = attempt.root.toLowerCase();
 

@@ -106,6 +106,11 @@ export async function setPreferences(
   }, patch);
 }
 
+// Capture X's original layout and fonts before checking that CleanX can restore them.
+export async function useNativeAppearance(page: Page): Promise<void> {
+  await setPreferences(page, { minimalLayout: false, openSans: false });
+}
+
 export async function clearPreferences(page: Page): Promise<void> {
   await page.evaluate(() => chrome.storage.local.clear());
 }

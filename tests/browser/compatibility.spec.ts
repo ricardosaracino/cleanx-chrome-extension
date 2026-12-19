@@ -55,7 +55,7 @@ for (const referenceFirst of [true, false]) {
         await setPreferences(app.settings, {
           hideBio: true,
           'hideNav.calls': true,
-          'hideNav.creatorStudio': true,
+          'hideNav.bookmarks': true,
           minimalLayout: true,
           timelineWidth: 1000,
           centerNavigation: true,
@@ -68,7 +68,8 @@ for (const referenceFirst of [true, false]) {
         });
         await expect(page.locator('#bio')).toBeHidden();
         await expect(page.locator('#calls')).toBeHidden();
-        await expect(page.locator('#studio')).toBeHidden();
+        const historyLink = page.locator('nav a[href="/i/history"], nav a[href="/i/bookmarks"]');
+        await expect(historyLink).toBeHidden();
         for (const id of [
           'profile-search',
           'profile-summary',
@@ -132,10 +133,11 @@ for (const referenceFirst of [true, false]) {
           )
           .toBeLessThanOrEqual(24);
         await app.settings
-          .getByRole('switch', { name: 'Enable CleanX' })
+          .getByRole('switch', { name: 'Enable customizations', exact: true })
           .uncheck();
         await expect(page.locator('#bio')).toBeVisible();
         await expect(page.locator('#calls')).toBeVisible();
+        await expect(historyLink).toBeVisible();
         await expect(page.locator('#following-link')).toBeVisible();
         await expect(page.locator('#mutual-frame')).toBeVisible();
         await expect(page.locator('#profile-summary')).toBeVisible();

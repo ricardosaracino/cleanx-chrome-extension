@@ -1,74 +1,59 @@
 export const booleanSettings = {
-  minimalLayout: {
-    label: 'Minimal layout',
-    description: 'Center content, float Post, and pin profile headers without profile search.',
-  },
-  followingDefault: { label: 'Start on Following' },
-  hideTrends: { label: 'Hide trends' },
-  trendsOnHome: {
-    label: 'Keep trends on Home',
-    description: 'Keep the trends card when Minimal layout is on.',
-  },
-  hideReplyCount: { label: 'Reply counts' },
-  hideRepostCount: { label: 'Repost counts' },
-  hideLikeCount: { label: 'Like counts' },
-  hideBookmarkCount: { label: 'Bookmark counts' },
-  hideFollowCount: { label: 'Followers and following' },
-  hideViewCount: { label: 'View counts' },
-  hidePromoted: { label: 'Promoted posts' },
-  hideBoostButton: { label: 'Boost button' },
-  hideSuggestions: { label: 'Follow suggestions' },
-  hideTimelineTabs: {
-    label: 'Home timeline tabs',
-    description: 'Hide For you, Following, and pinned list tabs on Home.',
-  },
-  hideTimelineBorders: { label: 'Timeline borders' },
-  hidePostBorders: { label: 'Post borders' },
-  hideLogo: { label: 'Hide the X logo' },
-  hideAccountButton: { label: 'Hide account button' },
-  hideMore: { label: 'Hide More' },
-  centerNavigation: {
-    label: 'Center vertically',
-    description: 'Center navigation and your account together.',
-  },
+  minimalLayout: { label: 'Minimal layout' },
+  openSans: { label: 'Use Open Sans font' },
+
+  centerNavigation: { label: 'Center navigation vertically' },
+  hideLogo: { label: 'Hide X logo' },
+  hideAccountButton: { label: 'Hide account' },
+  hideMore: { label: 'Hide More menu' },
+
   hideUnreadBadge: { label: 'Hide unread badges' },
-  hideGrokDrawer: {
-    label: 'Hide floating Grok button',
-    description: 'Keep Grok available in posts and profiles.',
-  },
-  openSans: { label: 'Open Sans font' },
-  hideGrokSummaries: { label: 'Hide Grok AI summaries' },
-  hideSearch: { label: 'Hide the sidebar search bar' },
+  hideTrends: { label: 'Hide Trends' },
+  hideSuggestions: { label: 'Hide follow suggestions' },
+  hideTimelineTabs: { label: 'Hide home timeline tabs' },
+  hideTimelineBorders: { label: 'Hide timeline borders' },
+  hidePostBorders: { label: 'Hide post borders' },
+  hideGrokDrawer: { label: 'Hide Grok button' },
+  hideGrokSummaries: { label: 'Hide Grok summaries' },
+  hideSearch: { label: 'Hide search bar' },
   transparentSearch: { label: 'Transparent search bar' },
-  hidePostButton: { label: 'Hide the Post button' },
-  hideTitleNotifications: {
-    label: 'Hide notifications in the tab title',
-  },
-  hideVerificationBanner: { label: 'Verification banner' },
-  hideBio: { label: 'Bio' },
-  hideProfessionalCategory: { label: 'Professional category' },
-  hideLocation: { label: 'Location' },
-  hideWebsite: { label: 'Website' },
-  hideAffiliates: { label: 'Affiliates' },
-  hideMutualFollowers: { label: 'Followers you follow' },
+  hidePostButton: { label: 'Hide post button' },
+  transparentPostButton: { label: 'Transparent Post button' },
+  hideTitleNotifications: { label: 'Hide tab notifications' },
+
+  hideViewCount: { label: 'Hide view counts' },
+  hideReplyCount: { label: 'Hide reply counts' },
+  hideRepostCount: { label: 'Hide repost counts' },
+  hideLikeCount: { label: 'Hide like counts' },
+  hideBookmarkCount: { label: 'Hide bookmark counts' },
+  hidePromoted: { label: 'Hide promoted posts' },
+  hideBoostButton: { label: 'Hide Boost button' },
+
+  hideVerificationBanner: { label: 'Hide verification banner' },
+  hideBio: { label: 'Hide bio' },
+  hideProfessionalCategory: { label: 'Hide professional category' },
+  hideLocation: { label: 'Hide location' },
+  hideWebsite: { label: 'Hide website' },
+  // Keep the retired hideBirthdate key inert on upgrade.
+  hideProfileBirthdate: { label: 'Hide date of birth' },
+  hideProfileJoinDate: { label: 'Hide date joined' },
+  hideFollowCount: { label: 'Hide followers & following counts' },
+  hideAffiliates: { label: 'Hide affiliates' },
+  hideMutualFollowers: { label: 'Hide “Followed by”' },
 } as const;
 
+// Keep the original storage IDs when X renames a shortcut.
 export const navigationItems = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'explore', label: 'Explore', icon: 'search' },
   { id: 'notifications', label: 'Notifications', icon: 'bell' },
-  { id: 'messages', label: 'Messages', icon: 'mail' },
+  { id: 'messages', label: 'Chat', icon: 'chat' },
   { id: 'calls', label: 'Calls', icon: 'phone' },
-  { id: 'bookmarks', label: 'Bookmarks', icon: 'bookmark' },
-  { id: 'lists', label: 'Lists', icon: 'list' },
-  { id: 'communities', label: 'Communities', icon: 'people' },
   { id: 'grok', label: 'Grok', icon: 'spark' },
-  { id: 'premium', label: 'Premium', icon: 'diamond' },
+  { id: 'premium', label: 'Subscription', icon: 'diamond' },
+  { id: 'bookmarks', label: 'History', icon: 'bookmark' },
   { id: 'creatorStudio', label: 'Creator Studio', icon: 'studio' },
-  { id: 'jobs', label: 'Jobs', icon: 'case' },
   { id: 'articles', label: 'Articles', icon: 'article' },
-  { id: 'topics', label: 'Topics', icon: 'chat' },
-  { id: 'verifiedOrgs', label: 'Verified Orgs', icon: 'building' },
   { id: 'profile', label: 'Profile', icon: 'person' },
 ] as const;
 
@@ -78,18 +63,15 @@ export type NavigationId = (typeof navigationItems)[number]['id'];
 
 type NavigationKey = `hideNav.${NavigationId}`;
 
-export type BooleanSetting = {
-  label: string;
-  description?: string;
-};
+export type LabelMode = 'default' | 'hover' | 'never';
 
-export type LabelMode = 'default' | 'always' | 'hover' | 'never';
-
-export type ProfileDefaultPage = 'default' | 'all' | 'photos';
+export type ProfileDefaultPage = 'default' | 'all' | 'media' | 'photos';
 
 export type Settings = {
   version: 1;
   enabled: boolean;
+  showDetails: boolean;
+  followingDefault: boolean;
   timelineWidth: number | null;
   navigationLabels: LabelMode;
   profileDefaultPage: ProfileDefaultPage;
@@ -106,10 +88,11 @@ const booleanKeys = Object.keys(booleanSettings) as BooleanKey[];
 
 const navigationKeys = navigationItems.map((item) => `hideNav.${item.id}` as NavigationKey);
 
-const toggleKeys = [...booleanKeys, ...navigationKeys] as const;
+const toggleKeys = ['followingDefault', ...booleanKeys, ...navigationKeys] as const;
 
 const settingKeys: SettingKey[] = [
   'enabled',
+  'showDetails',
   'timelineWidth',
   'navigationLabels',
   'profileDefaultPage',
@@ -128,10 +111,13 @@ export function defaultSettings(): Settings {
   return {
     version: 1,
     enabled: true,
+    showDetails: false,
     timelineWidth: null,
     navigationLabels: 'default',
     profileDefaultPage: 'default',
     ...flags,
+    minimalLayout: true,
+    openSans: true,
   };
 }
 
@@ -139,7 +125,7 @@ export function normalizeSettings(input: Record<string, unknown>): Settings {
 
   const output = defaultSettings();
 
-  for (const key of ['enabled', ...toggleKeys] as const) {
+  for (const key of ['enabled', 'showDetails', ...toggleKeys] as const) {
     if (typeof input[key] === 'boolean') {
       output[key] = input[key];
     }
@@ -153,11 +139,11 @@ export function normalizeSettings(input: Record<string, unknown>): Settings {
     output.timelineWidth = width;
   }
 
-  if (['default', 'always', 'hover', 'never'].includes(input.navigationLabels as string)) {
-    output.navigationLabels = input.navigationLabels as LabelMode;
+  if (input.navigationLabels === 'hover' || input.navigationLabels === 'never') {
+    output.navigationLabels = input.navigationLabels;
   }
 
-  if (['default', 'all', 'photos'].includes(input.profileDefaultPage as string)) {
+  if (['default', 'all', 'media', 'photos'].includes(input.profileDefaultPage as string)) {
     output.profileDefaultPage = input.profileDefaultPage as ProfileDefaultPage;
   }
 
@@ -211,6 +197,10 @@ export async function resetSettings(): Promise<void> {
     // Retired controls are never read, but Reset also removes old saved values.
     `${STORAGE_PREFIX}hideStickyHeader`,
     `${STORAGE_PREFIX}hideBirthdate`,
+    `${STORAGE_PREFIX}trendsOnHome`,
+    ...['lists', 'communities', 'jobs', 'topics', 'verifiedOrgs'].map(
+      (id) => `${STORAGE_PREFIX}hideNav.${id}`,
+    ),
     ...settingKeys.map((key) => `${STORAGE_PREFIX}${key}`),
   ]);
 }

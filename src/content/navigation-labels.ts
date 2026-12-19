@@ -1,5 +1,5 @@
 import { attribute, mark, type Targets } from './effects.ts';
-import { queryAll } from './selectors.ts';
+import { queryAll, selectors } from './selectors.ts';
 
 const avatar = '.x-avatar, [data-slot="xds-avatar"], [data-testid^="UserAvatar"], img';
 
@@ -91,7 +91,7 @@ export function navigationLabelTargets(
     if (
       control === account ||
       control.closest('h1') ||
-      control.matches('[data-testid="SideNav_NewTweet_Button"], #sidebar-compose-post') ||
+      control.matches(selectors.postButton) ||
       control.querySelector('svg[data-icon="icon-logo-x"]')
     ) {
       continue;

@@ -1,6 +1,6 @@
 # CleanX Privacy Policy
 
-Last updated December 17, 2026
+Last updated December 19, 2026
 
 CleanX customizes your X timeline, navigation and profiles on your device. It has no backend, advertising or analytics. It does not send your browsing activity or page content to the developer or sell your data.
 
@@ -12,7 +12,7 @@ The extension can keep watching that page for new posts and other changes after 
 
 ## Who receives requests
 
-Chrome requests content directly from X. If you enable Start on Following or choose a default profile view, CleanX selects the corresponding tab or filter. X may load content just as it would if you selected that view yourself. X receives your IP address and the requested URL. Chrome may include cookies for the host.
+Chrome requests content directly from X. CleanX selects your default timeline and profile tab using X’s own controls. X may load content just as it would if you selected that view yourself. X receives your IP address and the requested URL. Chrome may include cookies for the host.
 
 ## What stays on your device
 
@@ -24,7 +24,7 @@ CleanX bundles its scripts, styles, icons and Open Sans font. You can open the s
 
 ## Your controls
 
-Turn off Enable CleanX to pause the extension and keep your choices. Remove CleanX from Chrome to clear its local settings and extension data.
+Turn off “Enable customizations” to pause the extension and keep your choices. Remove CleanX from Chrome to clear its local settings and extension data.
 
 ## Contact
 

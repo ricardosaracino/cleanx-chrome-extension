@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 
 // Native icon-only signup link supplied in the reported Premium navigation failure.
 const premiumSignup = `<a href="/i/premium_sign_up" aria-label="Premium" role="link" class="css-g5y9jx r-6koalj r-eqz5dr r-16y2uox r-cnw61z r-13qz1uu r-1awozwy r-1ny4l3l r-1loqt21" data-testid="premium-signup-tab"><div class="css-g5y9jx r-sdzlij r-dnmrzs r-1awozwy r-18u37iz r-1777fci r-xyw6el r-o7ynqc r-6416eg"><div class="css-g5y9jx"><svg viewBox="0 0 24 24" aria-hidden="true" class="r-4qtqp9 r-yyyyoo r-dnmrzs r-bnwqim r-lrvibr r-m6rgpd r-1nao33i r-lwhw9o r-cnnz9e"><g><path d="M8.52 3.59c.8-1.1 2.04-1.84 3.48-1.84s2.68.74 3.49 1.84c1.34-.21 2.74.14 3.76 1.16s1.37 2.42 1.16 3.77c1.1.8 1.84 2.04 1.84 3.48s-.74 2.68-1.84 3.48c.21 1.34-.14 2.75-1.16 3.77s-2.42 1.37-3.76 1.16c-.8 1.1-2.05 1.84-3.49 1.84s-2.68-.74-3.48-1.84c-1.34.21-2.75-.14-3.77-1.16-1.01-1.02-1.37-2.42-1.16-3.77-1.09-.8-1.84-2.04-1.84-3.48s.75-2.68 1.84-3.48c-.21-1.35.14-2.75 1.16-3.77s2.43-1.37 3.77-1.16zm3.48.16c-.85 0-1.66.53-2.12 1.43l-.38.77-.82-.27c-.96-.32-1.91-.12-2.51.49-.6.6-.8 1.54-.49 2.51l.27.81-.77.39c-.9.46-1.43 1.27-1.43 2.12s.53 1.66 1.43 2.12l.77.39-.27.81c-.31.97-.11 1.91.49 2.51.6.61 1.55.81 2.51.49l.82-.27.38.77c.46.9 1.27 1.43 2.12 1.43s1.66-.53 2.12-1.43l.39-.77.82.27c.96.32 1.9.12 2.51-.49.6-.6.8-1.55.48-2.51l-.26-.81.76-.39c.91-.46 1.43-1.27 1.43-2.12s-.52-1.66-1.43-2.12l-.77-.39.27-.81c.32-.97.12-1.91-.48-2.51-.61-.61-1.55-.81-2.51-.49l-.82.27-.39-.77c-.46-.9-1.27-1.43-2.12-1.43zm4.74 5.68l-6.2 6.77-3.74-3.74 1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36z"></path></g></svg></div></div></a>`;
@@ -13,6 +13,7 @@ async function withFixture(
 ): Promise<void> {
   const app = await launchCleanX();
   try {
+    await useNativeAppearance(app.settings);
     const html = await layoutFixture(variant);
     await app.context.route('https://x.com/**', (route) =>
       route.fulfill({ contentType: 'text/html', body: html }),
@@ -100,7 +101,7 @@ for (const variant of ['classic', 'modern']) {
         const nav = document.querySelector('nav')!;
         nav.insertAdjacentHTML(
           'beforeend',
-          '<a id="nav-lists" href="/i/lists">Lists</a><button id="rail-more" aria-haspopup="menu" aria-controls="missing more-portal">More</button>',
+          '<a id="nav-articles" href="/i/articles">Articles</a><button id="rail-more" aria-haspopup="menu" aria-controls="missing more-portal">More</button>',
         );
         document
           .querySelector('[data-rail-overflow]')
@@ -112,25 +113,25 @@ for (const variant of ['classic', 'modern']) {
           .querySelector('#post')!
           .insertAdjacentHTML(
             'beforeend',
-            '<div role="menu"><a id="post-list" role="menuitem" href="/i/lists/1">View list</a><button id="post-person" role="menuitem"><svg data-icon="icon-person"></svg>About this account</button></div>',
+            '<div role="menu"><a id="post-article" role="menuitem" href="/i/articles/1">View article</a><button id="post-person" role="menuitem"><svg data-icon="icon-person"></svg>About this account</button></div>',
           );
         document
           .querySelector('#account')!
           .setAttribute('aria-owns', 'account-portal');
         document.body.insertAdjacentHTML(
           'beforeend',
-          `<div id="more-portal"><div role="menu"><div role="menuitem" id="more-list"><a href="/i/lists">Lists</a></div><button id="more-settings" role="menuitem">Settings</button></div></div>
-          <div role="menu" id="account-portal"><a role="menuitem" id="account-list" href="/i/lists/3">View list</a></div>`,
+          `<div id="more-portal"><div role="menu"><div role="menuitem" id="more-articles"><a href="/i/articles">Articles</a></div><button id="more-settings" role="menuitem">Settings</button></div></div>
+          <div role="menu" id="account-portal"><a role="menuitem" id="account-article" href="/i/articles/3">View article</a></div>`,
         );
         document
-          .querySelector('#post-list')!
+          .querySelector('#post-article')!
           .addEventListener('click', (event) => {
             event.preventDefault();
-            (event.currentTarget as HTMLElement).textContent = 'Opened list';
+            (event.currentTarget as HTMLElement).textContent = 'Opened article';
           });
       });
       await setPreferences(settings, {
-        'hideNav.lists': true,
+        'hideNav.articles': true,
         'hideNav.profile': true,
         hideLogo: true,
       });
@@ -138,48 +139,48 @@ for (const variant of ['classic', 'modern']) {
         await expect(page.locator('#direct-logo')).toBeHidden();
         await expect(page.locator('#other-logo')).toBeVisible();
       }
-      for (const id of ['nav-lists', 'more-list']) {
+      for (const id of ['nav-articles', 'more-articles']) {
         await expect(page.locator(`#${id}`)).toBeHidden();
       }
       for (const id of [
-        'post-list',
+        'post-article',
         'post-person',
-        'account-list',
+        'account-article',
         'rail-more',
         'more-settings',
       ]) {
         await expect(page.locator(`#${id}`)).toBeVisible();
       }
-      await page.locator('#post-list').click();
-      await expect(page.locator('#post-list')).toHaveText('Opened list');
+      await page.locator('#post-article').click();
+      await expect(page.locator('#post-article')).toHaveText('Opened article');
       // A portal host can also contain the separate account menu.
       await page.evaluate(() =>
         document
           .querySelector('#more-portal')!
           .append(document.querySelector('#account-portal')!),
       );
-      await expect(page.locator('#more-list')).toBeVisible();
-      await expect(page.locator('#account-list')).toBeVisible();
+      await expect(page.locator('#more-articles')).toBeVisible();
+      await expect(page.locator('#account-article')).toBeVisible();
       await page.evaluate(() =>
         document.body.append(document.querySelector('#account-portal')!),
       );
-      await expect(page.locator('#more-list')).toBeHidden();
+      await expect(page.locator('#more-articles')).toBeHidden();
       await page
         .locator('#rail-more')
         .evaluate((trigger) => trigger.removeAttribute('aria-controls'));
-      await expect(page.locator('#more-list')).toBeVisible();
+      await expect(page.locator('#more-articles')).toBeVisible();
       await page
         .locator('#more-portal > div')
         .evaluate((menu) => menu.setAttribute('aria-labelledby', 'rail-more'));
-      await expect(page.locator('#more-list')).toBeHidden();
+      await expect(page.locator('#more-articles')).toBeHidden();
       await page.evaluate(() => {
         const menu = document.querySelector('#more-portal > div')!;
         menu.removeAttribute('aria-labelledby');
         document.querySelector('#rail-more')!.after(menu);
       });
-      await expect(page.locator('#more-list')).toBeHidden();
+      await expect(page.locator('#more-articles')).toBeHidden();
       await setPreferences(settings, { enabled: false });
-      for (const id of ['nav-lists', 'more-list', 'account-list']) {
+      for (const id of ['nav-articles', 'more-articles', 'account-article']) {
         await expect(page.locator(`#${id}`)).toBeVisible();
       }
       if (variant === 'modern') {
@@ -223,13 +224,14 @@ for (const variant of ['classic', 'modern']) {
         );
       }, premiumSignup);
       const toggle = settings.getByRole('button', {
-        name: 'Hide Premium',
+        name: 'Subscription',
         exact: true,
       });
       const premium = page.locator('#nav-premium');
-      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
       await expect(premium).toBeVisible();
       await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
       for (const id of ['nav-premium', 'legacy-premium', 'more-premium']) {
         await expect(page.locator(`#${id}`)).toBeHidden();
       }
@@ -263,6 +265,7 @@ for (const variant of ['classic', 'modern']) {
       await replaceNative(page, '#more-premium');
       await expect(page.locator('#more-premium')).toBeHidden();
       await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
       for (const id of [
         'nav-premium',
         'legacy-premium',
@@ -281,7 +284,7 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(settings, { enabled: true });
       await expect(premium).toBeHidden();
       await clearPreferences(settings);
-      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
       for (const id of [
         'nav-premium',
         'legacy-premium',
@@ -293,7 +296,7 @@ for (const variant of ['classic', 'modern']) {
     });
   });
 
-  test(`${variant}: localized trend links identify the same card for both Home settings`, async () => {
+  test(`${variant}: Hide Trends targets the same localized card in both layouts`, async () => {
     await withFixture(variant, '/home', async (page, settings) => {
       await page.setViewportSize({ width: 1920, height: 916 });
       await page.locator('#trends').evaluate((original) => {
@@ -309,7 +312,6 @@ for (const variant of ['classic', 'modern']) {
       await expect(page.locator('#foreign-trends')).toBeVisible();
       await setPreferences(settings, {
         minimalLayout: true,
-        trendsOnHome: true,
         hideTrends: false,
       });
       await expect(trends).toBeVisible();
@@ -328,7 +330,7 @@ for (const variant of ['classic', 'modern']) {
         .last()
         .evaluate((link) => link.setAttribute('href', '/explore'));
       await expect(trends).toBeVisible();
-      await setPreferences(settings, { trendsOnHome: false });
+      await setPreferences(settings, { hideTrends: true });
       await expect(trends).toBeHidden();
       await setPreferences(settings, { enabled: false });
       await expect(trends).toBeVisible();
@@ -506,7 +508,7 @@ for (const variant of ['classic', 'modern']) {
       await expect(count).toBeVisible();
       await expect(likes).toBeVisible();
       await expect(
-        settings.getByRole('switch', { name: 'Bookmark counts', exact: true }),
+        settings.getByRole('switch', { name: 'Hide bookmark counts', exact: true }),
       ).not.toBeChecked();
     });
   });
@@ -545,7 +547,7 @@ for (const variant of ['classic', 'modern']) {
           });
       }, variant);
       const toggle = settings.getByRole('switch', {
-        name: 'Boost button',
+        name: 'Hide Boost button',
         exact: true,
       });
       const boost = page.locator('#post-tools .boost');

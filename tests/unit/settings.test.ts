@@ -12,10 +12,20 @@ import {
   saveSettings,
 } from '../../src/shared/settings.ts';
 
-test('install defaults are neutral even with the master switch enabled', () => {
+test('install defaults enable minimal layout and Open Sans only', () => {
   const settings = defaultSettings();
   assert.equal(settings.enabled, true);
-  assert.equal(countChanges(settings), 0);
+  assert.equal(settings.minimalLayout, true);
+  assert.equal(settings.openSans, true);
+  assert.equal(settings.followingDefault, false);
+  assert.equal(settings.showDetails, false);
+  assert.equal(countChanges(settings), 2);
+  const saved = fromStorage({
+    'cleanx.minimalLayout': false,
+    'cleanx.openSans': false,
+    'cleanx.showDetails': true,
+  });
+  assert.equal(countChanges(saved), 0);
   assert.equal(settings.timelineWidth, null);
   assert.equal(settings.navigationLabels, 'default');
   assert.equal(settings.profileDefaultPage, 'default');
@@ -26,11 +36,15 @@ test('install defaults are neutral even with the master switch enabled', () => {
   assert.equal(settings.hideBookmarkCount, false);
   assert.equal(settings.hideBoostButton, false);
   assert.equal(settings.hideVerificationBanner, false);
+  assert.equal(settings.hideProfileBirthdate, false);
+  assert.equal(settings.hideProfileJoinDate, false);
   assert.equal(settings.hideAffiliates, false);
 });
 
 test('corrupt or obsolete storage does not accidentally activate features', () => {
   const result = fromStorage({
+    'cleanx.minimalLayout': false,
+    'cleanx.openSans': false,
     'cleanx.hideBio': 'false',
     'cleanx.timelineWidth': 9000,
     'cleanx.navigationLabels': 'unexpected',
@@ -38,6 +52,13 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
     'cleanx.enabled': false,
     'cleanx.hideStickyHeader': true,
     'cleanx.hideBirthdate': true,
+    'cleanx.hideNav.lists': true,
+    'cleanx.hideNav.communities': true,
+    'cleanx.hideNav.jobs': true,
+    'cleanx.hideNav.topics': true,
+    'cleanx.hideNav.verifiedOrgs': true,
+    'cleanx.hideProfileBirthdate': 'true',
+    'cleanx.hideProfileJoinDate': 1,
     'cleanx.hideAccountButton': 1,
     'cleanx.hideMore': null,
     'cleanx.hideBookmarkCount': 'true',
@@ -85,7 +106,7 @@ test('saved timeline widths from 600–1000px in 25px steps load unchanged', () 
   for (let width = 600; width <= 1000; width += 25) {
     const settings = fromStorage({ 'cleanx.timelineWidth': width });
     assert.equal(settings.timelineWidth, width);
-    assert.equal(countChanges(settings), 1);
+    assert.equal(countChanges(settings), 3);
   }
 });
 
@@ -102,7 +123,16 @@ test('reset removes retired preferences while preserving unrelated storage', asy
   const stored: Record<string, unknown> = {
     'cleanx.version': 1,
     'cleanx.hideStickyHeader': true,
+    'cleanx.trendsOnHome': true,
     'cleanx.hideBirthdate': true,
+    'cleanx.hideNav.lists': true,
+    'cleanx.hideNav.communities': true,
+    'cleanx.hideNav.creatorStudio': true,
+    'cleanx.hideNav.jobs': true,
+    'cleanx.hideNav.topics': true,
+    'cleanx.hideNav.verifiedOrgs': true,
+    'cleanx.hideProfileBirthdate': true,
+    'cleanx.hideProfileJoinDate': true,
     'cleanx.timelineWidth': 1000,
     'cleanx.hideBio': true,
     'cleanx.hideProfessionalCategory': true,
@@ -159,7 +189,7 @@ test('changing a single control writes only that setting and the schema version'
     });
     assert.equal(
       countChanges(fromStorage(saved as Record<string, unknown>)),
-      1,
+      3,
     );
     await saveSettings({ hideAffiliates: true });
     assert.deepEqual(saved, {
@@ -168,7 +198,7 @@ test('changing a single control writes only that setting and the schema version'
     });
     assert.equal(
       countChanges(fromStorage(saved as Record<string, unknown>)),
-      1,
+      3,
     );
   } finally {
     globalThis.chrome = previous;
@@ -199,15 +229,15 @@ test('profile detection excludes application routes and status pages', () => {
 });
 
 test('profile default accepts only supported destinations and counts as one preference', async () => {
-  for (const value of ['all', 'photos']) {
+  for (const value of ['all', 'media', 'photos']) {
     const settings = fromStorage({ 'cleanx.profileDefaultPage': value });
     assert.equal(settings.profileDefaultPage, value);
-    assert.equal(countChanges(settings), 1);
+    assert.equal(countChanges(settings), 3);
   }
   for (const value of ['default', 'video', '/alice/all', true, null, 1]) {
     const settings = fromStorage({ 'cleanx.profileDefaultPage': value });
     assert.equal(settings.profileDefaultPage, 'default');
-    assert.equal(countChanges(settings), 0);
+    assert.equal(countChanges(settings), 2);
   }
   let saved: unknown;
   const previous = globalThis.chrome;
@@ -231,21 +261,16 @@ test('profile default accepts only supported destinations and counts as one pref
   }
 });
 
-test('navigation classification distinguishes Calls from Messages and user profiles', () => {
+test('navigation recognizes current and legacy routes for the same saved shortcuts', () => {
   assert.equal(matchNavigation('/i/chat/calls', '', '', '', false), 'calls');
   assert.equal(
     matchNavigation('/i/chat', '?tab=calls', '', '', false),
     'calls',
   );
   assert.equal(matchNavigation('/i/chat', '', '', '', false), 'messages');
-  assert.equal(
-    matchNavigation('/i/creator-studio', '', '', '', false),
-    'creatorStudio',
-  );
-  assert.equal(
-    matchNavigation('', '', 'Creator Studio', '', false),
-    'creatorStudio',
-  );
+  assert.equal(matchNavigation('/messages', '', '', '', false), 'messages');
+  assert.equal(matchNavigation('/i/history', '', '', '', false), 'bookmarks');
+  assert.equal(matchNavigation('/i/bookmarks', '', '', '', false), 'bookmarks');
   assert.equal(matchNavigation('/jobs', '', 'Profile', '', true), 'profile');
   assert.equal(
     matchNavigation(
@@ -257,6 +282,37 @@ test('navigation classification distinguishes Calls from Messages and user profi
     ),
     null,
   );
+});
+
+test('Creator Studio uses the saved shortcut for current and legacy links', () => {
+  const saved = fromStorage({ 'cleanx.hideNav.creatorStudio': true });
+  assert.equal(saved['hideNav.creatorStudio'], true);
+  for (const path of [
+    '/i/jf/creators/studio',
+    '/i/jf/creators/studio/',
+    '/i/creator-studio',
+    '/i/creator_studio',
+    '/i/creatorstudio',
+    '/i/creators',
+    '/i/studio',
+  ]) {
+    assert.equal(matchNavigation(path, '', '', '', false), 'creatorStudio', path);
+  }
+  assert.equal(matchNavigation('', '', 'Creator Studio', '', false), 'creatorStudio');
+  for (const label of [
+    'Creator Studio',
+    'Creator StudioCreator Studio',
+    'Creator Studio Creator Studio',
+  ]) {
+    assert.equal(matchNavigation('/i/jf/creators', '', label, '', false), 'creatorStudio');
+  }
+  assert.equal(matchNavigation('/i/jf/creators', '', 'Creator Studio tools', '', false), null);
+  assert.equal(
+    matchNavigation('', '', '', 'AppTabBar_CreatorStudio_Link', false),
+    'creatorStudio',
+  );
+  assert.equal(matchNavigation('/i/jf/creators', '', '', '', false), null);
+  assert.equal(matchNavigation('/i/jf/creators/studio-tools', '', '', '', false), null);
 });
 
 test('Premium navigation recognizes signup routes and the native test ID independently', () => {

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 import {
   closeModal,
   finishModalSamples,
@@ -29,7 +29,6 @@ for (const variant of ['classic', 'modern']) {
         await setPreferences(app.settings, {
           minimalLayout: true,
           timelineWidth: 800,
-          trendsOnHome: true,
           hideBio: true,
         });
         await expect(page.locator('[data-cleanx-sidebar]')).toHaveCount(1);
@@ -129,7 +128,6 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(app.settings, {
         minimalLayout: true,
         timelineWidth: 800,
-        trendsOnHome: true,
       });
       await expect(page.locator('[data-cleanx-sidebar]')).toHaveCount(1);
       for (const timelineWidth of [600, 800, 1000]) {
@@ -175,6 +173,7 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(app.settings, { minimalLayout: true });
       await expect(sidebar).toBeHidden();
       await app.settings.evaluate(() => chrome.storage.local.clear());
+      await useNativeAppearance(app.settings);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
       await setPreferences(app.settings, { minimalLayout: true });
       await expect(sidebar).toBeHidden();

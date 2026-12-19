@@ -5,6 +5,7 @@ import {
   layoutFixture,
   nestedClassicFixture,
   setPreferences,
+  useNativeAppearance,
 } from '../support/layout.ts';
 import { renderContentPage } from '../support/rollouts.ts';
 
@@ -13,6 +14,7 @@ for (const variant of ['classic', 'modern']) {
     test.setTimeout(60_000);
     const app = await launchCleanX();
     try {
+      await useNativeAppearance(app.settings);
       const html = await (variant === 'classic'
         ? nestedClassicFixture()
         : layoutFixture(variant));

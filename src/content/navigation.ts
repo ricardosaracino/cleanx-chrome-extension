@@ -11,8 +11,6 @@ import {
   selectors,
 } from './selectors.ts';
 
-const composeSelector = '[data-testid="SideNav_NewTweet_Button"], #sidebar-compose-post';
-
 const accountAvatar =
   '.x-avatar, [data-slot="xds-avatar"], img[src*="profile_images"], [data-testid^="UserAvatar"]';
 
@@ -255,7 +253,7 @@ export function navigationTargets(
       }
 
       if (minimal) {
-        for (const compose of queryAll(stack, composeSelector)) {
+        for (const compose of queryAll(stack, selectors.postButton)) {
           mark(targets, compose, 'compose');
 
           for (
@@ -319,7 +317,7 @@ export function navigationTargets(
   }
 
   if (settings.hidePostButton) {
-    queryAll(document, composeSelector).forEach((el) => mark(targets, el));
+    queryAll(document, selectors.postButton).forEach((el) => mark(targets, el));
   }
 
   if (minimal || settings.hideGrokDrawer) {

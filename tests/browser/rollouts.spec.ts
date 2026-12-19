@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 import { addNavigationCases, renderContentPage } from '../support/rollouts.ts';
 
 for (const variant of ['classic', 'modern']) {
   test(`${variant}: Icons covers buttons, profile, and the account without hiding menu text`, async () => {
     const app = await launchCleanX();
     try {
+      await useNativeAppearance(app.settings);
       const html = await layoutFixture(variant);
       await app.context.route('https://x.com/**', (route) =>
         route.fulfill({ contentType: 'text/html', body: html }),
@@ -227,6 +228,7 @@ for (const variant of ['classic', 'modern']) {
       await renderContentPage(page, '/notifications');
       await expect(page.locator('#page-shell')).toHaveCSS('width', '998px');
       await clearPreferences(app.settings);
+      await useNativeAppearance(app.settings);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
       await expect(page.locator('#page-shell')).toHaveCSS('max-width', '600px');
     } finally {

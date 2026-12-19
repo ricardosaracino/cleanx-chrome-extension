@@ -18,6 +18,7 @@ export const selectors = {
   primary:
     '[data-testid="primaryColumn"], html[data-app-version] main, main[class*="--x-main-column-width"]',
   navigation: 'header[role="banner"] nav, [data-rail-overflow] nav',
+  postButton: '[data-testid="SideNav_NewTweet_Button"], #sidebar-compose-post',
   sidebar:
     '[data-testid="sidebarColumn"], html[data-app-version] main ~ aside, main[class*="--x-main-column-width"] ~ aside, div[class*="--x-main-column-width:"] div[class*="sm:grid-cols-"] > div > aside, [data-cleanx-shell] > aside',
   sidebarSearch: 'form[role="search"], form:has(input[role="combobox"])',
@@ -93,17 +94,12 @@ const navPaths: Record<Exclude<NavigationId, 'profile'>, RegExp> = {
   notifications: /^\/notifications(?:\/|$)/,
   messages: /^(\/messages(?:\/|$)|\/i\/chat\/?$)/,
   calls: /^\/(?:i\/(?:chat\/)?calls|calls)(?:\/|$)/,
-  bookmarks: /^\/i\/(bookmarks|history)(?:\/|$)/,
-  lists: /^(?:\/i\/lists|\/[\w]+\/lists)(?:\/|$)/,
-  communities: /^(?:\/i\/communities|\/[\w]+\/communities)(?:\/|$)/,
   grok: /^\/i\/grok(?:\/|$)/,
   premium:
     /^\/(?:i\/(?:premium(?:_sign_up)?|verified-choose|verified-get-verified)|settings\/premium)(?:\/|$)/,
-  creatorStudio: /^\/i\/(?:creator-studio|creator_studio|creatorstudio|creators|studio)(?:\/|$)/,
-  jobs: /^\/(?:i\/)?jobs(?:\/|$)/,
+  bookmarks: /^\/i\/(bookmarks|history)(?:\/|$)/,
+  creatorStudio: /^\/i\/(?:jf\/creators\/studio|creator[-_]?studio|creators|studio)(?:\/|$)/,
   articles: /^\/(?:compose\/articles|i\/articles)(?:\/|$)/,
-  topics: /^(?:\/i\/topics|\/[\w]+\/topics)(?:\/|$)/,
-  verifiedOrgs: /^\/i\/(?:verified-orgs|organizations)(?:\/|$)/,
 };
 
 const testIds: Record<string, NavigationId> = {
@@ -135,8 +131,12 @@ export function matchNavigation(
 
   const normalizedLabel = label.trim().toLowerCase().replace(/\s+/g, ' ');
 
-  // Exact labels cover overflow actions without URLs, without matching user-authored text.
-  if (normalizedLabel === 'creator studio' || normalizedLabel === 'creator studiocreator studio') {
+  // The sidebar link can redirect to Studio. X can render the label twice for compact navigation.
+  if (
+    normalizedLabel === 'creator studio' ||
+    normalizedLabel === 'creator studiocreator studio' ||
+    normalizedLabel === 'creator studio creator studio'
+  ) {
     return 'creatorStudio';
   }
 

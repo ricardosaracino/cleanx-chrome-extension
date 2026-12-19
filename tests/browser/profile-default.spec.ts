@@ -33,7 +33,7 @@ async function setup(
 }
 
 for (const layout of ['classic', 'modern']) {
-  for (const choice of ['all', 'photos']) {
+  for (const choice of ['all', 'media', 'photos']) {
     test(`${layout}: ${choice} uses native controls without replacing the document`, async () => {
       const app = await setup(layout, choice, {
         pointerMenu: layout === 'modern',
@@ -48,11 +48,11 @@ for (const layout of ['classic', 'modern']) {
           .getAttribute('data-document-id');
         await expect(app.page).toHaveURL(
           'https://x.com/alice/' +
-            (choice === 'all' ? 'all' : 'media?filter=photo'),
+            (choice === 'photos' ? 'media?filter=photo' : choice),
         );
         await expect(app.page.locator('#content')).toHaveAttribute(
           'data-view',
-          choice,
+          choice === 'media' ? 'videos' : choice,
         );
         await expect(app.page.getByRole('menu')).toHaveCount(0);
         expect(app.documents()).toBe(1);
@@ -88,11 +88,11 @@ for (const layout of ['classic', 'modern']) {
         await app.page.locator('#bob-link').click();
         await expect(app.page).toHaveURL(
           'https://x.com/bob/' +
-            (choice === 'all' ? 'all' : 'media?filter=photo'),
+            (choice === 'photos' ? 'media?filter=photo' : choice),
         );
         await expect(app.page.locator('#content')).toHaveAttribute(
           'data-view',
-          choice,
+          choice === 'media' ? 'videos' : choice,
         );
         expect(app.documents()).toBe(1);
       } finally {
@@ -313,22 +313,21 @@ for (const cancel of ['input', 'pause', 'reset', 'modal']) {
   });
 }
 
-test('the Profile group matches Navigation Labels and synchronizes accessible choices', async () => {
+test('the default profile tab matches Navigation style and synchronizes accessible choices', async () => {
   const app = await launchCleanX();
   try {
     const group = app.settings.getByRole('group', {
-      name: 'Default profile page',
+      name: 'Default profile tab',
     });
     const labels = app.settings.getByRole('group', {
-      name: 'Navigation labels',
+      name: 'Navigation style',
     });
-    await expect(group.locator('.segment span')).toHaveText([
-      'Default',
-      'Posts All',
-      'Photos',
-    ]);
+    await expect(group.locator('.segment span')).toHaveText(
+      ['Posts', 'Posts All', 'Media', 'Photos'],
+      { useInnerText: true },
+    );
     await expect(
-      group.getByRole('radio', { name: 'Default', exact: true }),
+      group.getByRole('radio', { name: 'Posts', exact: true }),
     ).toBeChecked();
     const style = (element: HTMLElement | SVGElement) => {
       const css = getComputedStyle(element);
@@ -337,14 +336,15 @@ test('the Profile group matches Navigation Labels and synchronizes accessible ch
     expect(await group.locator('.segments').evaluate(style)).toEqual(
       await labels.locator('.segments').evaluate(style),
     );
-    await group.getByRole('radio', { name: 'Default', exact: true }).focus();
+    await group.getByRole('radio', { name: 'Posts', exact: true }).focus();
     await app.settings.keyboard.press('ArrowRight');
     await expect(
       group.getByRole('radio', { name: 'Posts All', exact: true }),
     ).toBeChecked();
-    await expect(app.settings.locator('#master-description')).toHaveText(
-      '1 customization enabled',
-    );
+    await expectSavedPreference(app.settings, 'profileDefaultPage', 'all');
+    await app.settings.keyboard.press('ArrowRight');
+    await expect(group.getByRole('radio', { name: 'Media', exact: true })).toBeChecked();
+    await expectSavedPreference(app.settings, 'profileDefaultPage', 'media');
     await app.settings.keyboard.press('ArrowRight');
     await expect(
       group.getByRole('radio', { name: 'Photos', exact: true }),
@@ -354,7 +354,7 @@ test('the Profile group matches Navigation Labels and synchronizes accessible ch
     const popup = await app.context.newPage();
     await popup.goto('chrome-extension://' + app.id + '/popup.html');
     const popupGroup = popup.getByRole('group', {
-      name: 'Default profile page',
+      name: 'Default profile tab',
     });
     await expect(
       popupGroup.getByRole('radio', { name: 'Photos', exact: true }),
@@ -388,7 +388,7 @@ test('the Profile group matches Navigation Labels and synchronizes accessible ch
       .screenshot({ path: '.cache/profile-default-navigation.png' });
     await clearPreferences(app.settings);
     await expect(
-      popupGroup.getByRole('radio', { name: 'Default', exact: true }),
+      popupGroup.getByRole('radio', { name: 'Posts', exact: true }),
     ).toBeChecked();
     expect(
       await app.settings.evaluate(() =>

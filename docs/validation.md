@@ -1,5 +1,21 @@
 # Validation record
 
+## Local release candidate · 2026-12-19
+
+The [published version](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj) and the project both specify 0.2.2. The test build is stored separately as `release/cleanx-candidate.zip`. The original 0.2.2 archive and checksum are intact. A new version is required before store submission.
+
+- On Windows with Node.js 24.22.1 and npm 11.19.1, formatting, lint, TypeScript, EditorConfig and all 16 unit tests passed. `npm audit` reported zero known vulnerabilities.
+- All 144 Chromium tests passed without skips, including the four Minimal Twitter 6.6.0 compatibility cases. Native layout comparisons explicitly disable the two new appearance defaults. The floating Post test waits for the button and feed to reach their expected positions.
+- Two isolated Chromium profiles retained all 13 stored values when switching from 0.2.2 to the candidate. Both on and off preferences for Minimal layout and Open Sans survived. Saved navigation visibility, hidden Calls, Bio, feed, profile tab and width choices carried over. The retired Labels mode used Default.
+- The offline privacy page opened in both profiles. With Show descriptions enabled, axe reported no WCAG A or AA violations at widths of 320px, 500px and 1280px. None of these views overflowed horizontally.
+- Both settings views matched the five section headings, 40 labels, 40 single-sentence descriptions and nine radio choices. The full General / Timeline section fit in the popup with descriptions off.
+- A fresh `npm ci` build produced the same ZIP as the workspace. All 37 entries matched `dist/` byte for byte. The manifest retained the same permissions and host access. The checksum matched, and the offline policy matched [PRIVACY.md](../PRIVACY.md).
+- Reviewed five 1280×800 store screenshots, five 520px-wide README images and a 500×590 popup preview. The store icon matches the 128px icon in the package.
+
+The automated tests used isolated browser profiles and local fixtures. [Signed-in X checks](#remaining-checks-before-chrome-web-store-submission) remain open.
+
+## Previous release
+
 **0.2.2** · December 17, 2026 · Windows · Node.js 24.13.0.
 
 ## Chrome Web Store package
@@ -397,16 +413,16 @@ This was a check of fetched public markup, not an authenticated live-X session. 
 Load the new `dist/` build in a desktop Chrome test profile, sign in to X and refresh the page.
 
 1. Confirm Calls and Creator Studio hide and restore in the actual account's sidebar and overflow menu.
-2. Check the Profile switches on your profile, another user's profile and their hover previews. Check a profile with missing fields and an editing dialog. Verify that Posts All and Photos respect manual tab changes.
+2. Check the Profiles switches on your profile, another user's profile and their hover previews. Check a profile with missing fields and an editing dialog. Verify that Posts, Posts All, Media and Photos respect manual tab changes.
 3. Scroll a real timeline with ordinary videos and promoted posts. Look for blank spaces, overlapping rows, and incorrect filtering.
-4. Enable Minimal layout and confirm the account sits directly below navigation without unnecessary scrolling. Enable Center vertically, shorten the window, and open both the account menu and floating Post composer. Confirm Post sits at the bottom right and clears a visible dock launcher.
-5. Set Navigation labels to Icons and confirm Chat, More, Profile, and account text disappear, leaving their icons/avatar. Open More and the account menu; check their menu text and actions. Check Labels, Hover with keyboard focus, and Default restoration.
-6. Try 600px, 775px and 1000px timeline widths on Home, profiles, notifications, Explore, bookmarks, lists, communities, post details and search. Confirm that the full right edge stays visible and media keeps its proportions. Resize the window and check trends, Following and all three X themes. Chat, standalone Grok, settings and compose should retain their native layouts.
-7. Turn on Hide floating Grok button and confirm the launcher disappears, including after navigating between pages and while Chat is open. Open Grok from a post, use and close the conversation, and confirm the launcher hides again. Turn the toggle off and check restoration.
+4. Enable Minimal layout and confirm the account sits directly below navigation without unnecessary scrolling. Enable Center navigation vertically, shorten the window, and open both the account menu and floating Post composer. Confirm Post sits at the bottom right and clears a visible dock launcher.
+5. Select Icons only under Navigation style and confirm Chat, More, Profile and account text disappear, leaving their icons and avatar. Check the More and account menus. Try On hover with the keyboard and select Default to restore native labels.
+6. Try 600px, 775px and 1000px timeline widths on Home, profiles, notifications, Explore, bookmarks, lists, communities, post details and search. Confirm that the full right edge stays visible and media keeps its proportions. Resize the window and check Hide Trends, both default timelines and all three X themes. Chat, standalone Grok, settings and compose should retain their native layouts.
+7. Under Interface, turn on Hide Grok button and confirm the launcher disappears, including after navigating between pages and while Chat is open. Open Grok from a post, use and close the conversation, and confirm the launcher hides again. Turn the toggle off and check restoration.
 8. Repeat the additional controls with the installed Minimal Twitter extension enabled. Check pause and resume, then navigate between Home, profiles, search, and messages.
-9. With Minimal layout on, scroll another user's profile and its content tabs. Confirm Back, name, and the native Follow/Following controls remain pinned and profile search is hidden. Resize below and above 1100px, and check your own profile's native controls. Confirm the removed Unstick and Birthdate controls are absent and their old saved values have no effect.
-10. Enable Followers and following and Followers you follow independently and together. Check entire links, labels, mutual-follow avatars, and blank spacing disappear on full profiles and hover cards, while Affiliates and unrelated metadata remain. Toggle each back off and check pause and resume.
-11. Enable Hide Grok AI summaries and check that summary buttons disappear on profiles, posts, threads and action menus. Verify that the separate Grok navigation and drawer controls and opened conversations still work. Turn off the switch to restore contextual actions.
-12. Under Distractions, hide each engagement count separately. Check timeline posts and post details. Confirm the associated buttons stay usable and that hiding Boost leaves the post menu available.
+9. With Minimal layout on, scroll another user's profile and its content tabs. Confirm Back, name, and the native Follow/Following controls remain pinned and profile search is hidden. Resize below and above 1100px, and check your own profile's native controls. Check Hide date of birth and Hide date joined separately. Hiding the last detail should collapse its row. Confirm old Unstick and Birthdate preferences have no effect.
+10. Try **Hide followers & following counts** and **Hide “Followed by”** independently and together. Check entire links, labels, mutual-follow avatars, and blank spacing disappear on full profiles and hover cards, while Affiliates and unrelated metadata remain. Toggle each back off and check pause and resume.
+11. Under Interface, enable Hide Grok summaries and check that summary buttons disappear on profiles, posts, threads and action menus. Verify that the separate Grok navigation and drawer controls and opened conversations still work. Turn off the switch to restore contextual actions.
+12. Under Posts, hide each engagement count separately. Check timeline posts and post details. Confirm the associated buttons stay usable and that hiding Boost leaves the post menu available.
 
 Use the [release guide](store-listing.md) to verify the public privacy policy and support links before submitting the update.

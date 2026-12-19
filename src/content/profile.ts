@@ -33,6 +33,8 @@ const bio =
 const bioTranslation =
   '[data-testid="UserDescriptionTranslation"], [data-testid="UserDescriptionTranslate"], [data-profile-bio-translation]';
 
+const dateIconExcluded = `${bio}, ${bioTranslation}, [data-testid="UserUrl"], [data-profile-field="website"], button, [role="button"]`;
+
 const verificationExcluded = `${protectedContent}, ${bio}, ${bioTranslation}, ${selectors.hoverCards}, dialog, [role="dialog"], [role="menu"], [role="tooltip"], [data-slot^="xds-popover-"], [data-testid="UserName"], [data-testid="UserProfileHeader_Items"]`;
 
 const verificationActions = 'a[href], button, [role="button"]';
@@ -320,6 +322,8 @@ export function profileTargets(
       'hideProfessionalCategory',
       'hideLocation',
       'hideWebsite',
+      'hideProfileBirthdate',
+      'hideProfileJoinDate',
       'hideMutualFollowers',
       'hideFollowCount',
       'hideAffiliates',
@@ -395,6 +399,36 @@ export function profileTargets(
       });
     }
 
+    if (settings.hideProfileBirthdate) {
+      hide('[data-testid="UserBirthdate"], [data-profile-field="birthdate"]');
+
+      for (const icon of queryAll(scope, 'svg[data-icon="icon-birthday"]')) {
+        if (!icon.closest(dateIconExcluded) && icon.parentElement !== scope) {
+          hideElement(icon.parentElement);
+        }
+      }
+    }
+
+    if (settings.hideProfileJoinDate) {
+      hide('[data-testid="UserJoinDate"], [data-profile-field="join-date"]');
+
+      // A calendar alone can also represent an event. The profile date links to About.
+      for (const icon of queryAll(scope, 'svg[data-icon="icon-calendar"]')) {
+        const field = icon.parentElement;
+
+        const link = field?.matches('a') ? field : field?.querySelector(':scope > a[href]');
+
+        if (
+          field !== scope &&
+          link &&
+          /^\/\w{1,15}\/about\/?$/.test(localLinkPath(link)) &&
+          !icon.closest(dateIconExcluded)
+        ) {
+          hideElement(field);
+        }
+      }
+    }
+
     if (settings.hideMutualFollowers) {
       queryAll(
         scope,
@@ -449,6 +483,16 @@ export function profileTargets(
     }
 
     compactWrappers(scope, fields, targets);
+
+    // On classic profiles the only scope may be the padded wrapper around the metadata row.
+    if (
+      scope.matches(
+        'div:not([data-testid]):has(> [data-testid="UserProfileHeader_Items"]:only-child)',
+      ) &&
+      emptyAfterHiding(scope, targets)
+    ) {
+      mark(targets, scope);
+    }
   }
 }
 

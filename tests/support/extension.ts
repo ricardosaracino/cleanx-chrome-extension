@@ -5,6 +5,8 @@ import { basename, dirname, join, resolve } from 'node:path';
 
 import { chromium } from '@playwright/test';
 
+export const popupViewport = { width: 550, height: 590 };
+
 export async function launchCleanX(
   options: { referencePath?: string; referenceFirst?: boolean } = {},
 ) {

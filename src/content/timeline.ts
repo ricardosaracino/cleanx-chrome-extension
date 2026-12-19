@@ -101,9 +101,9 @@ function viewCountTargets(document: Document, targets: Targets): void {
   for (const action of queryAll(
     document,
     `[data-engagement-action="analytics"], [data-engagement-action="views"],
-     [role="group"] > [data-engagement-action="generic"],
-     [role="group"] a[href*="/analytics"],
-     :is(${selectors.posts}) :has(time) > a[href*="/analytics"]`,
+      [role="group"] > [data-engagement-action="generic"],
+      [role="group"] a[href*="/analytics"],
+      :is(${selectors.posts}) :has(time) > a[href*="/analytics"]`,
   )) {
     if (action.closest(nonPostActions)) {
       continue;
@@ -267,7 +267,7 @@ export function timelineTargets(
         mark(targets, search, 'float-search');
       }
 
-      if (settings.trendsOnHome && home && !settings.hideTrends) {
+      if (home && !settings.hideTrends) {
         queryAll(sidebar, 'section')
           .filter(isTrends)
           .forEach((el) => mark(targets, el, 'float-trends'));
@@ -330,59 +330,79 @@ export function timelineTargets(
   }
 }
 
-export class FollowingController {
-
-  private lastHome = false;
+export class HomeTimelineController {
 
   private attempted = false;
 
-  reset(): void {
+  private waiting: MutationObserver | null = null;
 
-    this.attempted = false;
-    this.lastHome = false;
+  private stopWaiting(): void {
+
+    this.waiting?.disconnect();
+
+    this.waiting = null;
   }
 
-  userSelected(): void {
+  reset(): void {
 
+    this.stopWaiting();
+    this.attempted = false;
+  }
+
+  finish(): void {
+
+    this.stopWaiting();
     this.attempted = true;
   }
 
-  reconcile(document: Document): void {
+  reconcile(document: Document, following: boolean, onMount?: () => void): void {
 
-    const home = isHome(location.pathname);
+    if (!isHome(location.pathname)) {
+      this.reset();
 
-    if (home !== this.lastHome) {
-      this.attempted = false;
-    }
-
-    this.lastHome = home;
-
-    if (!home || this.attempted) {
       return;
     }
 
-    const primary = document.querySelector(selectors.primary);
+    if (this.attempted) {
+      return;
+    }
+
+    if (!onMount && this.waiting) {
+      this.stopWaiting();
+    }
+
+    const primary = primaryColumn(document);
+
+    const id = following ? 'FollowingTab' : 'ForYouTab';
+
+    const label = following ? 'following' : 'foryou';
 
     const tab =
       primary &&
       queryAll(primary, '[role="tablist"] [role="tab"]').find((el) => {
 
+        if (el.closest('article, [role="dialog"], [role="menu"], form')) {
+          return false;
+        }
+
         const name = (el.getAttribute('aria-label') ?? el.textContent ?? '')
           .replace(/\s+/g, '')
           .toLowerCase();
 
-        return (
-          el.getAttribute('data-testid') === 'FollowingTab' ||
-          name === 'following' ||
-          name === 'followingfollowing'
-        );
+        return el.getAttribute('data-testid') === id || name === label || name === label + label;
       });
 
     if (!(tab instanceof HTMLElement)) {
+      // With every visual effect off, the page-wide observer is disconnected.
+      if (onMount && !this.waiting) {
+        this.waiting = new MutationObserver(onMount);
+        this.waiting.observe(document, { childList: true, subtree: true });
+      }
+
       return;
     }
 
-    this.attempted = true;
+    this.finish();
 
     if (tab.getAttribute('aria-selected') !== 'true') {
       tab.click();

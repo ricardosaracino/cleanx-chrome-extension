@@ -76,7 +76,7 @@ export function createStyles(settings: Settings, fontURL: string): string {
       ${minimal} ${sidebar} ${search}{position:fixed!important;top:12px!important;right:16px!important;width:220px!important;max-width:220px!important;z-index:10}
       ${minimal} ${sidebar} ${search},${minimal} ${sidebar} ${search} *{visibility:${settings.hideSearch ? 'hidden' : 'var(--cleanx-search-visibility,hidden)'}!important}
       ${home} ${sidebar} ${trends}{position:fixed!important;top:${settings.hideSearch ? '16' : '72'}px!important;right:16px!important;width:300px!important;max-height:75vh!important;overflow:auto!important}
-      ${home} ${sidebar} ${trends},${home} ${sidebar} ${trends} *{visibility:${settings.trendsOnHome && !settings.hideTrends ? 'var(--cleanx-trends-visibility,hidden)' : 'hidden'}!important}
+      ${home} ${sidebar} ${trends},${home} ${sidebar} ${trends} *{visibility:${settings.hideTrends ? 'hidden' : 'var(--cleanx-trends-visibility,hidden)'}!important}
     }`);
   }
 
@@ -129,12 +129,6 @@ export function createStyles(settings: Settings, fontURL: string): string {
     );
   }
 
-  if (settings.navigationLabels === 'always') {
-    rules.push(
-      '@media(min-width:1280px){[data-cleanx-nav-frame]{--x-sidebar-open:1!important;--x-sidebar-expanded:1!important}[data-cleanx-nav-label]{display:block!important;opacity:1!important;visibility:visible!important}}',
-    );
-  }
-
   if (settings.navigationLabels === 'hover') {
     const active = '[data-cleanx-nav-control]:is(:hover,:focus-visible)';
 
@@ -157,6 +151,19 @@ export function createStyles(settings: Settings, fontURL: string): string {
 
   if (settings.hideSearch) {
     rules.push(`${sidebar} :is(${selectors.sidebarSearch}){display:none!important}`);
+  }
+
+  if (settings.transparentPostButton && !settings.hidePostButton) {
+    const post = pageTarget(selectors.postButton);
+
+    // Reset X's overlay on ::after so the white label stays in flow and the button owns the hover color.
+    rules.push(`
+      ${post}{background:transparent!important;border-color:transparent!important;border-radius:9999px!important;box-shadow:none!important;align-items:center!important;align-content:center!important;justify-content:center!important;gap:0!important;font-size:0!important;line-height:0!important;text-align:center!important;text-decoration:none!important}
+      ${post}:is(:hover,:focus){background-color:#181818!important}
+      ${post}>*,${post}::before{display:none!important}
+      ${post}::after{all:unset!important;content:"Post"!important;font-size:17px!important;line-height:1.25!important;font-weight:700!important;color:#fff!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 0 1px #000,0 0 3px #000,0 1px 2px #000}
+      ${post}:focus-visible{outline:2px solid #1d9bf0!important;outline-offset:2px}
+    `);
   }
 
   if (settings.hideTrends) {

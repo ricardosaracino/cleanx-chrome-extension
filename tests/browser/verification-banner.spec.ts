@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 
 // Reproduce the screenshot's callout without relying on its color or utility classes.
 const banner = `
@@ -20,6 +20,7 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: Verification banner hides the complete profile callout and restores native content`, async () => {
     const app = await launchCleanX();
     try {
+      await useNativeAppearance(app.settings);
       const html = await layoutFixture(variant);
       await app.context.route('https://x.com/**', (route) =>
         route.fulfill({ contentType: 'text/html', body: html }),
@@ -96,7 +97,7 @@ for (const variant of ['classic', 'modern']) {
       );
       const space = page.locator('#verification-space');
       const toggle = app.settings.getByRole('switch', {
-        name: 'Verification banner',
+        name: 'Hide verification banner',
         exact: true,
       });
       const tabs = page.getByRole('tablist');
@@ -204,6 +205,7 @@ for (const variant of ['classic', 'modern']) {
         'tests/fixtures/verification-visitor.html',
         'utf8',
       );
+      await useNativeAppearance(app.settings);
       const html = await layoutFixture(variant);
       await app.context.route('https://x.com/**', (route) =>
         route.fulfill({ contentType: 'text/html', body: html }),
@@ -260,7 +262,7 @@ for (const variant of ['classic', 'modern']) {
       const card = space.locator(':scope > div');
       const close = card.locator(':scope > button');
       const toggle = app.settings.getByRole('switch', {
-        name: 'Verification banner',
+        name: 'Hide verification banner',
         exact: true,
       });
       const tabs = page.getByRole('tablist');

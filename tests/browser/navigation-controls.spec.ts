@@ -6,6 +6,7 @@ import {
   expectSavedPreference,
   layoutFixture,
   setPreferences,
+  useNativeAppearance,
 } from '../support/layout.ts';
 import { addNavigationCases } from '../support/rollouts.ts';
 
@@ -45,32 +46,35 @@ for (const layout of ['classic', 'modern']) {
       ] as const;
       let directHost = page.locator('#nav-direct');
       const expectLabels = async (active: string | null) => {
-        for (const [control, label] of labels) {
-          await expect(page.locator(label)).toHaveCSS(
-            'opacity',
-            control === active ? '1' : '0',
-          );
-        }
-        await expect(directHost).toHaveCSS(
-          '-webkit-text-fill-color',
-          active === '#nav-direct' ? 'rgb(23, 45, 67)' : 'rgba(0, 0, 0, 0)',
-        );
-        await expect(page.locator('#rail-shell')).toHaveCSS(
-          '--x-sidebar-open',
-          active ? '1' : '0',
-        );
-        await expect(page.locator('#direct-path')).toHaveCSS(
-          'fill',
-          'rgb(23, 45, 67)',
-        );
-        await expect(page.locator('#direct-badge')).toHaveCSS(
-          '-webkit-text-fill-color',
-          'rgb(23, 45, 67)',
-        );
-        await expect(page.locator('#direct-badge')).toHaveCSS(
-          'font-size',
-          '11px',
-        );
+        // Read all styles in one frame so each interaction checks a consistent state.
+        await expect
+          .poll(() =>
+            directHost.evaluate((host, selectors) => {
+              const style = (selector: string) =>
+                getComputedStyle(document.querySelector(selector)!);
+              const badge = style('#direct-badge');
+              return {
+                opacity: Object.fromEntries(
+                  selectors.map((selector) => [selector, style(selector).opacity]),
+                ),
+                text: getComputedStyle(host).webkitTextFillColor,
+                open: style('#rail-shell').getPropertyValue('--x-sidebar-open'),
+                icon: style('#direct-path').fill,
+                badge: badge.webkitTextFillColor,
+                size: badge.fontSize,
+              };
+            }, labels.map(([, label]) => label)),
+          )
+          .toEqual({
+            opacity: Object.fromEntries(
+              labels.map(([control, label]) => [label, control === active ? '1' : '0']),
+            ),
+            text: active === '#nav-direct' ? 'rgb(23, 45, 67)' : 'rgba(0, 0, 0, 0)',
+            open: active ? '1' : '0',
+            icon: 'rgb(23, 45, 67)',
+            badge: 'rgb(23, 45, 67)',
+            size: '11px',
+          });
       };
       const blank = { position: { x: 2, y: 2 } };
       for (const minimalLayout of [false, true]) {
@@ -176,6 +180,7 @@ for (const layout of ['classic', 'modern']) {
       await setPreferences(app.settings, { enabled: true });
       await expectLabels(null);
       await clearPreferences(app.settings);
+      await useNativeAppearance(app.settings);
       await expect(page.locator('[data-cleanx-nav-control]')).toHaveCount(0);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
       await expect(page.locator('#chat-label')).toHaveCSS('opacity', '1');
@@ -191,6 +196,7 @@ for (const layout of ['classic', 'modern']) {
   test(`${layout}: account and More hide independently, collapse spacing, and restore native actions`, async () => {
     const app = await launchCleanX();
     try {
+      await useNativeAppearance(app.settings);
       const html = await layoutFixture(layout);
       await app.context.route('https://x.com/**', (route) =>
         route.fulfill({ contentType: 'text/html', body: html }),
@@ -341,12 +347,12 @@ for (const layout of ['classic', 'modern']) {
   });
 }
 
-test('account and More switches have the requested order and sync across settings surfaces', async () => {
+test('navigation hide switches start off and sync across settings surfaces', async () => {
   const app = await launchCleanX();
   try {
-    const names = ['Hide account button', 'Hide More'];
+    const names = ['Hide X logo', 'Hide More menu', 'Hide account'];
     const timeline = app.settings.getByRole('region', {
-      name: 'Timeline',
+      name: 'General / Timeline',
       exact: true,
     });
     expect(
@@ -355,37 +361,35 @@ test('account and More switches have the requested order and sync across setting
         .first()
         .locator('.setting-label')
         .allTextContents(),
-    ).toEqual([
-      'Minimal layout',
-      'Start on Following',
-      'Hide trends',
-      'Keep trends on Home',
-    ]);
+    ).toEqual(['Minimal layout', 'Use Open Sans font']);
+    await expect(
+      timeline.getByRole('group', { name: 'Default timeline' }),
+    ).toBeVisible();
+    await expect(
+      timeline.getByRole('group', { name: 'Default profile tab' }),
+    ).toBeVisible();
     expect(
       await app.settings
-        .locator('.nav-options > .setting-row .setting-label')
+        .locator('.nav-options .setting-row .setting-label')
         .allTextContents(),
     ).toEqual([
-      'Hide the X logo',
-      'Hide account button',
-      'Hide More',
-      'Center vertically',
-      'Hide unread badges',
-      'Hide floating Grok button',
+      'Center navigation vertically',
+      ...names,
     ]);
     await expect(
       app.settings.locator(
-        '.nav-options > .setting-row:nth-child(3) + .label-mode',
+        '.nav-options > .choice-group:first-child + .setting-group',
       ),
     ).toHaveCount(1);
+    await app.settings.locator('#showDetails').check();
     for (const name of names) {
       const control = app.settings.getByRole('switch', { name, exact: true });
+      await expect(control).toHaveAccessibleDescription(/^Hide /);
       await expect(control).not.toBeChecked();
       await control.check();
     }
-    await expect(app.settings.locator('#master-description')).toHaveText(
-      '2 customizations enabled',
-    );
+    await expectSavedPreference(app.settings, 'hideLogo', true);
+    await expectSavedPreference(app.settings, 'hideAccountButton', true);
     await expectSavedPreference(app.settings, 'hideMore', true);
     await app.settings.reload();
     const popup = await app.context.newPage();
@@ -399,30 +403,27 @@ test('account and More switches have the requested order and sync across setting
       ).toBeChecked();
     }
     await popup
-      .getByRole('switch', { name: 'Hide More', exact: true })
+      .getByRole('switch', { name: 'Hide More menu', exact: true })
       .uncheck();
     await expect(
-      app.settings.getByRole('switch', { name: 'Hide More', exact: true }),
+      app.settings.getByRole('switch', { name: 'Hide More menu', exact: true }),
     ).not.toBeChecked();
-    await expect(app.settings.locator('#master-description')).toHaveText(
-      '1 customization enabled',
-    );
+    await expectSavedPreference(app.settings, 'hideMore', false);
+    await expect(app.settings.locator('#hideAccountButton')).toBeChecked();
     await app.settings.locator('#enabled').uncheck();
-    await expect(popup.locator('#master-description')).toHaveText(
-      'Paused. Your choices are saved.',
-    );
+    await expect(popup.locator('#enabled')).not.toBeChecked();
+    await expect(popup.locator('#hideAccountButton')).toBeChecked();
     await clearPreferences(app.settings);
     for (const name of names) {
       await expect(
         popup.getByRole('switch', { name, exact: true }),
       ).not.toBeChecked();
     }
-    await expect(popup.locator('#master-description')).toHaveText(
-      '0 customizations enabled',
-    );
+    await expect(popup.locator('#enabled')).toBeChecked();
     expect(
       await app.settings.evaluate(() =>
         chrome.storage.local.get([
+          'cleanx.hideLogo',
           'cleanx.hideAccountButton',
           'cleanx.hideMore',
         ]),

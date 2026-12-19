@@ -14,7 +14,7 @@ import { ProfileDefaultController } from './profile-default.ts';
 import { profileTargets } from './profile.ts';
 import { isHome, selectors } from './selectors.ts';
 import { createStyles } from './styles.ts';
-import { FollowingController, timelineTargets } from './timeline.ts';
+import { HomeTimelineController, timelineTargets } from './timeline.ts';
 import { TitleController } from './title.ts';
 
 let settings = defaultSettings();
@@ -35,7 +35,7 @@ const pageState = new PageState(routeChanged);
 
 const layout = new LayoutController(scheduleLayout);
 
-const following = new FollowingController();
+const homeTimeline = new HomeTimelineController();
 
 const profileDefault = new ProfileDefaultController(schedule);
 
@@ -82,8 +82,8 @@ function reconcile(): void {
 
   scheduleLayout();
 
-  if (settings.followingDefault && !page.modalOpen) {
-    following.reconcile(document);
+  if (!page.modalOpen) {
+    homeTimeline.reconcile(document, settings.followingDefault);
   }
 
   if (settings.hideTitleNotifications) {
@@ -159,7 +159,11 @@ function routeChanged(): void {
     ensureStyles();
     schedule();
   } else {
-    pageState.context.resolve(document);
+    const page = pageState.context.resolve(document);
+
+    if (initialized && settings.enabled && !page.modalOpen) {
+      homeTimeline.reconcile(document, settings.followingDefault, routeChanged);
+    }
   }
 
   profileDefault.reconcile(document, pageState.context.current);
@@ -183,8 +187,6 @@ function stopEffects(): void {
 
   title.clear(document);
 
-  following.reset();
-
   profileDefault.clear();
 
   style?.remove();
@@ -202,8 +204,8 @@ function apply(next: Settings): void {
     return;
   }
 
-  if (settings.followingDefault !== next.followingDefault) {
-    following.reset();
+  if (!next.enabled || settings.followingDefault !== next.followingDefault) {
+    homeTimeline.reset();
   }
 
   if (settings.hideTitleNotifications && !next.hideTitleNotifications) {
@@ -214,15 +216,17 @@ function apply(next: Settings): void {
 
   settings = next;
 
-  pageState.context.resolve(document);
-
-  profileDefault.reconcile(document, pageState.context.current);
-
   if (!settings.enabled || countChanges(settings) === 0) {
     stopEffects();
 
+    routeChanged();
+
     return;
   }
+
+  pageState.context.resolve(document);
+
+  profileDefault.reconcile(document, pageState.context.current);
 
   active = true;
 
@@ -311,6 +315,8 @@ function dispose(): void {
 
   stopEffects();
 
+  homeTimeline.reset();
+
   pageState.context.dispose();
 
   profileDefault.dispose();
@@ -337,7 +343,7 @@ function userSelectsTab(event: Event): void {
     event.target instanceof Element &&
     event.target.closest('[role="tab"]')?.closest(selectors.primary)
   ) {
-    following.userSelected();
+    homeTimeline.finish();
   }
 }
 

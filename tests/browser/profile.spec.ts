@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 import {
   addProfileConnections,
   addProfileToolbar,
@@ -139,6 +139,7 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: native Follow stays sticky without shortcuts and profile Search stays scoped`, async () => {
     const app = await launchCleanX();
     try {
+      await useNativeAppearance(app.settings);
       const html = await layoutFixture(variant);
       await app.context.route('https://x.com/**', (route) =>
         route.fulfill({ contentType: 'text/html', body: html }),

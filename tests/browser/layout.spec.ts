@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-import { clearPreferences, layoutFixture, setPreferences } from '../support/layout.ts';
+import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 
 async function geometry(page: Page) {
   return page.evaluate(() => {
@@ -36,6 +36,7 @@ for (const layout of ['classic', 'modern']) {
   test(`${layout}: account follows navigation, centers as a group, and remains accessible on short screens`, async () => {
     const app = await launchCleanX();
     try {
+      await useNativeAppearance(app.settings);
       const html = await layoutFixture(layout);
       await app.context.route('https://x.com/**', (route) =>
         route.fulfill({ contentType: 'text/html', body: html }),
@@ -116,6 +117,103 @@ for (const layout of ['classic', 'modern']) {
     }
   });
 
+  test(`${layout}: transparent Post keeps the sidebar and floating shortcut usable`, async () => {
+    const app = await launchCleanX();
+    try {
+      await useNativeAppearance(app.settings);
+      const html = await layoutFixture(layout);
+      await app.context.route('https://x.com/**', (route) =>
+        route.fulfill({ contentType: 'text/html', body: html }),
+      );
+      const page = await app.context.newPage();
+      await page.goto('https://x.com/home');
+      const post = page.locator('#compose-space a');
+      const white = 'rgb(255, 255, 255)';
+      const nativeColor = 'rgb(15, 20, 25)';
+      // A native overlay can pin a generated label to the top of the button.
+      await page.addStyleTag({
+        content: `
+          #compose-space a { position: relative; align-items: flex-start; }
+          #compose-space a::after { position: absolute; inset: 0; }
+          #compose-space a:is(:hover, :focus)::after { background: white; color: black; }
+        `,
+      });
+      // A white native button exposes white text left behind by the transparent shortcut.
+      await post.evaluate((el, color) => {
+        el.style.backgroundColor = 'white';
+        el.style.color = color;
+        el.style.webkitTextFillColor = color;
+      }, nativeColor);
+      await page.locator('main').first().evaluate((main) => {
+        main.insertAdjacentHTML(
+          'beforeend',
+          '<button data-testid="tweetButtonInline" style="background:blue">Post</button>',
+        );
+      });
+      const toggle = app.settings.getByRole('switch', { name: 'Transparent Post button' });
+      await toggle.check();
+      await expect(post).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(post).toHaveCSS('-webkit-text-fill-color', white, { pseudo: 'after' });
+      await expect(post).toHaveCSS('color', nativeColor);
+      await expect(post).not.toHaveCSS('position', 'fixed');
+      await page.locator('#rail-scroll nav a').last().focus();
+      await page.keyboard.press('Tab');
+      await expect(post).toBeFocused();
+      await expect(post).toHaveCSS('background-color', 'rgb(24, 24, 24)');
+      await expect(post).toHaveCSS('align-items', 'center');
+      await expect(post).toHaveCSS('position', 'static', { pseudo: 'after' });
+      await expect(post).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)', { pseudo: 'after' });
+      await expect(post).toHaveCSS('color', white, { pseudo: 'after' });
+      await expect(post).toHaveCSS('outline-color', 'rgb(29, 155, 240)');
+      await page.keyboard.press('Tab');
+      await expect(post).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(page.getByTestId('tweetButtonInline')).toHaveCSS(
+        'background-color',
+        'rgb(0, 0, 255)',
+      );
+      await toggle.uncheck();
+      await expect(post).toHaveCSS('content', 'none', { pseudo: 'after' });
+      await expect(post).toHaveCSS('background-color', white);
+      await expect(post).toHaveCSS('color', nativeColor);
+      await expect(post).toHaveCSS('-webkit-text-fill-color', nativeColor);
+
+      // The compact navigation can render only the compose icon.
+      await toggle.check();
+      await post.evaluate((el) => {
+        el.innerHTML = '<span style="background:blue"><svg aria-hidden="true"></svg></span>';
+      });
+      await setPreferences(app.settings, { minimalLayout: true, navigationLabels: 'never' });
+      await expect(post).toHaveCSS('position', 'fixed');
+      await expect(post.locator('svg')).toBeHidden();
+      await expect(post).toHaveAccessibleName('Post');
+      await post.hover();
+      await expect(post).toHaveCSS('background-color', 'rgb(24, 24, 24)');
+      await expect(post).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)', { pseudo: 'after' });
+      await expect(post).toHaveCSS('position', 'static', { pseudo: 'after' });
+      await expect(post).toHaveCSS('text-decoration-line', 'none');
+      await expect(post).toHaveCSS('content', '"Post"', { pseudo: 'after' });
+      await expect(post).toHaveCSS('color', white, { pseudo: 'after' });
+      await expect(post).toHaveCSS('-webkit-text-fill-color', white, { pseudo: 'after' });
+      await page.mouse.move(0, 0);
+      await expect(post).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await post.click();
+      await expect(page.getByRole('textbox', { name: 'Post text' })).toBeVisible();
+      await page.locator('#close-composer').click();
+      await app.settings.locator('#hidePostButton').check();
+      await expect(post).toBeHidden();
+      await app.settings.locator('#hidePostButton').uncheck();
+      await expect(post).toBeVisible();
+      await expect(post).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await toggle.uncheck();
+      await expect(post).toHaveCSS('background-color', white);
+      await expect(post).toHaveCSS('color', nativeColor);
+      await expect(post.locator('svg')).toBeVisible();
+      await expect(post.locator('svg')).toHaveCSS('color', nativeColor);
+    } finally {
+      await app.close();
+    }
+  });
+
   test(`${layout}: width expands real content, centers in the viewport, and floats the native Post action`, async () => {
     const app = await launchCleanX();
     try {
@@ -133,16 +231,19 @@ for (const layout of ['classic', 'modern']) {
       });
       for (const width of [600, 775, 1000]) {
         await setPreferences(app.settings, { timelineWidth: width });
+        // The default 600px feed can be ready a frame before Grok stops moving Post.
         await expect
-          .poll(async () => (await geometry(page)).content.width)
-          .toBe(width - 2);
+          .poll(async () => {
+            const { content, post } = await geometry(page);
+            return { width: content.width, bottom: post.bottom };
+          })
+          .toEqual({ width: width - 2, bottom: 892 });
         const g = await geometry(page);
         expect(g.primary.width).toBe(width);
         expect(
           Math.abs((g.primary.left + g.primary.right) / 2 - 960),
         ).toBeLessThanOrEqual(1);
         expect(g.post.right).toBe(1904);
-        expect(g.post.bottom).toBe(892);
         expect(g.pageOverflow).toBe(0);
         if (layout === 'modern') {
           expect(
@@ -215,6 +316,7 @@ for (const layout of ['classic', 'modern']) {
       );
       await expect(page.locator('#timeline-cap')).toHaveCSS('width', '998px');
       await clearPreferences(app.settings);
+      await useNativeAppearance(app.settings);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
       await expect(page.locator('#timeline-cap')).toHaveCSS('width', '598px');
     } finally {

@@ -1,22 +1,24 @@
-# CleanX 0.2.2 · Chrome Web Store update
+# CleanX · Chrome Web Store update
 
 Update the [existing CleanX listing](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj) in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). The item ID is `mllbjmjfffdibcobaeegjickngeidhgj`.
 
 ## Submission files
 
-Run `npm run package` and `npm run screenshots` from the project root. Both commands run locally.
+The local test build shares version 0.2.2 with the published extension. Choose a higher version in the manifest, package and lockfile before preparing a store submission. Then run `npm run package` and `npm run screenshots` from the project root.
 
-| Dashboard field              | File                                                               |
-| ---------------------------- | ------------------------------------------------------------------ |
-| Package → Upload new package | `release/cleanx-0.2.2.zip`                                         |
-| Store icon                   | `release/store-icon128.png`                                        |
-| Screenshot 1 · Timeline      | [01-timeline.png](../assets/screenshots/store/01-timeline.png)     |
-| Screenshot 2 · Distractions  | [02-counts.png](../assets/screenshots/store/02-counts.png)         |
-| Screenshot 3 · Navigation    | [03-navigation.png](../assets/screenshots/store/03-navigation.png) |
-| Screenshot 4 · Interface     | [04-interface.png](../assets/screenshots/store/04-interface.png)   |
-| Screenshot 5 · Profile       | [05-profile.png](../assets/screenshots/store/05-profile.png)       |
+| Dashboard field                   | File                                                               |
+| --------------------------------- | ------------------------------------------------------------------ |
+| Package → Upload new package      | `release/cleanx-<version>.zip`                                     |
+| Store icon                        | `release/store-icon128.png`                                        |
+| Screenshot 1 · General / Timeline | [01-timeline.png](../assets/screenshots/store/01-timeline.png)     |
+| Screenshot 2 · Navigation         | [02-navigation.png](../assets/screenshots/store/02-navigation.png) |
+| Screenshot 3 · Interface          | [03-interface.png](../assets/screenshots/store/03-interface.png)   |
+| Screenshot 4 · Posts              | [04-counts.png](../assets/screenshots/store/04-counts.png)         |
+| Screenshot 5 · Profiles           | [05-profile.png](../assets/screenshots/store/05-profile.png)       |
 
-The five [store screenshots](../assets/screenshots/store/) are 1280×800. The narrower [README images](../assets/screenshots/) and toolbar preview are for documentation. Keep `release/cleanx-0.2.2.zip.sha256` for local integrity checks.
+The five [store screenshots](../assets/screenshots/store/) are 1280×800. The narrower [README images](../assets/screenshots/) and toolbar preview are for documentation. Keep `release/cleanx-<version>.zip.sha256` for local integrity checks.
+
+The saved listing below describes version 0.2.2. Its statement that every customization starts off predates the new defaults for Minimal layout and Open Sans.
 
 ## Listing copy
 
@@ -44,9 +46,9 @@ CleanX reads the X page in your browser to apply your choices. It saves preferen
 
 CleanX works in desktop Chrome and is independent of X.
 
-### What's new in 0.2.2
+### What's new
 
-The updated dark settings panel groups controls into five sections. Timeline width now adjusts in 25-pixel steps, engagement counts have their own Distractions section and all Profile controls appear together. Open Private by design to read the privacy policy offline. Your saved preferences carry over, with no new permissions.
+Use the corresponding version in [Chrome Web Store release notes](../CHANGES_STORE.md) for the update text. Keep the detailed description above unchanged.
 
 ## Privacy practices
 
@@ -68,7 +70,7 @@ No. The extension bundles its scripts, styles, icons and fonts.
 
 ### Data use
 
-Page content is processed in the tab. CleanX stores only local settings and does not send page content or browsing history to the developer or advertisers. Choosing Following or a default profile view can cause X to load content through its own controls. Review the dashboard disclosures and Limited Use certification against the [privacy policy](../PRIVACY.md).
+Page content is processed in the tab. CleanX stores only local settings and does not send page content or browsing history to the developer or advertisers. Selecting the default timeline or profile tab can cause X to load content through its own controls. Review the dashboard disclosures and Limited Use certification against the [privacy policy](../PRIVACY.md).
 
 ### Privacy policy URL
 
@@ -76,12 +78,12 @@ Use `https://github.com/ricardosaracino/cleanx-chrome-extension/blob/main/PRIVAC
 
 ## Test instructions for reviewers
 
-1. Install CleanX and open its toolbar popup. On a fresh install, all customizations are off. No CleanX account is needed.
-2. Open a signed-in X timeline in desktop Chrome. On a wide window, set Timeline width to 775px and enable Minimal layout. Open CleanX’s options from Chrome’s extensions page and confirm the same width appears.
-3. Under Distractions, turn on Like counts. Confirm that counts disappear while the Like buttons remain available. Under Profile, turn on Bio and visit a profile with a bio.
-4. Turn off Enable CleanX. The original page returns and your settings stay selected. Turn it back on and confirm your customizations return.
-5. Open Private by design from the popup or full settings page. The bundled policy opens in a new tab and works offline.
+1. Install CleanX and open its toolbar popup. On a fresh install, **Minimal layout** and **Use Open Sans font** are on. Turn on Show descriptions to see brief explanations. No CleanX account is needed.
+2. Open a signed-in X timeline in desktop Chrome. On a wide window, set Timeline width to 775px. Try For You and Following under Default timeline. Open CleanX’s options from Chrome’s extensions page and confirm the same width appears.
+3. Under Posts, turn on Hide like counts. Confirm that counts disappear while the Like buttons remain available. Under Profiles, toggle Hide date of birth and Hide date joined independently on a profile showing both dates. Hide the remaining fields and confirm the empty row disappears.
+4. Turn off **Enable customizations**. The original page returns and your settings stay selected. Turn it back on and confirm your customizations return.
+5. Open Private by Design from the popup or full settings page. The bundled policy opens in a new tab and works offline.
 
 ## Before review
 
-Complete the [signed-in checks](validation.md#remaining-checks-before-chrome-web-store-submission). Confirm 0.2.2 is higher than the last package uploaded for this item, including unpublished drafts. After upload, check the installation results, [listing fields](https://developer.chrome.com/docs/webstore/cws-dashboard-listing), [privacy practices](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) and existing distribution settings. The publisher can then [submit the update for review](https://developer.chrome.com/docs/webstore/update).
+Complete the [signed-in checks](validation.md#remaining-checks-before-chrome-web-store-submission). Confirm the version exceeds the last package uploaded for this item, including unpublished drafts. After upload, check the installation results, [listing fields](https://developer.chrome.com/docs/webstore/cws-dashboard-listing), [privacy practices](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) and existing distribution settings. The publisher can then [submit the update for review](https://developer.chrome.com/docs/webstore/update).
