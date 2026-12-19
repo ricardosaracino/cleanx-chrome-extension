@@ -42,7 +42,7 @@
 
 - Added coverage for profile dates, empty rows, default tabs, saved preferences, accessible descriptions, profile groups and row heights across both settings views.
 - Check navigation label styles in one browser frame per interaction to reduce test timeouts.
-- Widened the screenshot viewport so taller settings cards fit the Chrome Web Store crop. Refreshed the README and store images, including the full Navigation card and optional post descriptions.
+- Widened the screenshot viewport so taller settings cards fit the Chrome Web Store crop. Refreshed the README and store images, including the full Navigation card and optional post descriptions. Removed the extra popup preview so the README shows each settings section once.
 
 ## [0.2.2] - 2026-12-18
 

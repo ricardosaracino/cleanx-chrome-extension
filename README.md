@@ -10,10 +10,10 @@ Special thanks to [Minimal Theme for Twitter / X](https://github.com/typefully/m
 
 These examples use a 750px timeline and hide view counts, like counts and profile dates. Turn on **Show descriptions** for the brief explanations shown under the post settings.
 
-| ![General / Timeline with Minimal layout, a 750px timeline and Open Sans](assets/screenshots/01-timeline.png) | ![Navigation with Calls and Articles hidden](assets/screenshots/02-navigation.png)            |
-| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| ![Interface with Grok summaries hidden](assets/screenshots/03-interface.png)                                  | ![Posts with descriptions and hidden view and like counts](assets/screenshots/04-counts.png)  |
-| ![Profiles with dates, bio and follower details hidden](assets/screenshots/05-profile.png)                    | ![CleanX toolbar popup with the same timeline settings](assets/screenshots/popup-preview.png) |
+| ![General / Timeline with Minimal layout, a 750px timeline and Open Sans](assets/screenshots/01-timeline.png) | ![Navigation with Calls and Articles hidden](assets/screenshots/02-navigation.png)           |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| ![Interface with Grok summaries hidden](assets/screenshots/03-interface.png)                                  | ![Posts with descriptions and hidden view and like counts](assets/screenshots/04-counts.png) |
+| ![Profiles with dates, bio and follower details hidden](assets/screenshots/05-profile.png)                    |                                                                                              |
 
 ## Load it in Chrome
 
