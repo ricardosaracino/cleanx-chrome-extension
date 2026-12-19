@@ -41,6 +41,19 @@ const verificationActions = 'a[href], button, [role="button"]';
 
 const visitorUpsell = '[data-testid="verified_profile_visitor_upsell"]';
 
+const parodyMask = 'img[src*="/parody-mask."], [style*="/parody-mask."]';
+
+const identityExcluded = `${bio}, ${bioTranslation}, ${visitorUpsell}, [data-testid="UserProfileHeader_Items"], button, [role="button"]`;
+
+function isHandle(element: Element): boolean {
+
+  return (
+    /^@\w{1,15}$/.test(element.textContent?.trim() ?? '') &&
+    !element.closest(identityExcluded) &&
+    !element.querySelector('svg, img, button, [role="button"]')
+  );
+}
+
 function controlLabel(element: Element): string {
 
   return (element.getAttribute('aria-label') ?? element.textContent ?? '')
@@ -318,6 +331,8 @@ export function profileTargets(
   if (
     ![
       'hideVerificationBanner',
+      'hideProfileHandle',
+      'hideParodyLabel',
       'hideBio',
       'hideProfessionalCategory',
       'hideLocation',
@@ -360,6 +375,39 @@ export function profileTargets(
       queryAll(scope, selector)
         .filter((element) => safe(element, scope))
         .forEach(hideElement);
+
+    if (settings.hideProfileHandle) {
+      for (const name of queryAll(scope, '[data-testid="UserName"]')) {
+        // The first name field can itself look like @text while the handle is loading.
+        const displayName = name.querySelector('div[dir], span, img');
+
+        const handle = queryAll(name, 'div, span, a').reverse().find(isHandle);
+
+        if (handle && !displayName?.contains(handle)) {
+          hideElement(handle);
+        }
+      }
+
+      // Redesigned headers place the handle next to the name heading.
+      queryAll(scope, ':is(h1, [role="heading"]) + :is(div, span, a)')
+        .filter(isHandle)
+        .forEach(hideElement);
+    }
+
+    if (settings.hideParodyLabel) {
+      // X nests the mask in a separate branch beside the localized label.
+      for (const label of queryAll(
+        scope,
+        `:is(${parodyMask}, :has(${parodyMask})) + :is(div[dir], span)`,
+      )) {
+        const icon = label.previousElementSibling!;
+
+        if (!icon.textContent?.trim() && !label.closest(identityExcluded)) {
+          hideElement(icon);
+          hideElement(label);
+        }
+      }
+    }
 
     if (settings.hideBio) {
       for (const field of queryAll(scope, bio).filter((el) => safe(el, scope))) {

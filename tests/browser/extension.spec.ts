@@ -28,6 +28,7 @@ for (const layout of ['classic', 'modern']) {
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
       const native = await page.locator('#profile').innerHTML();
       await setPreferences(app.settings, {
+        hideProfileHandle: true,
         hideBio: true,
         hideLocation: true,
         hideWebsite: true,
@@ -36,6 +37,8 @@ for (const layout of ['classic', 'modern']) {
         hideMutualFollowers: true,
         hideFollowCount: true,
       });
+      await expect(page.locator('#profile').getByText('@alice', { exact: true })).toBeHidden();
+      await expect(page.locator('#profile').getByText('Alice', { exact: true })).toBeVisible();
       for (const id of [
         'bio',
         'location',
@@ -481,7 +484,15 @@ test('Profiles groups related switches and gives each row room in both settings 
       for (const [name, ids] of [
         [
           'Account details',
-          ['hideVerificationBanner', 'hideBio', 'hideProfessionalCategory', 'hideLocation', 'hideWebsite'],
+          [
+            'hideVerificationBanner',
+            'hideProfileHandle',
+            'hideParodyLabel',
+            'hideBio',
+            'hideProfessionalCategory',
+            'hideLocation',
+            'hideWebsite',
+          ],
         ],
         ['Dates', ['hideProfileBirthdate', 'hideProfileJoinDate']],
         ['Connections', ['hideFollowCount', 'hideAffiliates', 'hideMutualFollowers']],

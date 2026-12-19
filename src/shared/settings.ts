@@ -30,6 +30,8 @@ export const booleanSettings = {
   hideBoostButton: { label: 'Hide Boost button' },
 
   hideVerificationBanner: { label: 'Hide verification banner' },
+  hideProfileHandle: { label: 'Hide user handle' },
+  hideParodyLabel: { label: 'Hide parody account label' },
   hideBio: { label: 'Hide bio' },
   hideProfessionalCategory: { label: 'Hide professional category' },
   hideLocation: { label: 'Hide location' },

@@ -1,8 +1,20 @@
 # Validation record
 
-## Local release candidate · 2026-12-19
+## 0.3.0 Chrome Web Store draft
 
-The [published version](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj) and the project both specify 0.2.2. The test build is stored separately as `release/cleanx-candidate.zip`. The original 0.2.2 archive and checksum are intact. A new version is required before store submission.
+- Formatting, lint, TypeScript and all 17 unit tests passed on Windows with Node.js 24.22.1 and npm 11.19.1.
+- All 152 Chromium tests passed without skips, including four Minimal Twitter 6.6.0 compatibility cases across both layouts and load orders.
+- The [submission files](store-listing.md#submission-files) include `release/cleanx-0.3.0.zip`. A clean install from the lockfile produced the same archive as the workspace. All 37 entries matched `dist/` byte for byte, the SHA-256 checksum matched and the packaged policy matched [PRIVACY.md](../PRIVACY.md).
+- Only the version and toolbar title capitalization changed in the manifest since the 0.2.2 ZIP. Permissions and site access are unchanged.
+- Two isolated Chromium profiles retained all 13 saved values when upgrading from 0.2.2 to 0.3.0. The popup and options page respected both on and off preferences for Minimal layout and Open Sans. The new profile switches started off. The bundled privacy page opened offline.
+- With descriptions enabled, the 550px popup and the settings page at 320px and 1280px showed all 38 expected switch labels and descriptions without horizontal overflow. The axe scan reported no WCAG A or AA violations in these views.
+- Reviewed all five opaque 1280×800 store screenshots. The 128px store icon matched the packaged icon.
+
+The [signed-in X checks](#remaining-checks-before-chrome-web-store-submission) and [publisher dashboard checks](store-listing.md#before-review) remain open.
+
+## Earlier local candidate · 2026-12-19
+
+The earlier local test build used version 0.2.2 and was stored separately as `release/cleanx-candidate.zip`. The original 0.2.2 archive and checksum are intact.
 
 - On Windows with Node.js 24.22.1 and npm 11.19.1, formatting, lint, TypeScript, EditorConfig and all 16 unit tests passed. `npm audit` reported zero known vulnerabilities.
 - All 144 Chromium tests passed without skips, including the four Minimal Twitter 6.6.0 compatibility cases. Native layout comparisons explicitly disable the two new appearance defaults. The floating Post test waits for the button and feed to reach their expected positions.
@@ -424,5 +436,6 @@ Load the new `dist/` build in a desktop Chrome test profile, sign in to X and re
 10. Try **Hide followers & following counts** and **Hide “Followed by”** independently and together. Check entire links, labels, mutual-follow avatars, and blank spacing disappear on full profiles and hover cards, while Affiliates and unrelated metadata remain. Toggle each back off and check pause and resume.
 11. Under Interface, enable Hide Grok summaries and check that summary buttons disappear on profiles, posts, threads and action menus. Verify that the separate Grok navigation and drawer controls and opened conversations still work. Turn off the switch to restore contextual actions.
 12. Under Posts, hide each engagement count separately. Check timeline posts and post details. Confirm the associated buttons stay usable and that hiding Boost leaves the post menu available.
+13. On a parody profile, try **Hide user handle** and **Hide parody account label** separately and together. Check that the display name and verification badge stay visible, the mask disappears with the label, and the rows return when you turn off the switches.
 
 Use the [release guide](store-listing.md) to verify the public privacy policy and support links before submitting the update.

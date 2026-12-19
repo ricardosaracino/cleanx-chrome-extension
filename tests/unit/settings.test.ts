@@ -36,6 +36,8 @@ test('install defaults enable minimal layout and Open Sans only', () => {
   assert.equal(settings.hideBookmarkCount, false);
   assert.equal(settings.hideBoostButton, false);
   assert.equal(settings.hideVerificationBanner, false);
+  assert.equal(settings.hideProfileHandle, false);
+  assert.equal(settings.hideParodyLabel, false);
   assert.equal(settings.hideProfileBirthdate, false);
   assert.equal(settings.hideProfileJoinDate, false);
   assert.equal(settings.hideAffiliates, false);
@@ -141,6 +143,8 @@ test('reset removes retired preferences while preserving unrelated storage', asy
     'cleanx.hideBookmarkCount': true,
     'cleanx.hideBoostButton': true,
     'cleanx.hideVerificationBanner': true,
+    'cleanx.hideProfileHandle': true,
+    'cleanx.hideParodyLabel': true,
     'cleanx.hideAffiliates': true,
     'cleanx.profileDefaultPage': 'photos',
     unrelated: 'keep',

@@ -177,6 +177,8 @@ function render(): void {
       group(
         'Account details',
         'hideVerificationBanner',
+        'hideProfileHandle',
+        'hideParodyLabel',
         'hideBio',
         'hideProfessionalCategory',
         'hideLocation',

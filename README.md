@@ -26,13 +26,13 @@ These examples use a 750px timeline and hide view counts, like counts and profil
 
 ## Controls
 
-| Section            | Available controls                                                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| General / Timeline | Timeline width, Minimal layout, Open Sans, default timeline and default profile tab                                                    |
-| Navigation         | Visible navigation items, label style, vertical centering, X logo, account and More menu                                               |
-| Interface          | Unread badges, Trends, follow suggestions, Home tabs, borders, Grok controls, search bar, Post button and browser tab notifications    |
-| Posts              | View, reply, repost, like and bookmark counts, promoted posts and the Boost button                                                     |
-| Profiles           | Verification banner, bio, professional category, location, website, dates, follower and following counts, affiliates and “Followed by” |
+| Section            | Available controls                                                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| General / Timeline | Timeline width, Minimal layout, Open Sans, default timeline and default profile tab                                                 |
+| Navigation         | Visible navigation items, label style, vertical centering, X logo, account and More menu                                            |
+| Interface          | Unread badges, Trends, follow suggestions, Home tabs, borders, Grok controls, search bar, Post button and browser tab notifications |
+| Posts              | View, reply, repost, like and bookmark counts, promoted posts and the Boost button                                                  |
+| Profiles           | Verification banner, @handle, parody label, bio, category, location, website, dates, follow counts, affiliates and “Followed by”    |
 
 The 550px-wide settings popup and full-page options view share preferences. The popup scrolls vertically within a 590px maximum height. Changes apply to open tabs automatically. Turn off **Enable customizations** to pause without losing your choices. Use **Interface** → **Hide Trends** to hide trending topics, including the floating card on Home. Profile controls do not change your saved account information.
 
@@ -64,7 +64,9 @@ Under **Interface**, **Hide Grok button** hides the floating launcher. **Hide Gr
 
 Under **Posts**, hide view, reply, repost, like and bookmark counts independently. The buttons still work. Hiding like and repost counts also hides the corresponding statistics on post details, including quote totals.
 
-Under **Profiles**, **Hide followers & following counts** hides the links, labels and empty-state message. **Hide “Followed by”** hides the names and avatars of people you follow who also follow that account.
+Under **Profiles**, **Hide user handle** hides the @username below the display name. **Hide parody account label** hides the “Parody account” text and mask icon. Both switches start off and work independently. The display name and verification badge stay visible.
+
+**Hide followers & following counts** hides the links, labels and empty-state message. **Hide “Followed by”** hides the names and avatars of people you follow who also follow that account.
 
 **Hide date of birth** and **Hide date joined** hide each date separately, including its icons and link where present. Both switches start off. The details row stays visible while it contains another field, such as a location or website. Hiding the last field also removes the empty space above the profile tabs.
 
@@ -124,7 +126,7 @@ The default suite skips only those four optional coexistence tests. The fixtures
 
 ## Release status and privacy
 
-The [unreleased changes](CHANGES.md#unreleased) include **Show descriptions**, separate profile date controls and a reorganized settings panel. The [Chrome Web Store](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj) currently offers CleanX 0.2.2.
+The [0.3.0 draft](CHANGES.md#030---draft) includes optional settings descriptions, more timeline and profile choices, and separate controls for profile handles, parody labels and dates. The [Chrome Web Store](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj) currently offers CleanX 0.2.2.
 
 Saved visibility choices carry over. **Hide Trends** now controls trends on Home as well as in the sidebar. The retired **Labels** mode now uses **Default**. Both profile date controls start off, even if a previous installation saved a Birthdate preference. Permissions and storage schema version 1 are unchanged.
 

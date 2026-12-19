@@ -4,11 +4,11 @@ Update the [existing CleanX listing](https://chromewebstore.google.com/detail/cl
 
 ## Submission files
 
-The local test build shares version 0.2.2 with the published extension. Choose a higher version in the manifest, package and lockfile before preparing a store submission. Then run `npm run package` and `npm run screenshots` from the project root.
+The 0.3.0 draft updates the published 0.2.2 release. Run `npm run package` and `npm run screenshots` from the project root to regenerate the submission files.
 
 | Dashboard field                   | File                                                               |
 | --------------------------------- | ------------------------------------------------------------------ |
-| Package → Upload new package      | `release/cleanx-<version>.zip`                                     |
+| Package → Upload new package      | `release/cleanx-0.3.0.zip`                                         |
 | Store icon                        | `release/store-icon128.png`                                        |
 | Screenshot 1 · General / Timeline | [01-timeline.png](../assets/screenshots/store/01-timeline.png)     |
 | Screenshot 2 · Navigation         | [02-navigation.png](../assets/screenshots/store/02-navigation.png) |
@@ -16,7 +16,7 @@ The local test build shares version 0.2.2 with the published extension. Choose a
 | Screenshot 4 · Posts              | [04-counts.png](../assets/screenshots/store/04-counts.png)         |
 | Screenshot 5 · Profiles           | [05-profile.png](../assets/screenshots/store/05-profile.png)       |
 
-The five [store screenshots](../assets/screenshots/store/) are 1280×800. The narrower [README images](../assets/screenshots/) and toolbar preview are for documentation. Keep `release/cleanx-<version>.zip.sha256` for local integrity checks.
+The five [store screenshots](../assets/screenshots/store/) are 1280×800. The narrower [README images](../assets/screenshots/) and toolbar preview are for documentation. Keep `release/cleanx-0.3.0.zip.sha256` for local integrity checks.
 
 The saved listing below describes version 0.2.2. Its statement that every customization starts off predates the new defaults for Minimal layout and Open Sans.
 
@@ -48,7 +48,7 @@ CleanX works in desktop Chrome and is independent of X.
 
 ### What's new
 
-Use the corresponding version in [Chrome Web Store release notes](../CHANGES_STORE.md) for the update text. Keep the detailed description above unchanged.
+Use the bullets from the [0.3.0 draft](../CHANGES_STORE.md#030---draft) for the update text. Keep the detailed description above unchanged.
 
 ## Privacy practices
 

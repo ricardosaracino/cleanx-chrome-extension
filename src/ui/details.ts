@@ -34,6 +34,8 @@ export const switchDetails: Record<BooleanKey, string> = {
   hideBoostButton: 'Hide the Boost button beside the post menu.',
 
   hideVerificationBanner: 'Hide the prompt to get verified on profiles.',
+  hideProfileHandle: 'Hide the @username below the display name.',
+  hideParodyLabel: 'Hide the “Parody account” label and mask icon.',
   hideBio: 'Hide the bio and its translation on profiles.',
   hideProfessionalCategory: 'Hide the category on professional profiles.',
   hideLocation: 'Hide the location on profiles.',

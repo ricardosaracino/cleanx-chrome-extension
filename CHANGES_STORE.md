@@ -2,16 +2,14 @@
 
 ## Unreleased
 
-- Browse five settings sections with thin dividers between rows. Turn on descriptions for more detail.
-- Charcoal cards have roomier rows, consistent 17px labels, 20px section headings and larger switches. The popup title sits slightly lower, with a smaller close button in the upper-right corner.
-- The 550px popup keeps the same space on either side of the cards. Both settings views fit smaller windows and use a slim blue scrollbar.
-- The popup and settings page use Open Sans. On X, “Minimal layout” and “Use Open Sans font” are on by default. Your saved choices still apply.
+## [0.3.0] - Draft
+
 - Choose For You or Following for Home and Posts, Posts All, Media or Photos for profiles.
-- Find both transparency settings under Interface. The Post label stays centered and white as the transparent button darkens on hover or focus. Turning it off restores the original text color.
-- Navigation shortcuts fit in two rows with up to six buttons across. Narrow windows use four columns. Buttons are 40×40px, with 13px text for labels and settings descriptions.
-- The grid includes Creator Studio, Chat, Subscription and History. Blue means visible. Gray with a slash means hidden. Hiding Creator Studio also works when X changes its link.
-- Turn on a switch to hide the X logo, More menu or account. Hide Trends now also controls Home.
-- Hide dates of birth and join dates separately. Empty profile rows disappear.
+- Hide the @handle, “Parody account” label and mask, birthday or join date separately.
+- Find settings in a wider popup with larger switches and optional descriptions.
+- Make the Post button transparent. Hide Trends now also controls Home.
+- Navigation shortcuts are blue when visible and gray with a slash when hidden.
+- Minimal layout and Open Sans are on by default. Saved choices still apply.
 
 ## [0.2.2] - 2026-12-18
 

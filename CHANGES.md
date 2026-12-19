@@ -2,12 +2,15 @@
 
 ## Unreleased
 
+## [0.3.0] - Draft
+
 ### Added
 
 - Close the toolbar popup with the smaller × button beside the **CleanX** heading. It keeps the same click area and finishes saving pending changes before closing.
 - Choose **For You** or **Following** under **Default timeline**. CleanX selects the feed once per Home visit and respects manual switches.
 - Choose **Posts**, **Posts All**, **Media** or **Photos** under **Default profile tab**. Media opens the unfiltered media tab and Photos selects the photo filter.
 - Turn on **Transparent Post button** to keep “Post” centered and white on the sidebar or floating shortcut. The background changes from transparent to dark gray on hover or focus. Turn it off to restore X’s original text or icon color immediately. The option starts off and leaves the composer’s submit button unchanged.
+- Hide the @handle and the “Parody account” label with its mask icon independently on profiles and hover cards. Both switches start off. Hiding either row keeps the display name and verification badge visible.
 - Hide dates of birth and join dates independently on profiles and hover cards. The details row collapses when the last visible field is hidden. Both switches start off, even if an earlier installation saved a Birthdate preference.
 - Turn on **Show descriptions** for brief explanations in the popup and settings page. The switch starts off and remembers your choice.
 
@@ -26,6 +29,7 @@
 - Placed timeline, profile and navigation choices beside their labels when space allows. The full **General / Timeline** section fits in the popup with descriptions off. Choices stack under the labels on narrow screens or when descriptions are on.
 - Added a slim blue scrollbar on a dark track to the popup and settings page. Reserved space keeps controls in place when the scrollbar appears.
 - Consolidated trend visibility under **Hide Trends**. With Minimal layout on, Home can show trends when there is room and this switch is off.
+- Updated the bundled privacy policy to explain how default timeline and profile choices use X’s own controls and how to pause customizations.
 
 ### Fixed
 
@@ -40,7 +44,8 @@
 
 ### Technical Changes
 
-- Added coverage for profile dates, empty rows, default tabs, saved preferences, accessible descriptions, profile groups and row heights across both settings views.
+- Kept storage schema version 1, site access and permissions unchanged. No manual migration is required.
+- Added coverage for profile handles, parody labels, dates, empty rows, default tabs, saved preferences, accessible descriptions, profile groups and row heights across both settings views.
 - Check navigation label styles in one browser frame per interaction to reduce test timeouts.
 - Widened the screenshot viewport so taller settings cards fit the Chrome Web Store crop. Refreshed the README and store images, including the full Navigation card and optional post descriptions. Removed the extra popup preview so the README shows each settings section once.
 

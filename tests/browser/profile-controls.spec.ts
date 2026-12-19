@@ -284,6 +284,89 @@ for (const variant of ['classic', 'modern']) {
   });
 }
 
+test('profile handles and parody labels collapse independently without hiding names or badges', async () => {
+  const app = await launchCleanX();
+  try {
+    // Classic Photos header with a separate, nested mask beside the localized label.
+    const identity = `<div data-testid="UserName">
+      <div>
+        <div>
+          <div dir="ltr"><span>@artist</span><button aria-label="Verified account">✓</button></div>
+          <div class="handle-row" style="padding:8px"><div dir="ltr"><span>@alice_1</span></div></div>
+        </div>
+        <div class="parody-row" style="padding:8px">
+          <div><div><div><img width="16" height="16" alt="" src="/parody-mask.123.svg"></div></div>
+          <div dir="ltr"><span>Parody account</span></div></div>
+        </div>
+      </div>
+    </div>`;
+    await app.context.route('https://x.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<main><div data-testid="primaryColumn">
+          <div id="header">${identity}
+            <div data-testid="UserDescription"><span>@alice_1</span><span>Parody account</span></div>
+            <button>Following</button>
+          </div>
+          <article>${identity}</article>
+          <div data-testid="UserCell">${identity}</div>
+          <form>${identity}</form>
+        </div></main>`,
+      }),
+    );
+    const page = await app.context.newPage();
+    await page.goto('https://x.com/alice_1/media?filter=photo');
+    const header = page.locator('#header');
+    const native = await header.innerHTML();
+    const handle = header.locator('.handle-row');
+    const parody = header.locator('.parody-row');
+    await setPreferences(app.settings, { hideProfileHandle: true });
+    await expect(handle).toHaveCSS('display', 'none');
+    await expect(parody).toBeVisible();
+    await setPreferences(app.settings, { hideParodyLabel: true });
+    await expect(parody).toHaveCSS('display', 'none');
+    await expect(handle).toBeHidden();
+    await expect(header.getByText('@artist')).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Verified account' })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Following' })).toBeVisible();
+    const bio = header.getByTestId('UserDescription');
+    await expect(bio.getByText('@alice_1')).toBeVisible();
+    await expect(bio.getByText('Parody account')).toBeVisible();
+    for (const surface of ['article', '[data-testid="UserCell"]', 'form']) {
+      await expect(page.locator(surface).getByText('@alice_1')).toBeVisible();
+      await expect(page.locator(surface).getByText('Parody account')).toBeVisible();
+    }
+    await page.evaluate((identity) => {
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        `<div data-testid="HoverCard">${identity.replace('Parody account', 'Compte parodique')}</div>`,
+      );
+    }, identity);
+    const card = page.getByTestId('HoverCard');
+    await expect(card.locator('.parody-row')).toHaveCSS('display', 'none');
+    await expect(card.locator('.handle-row')).toBeHidden();
+    await card.locator('.handle-row').evaluate((row) => {
+      row.textContent = 'Follows you';
+    });
+    await expect(card.getByText('Follows you')).toBeVisible();
+    await expect(card.getByText('@artist')).toBeVisible();
+    await card.locator('.handle-row').evaluate((row) => {
+      row.textContent = '@alice_1';
+    });
+    await expect(card.locator('.handle-row')).toBeHidden();
+    await setPreferences(app.settings, { hideProfileHandle: false });
+    await expect(handle).toBeVisible();
+    await expect(card.getByText('@alice_1')).toBeVisible();
+    await expect(parody).toBeHidden();
+    await setPreferences(app.settings, { enabled: false });
+    await expect(header).toHaveJSProperty('innerHTML', native);
+    await expect(card.getByText('Compte parodique')).toBeVisible();
+    await expect(card.locator('img')).toBeVisible();
+  } finally {
+    await app.close();
+  }
+});
+
 test('profile dates collapse the padded metadata row only while it is empty', async () => {
   const app = await launchCleanX();
   try {
@@ -349,6 +432,8 @@ test('profile dates collapse the padded metadata row only while it is empty', as
 for (const name of [
   'Hide professional category',
   'Hide verification banner',
+  'Hide user handle',
+  'Hide parody account label',
   'Hide date of birth',
   'Hide date joined',
   'Hide affiliates',
