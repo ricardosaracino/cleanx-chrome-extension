@@ -1,7 +1,5 @@
 import { readFile } from 'node:fs/promises';
-
 import { expect, test } from '@playwright/test';
-
 import { launchCleanX } from '../support/extension.ts';
 import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
 

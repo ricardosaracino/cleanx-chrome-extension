@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-
 import { isProfilePath, matchNavigation } from '../../src/content/selectors.ts';
 import { withoutNotificationCount } from '../../src/content/title.ts';
 import {

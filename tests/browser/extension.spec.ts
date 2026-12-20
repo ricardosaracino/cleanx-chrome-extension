@@ -1,8 +1,6 @@
 import { readFile } from 'node:fs/promises';
-
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-
 import { launchCleanX, popupViewport } from '../support/extension.ts';
 import {
   clearPreferences,

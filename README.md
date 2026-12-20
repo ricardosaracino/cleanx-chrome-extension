@@ -11,7 +11,7 @@ Special thanks to [Minimal Theme for Twitter / X](https://github.com/typefully/m
 These examples use a 750px timeline and hide view counts, like counts and profile dates. Turn on **Show descriptions** for the brief explanations shown under the post settings.
 
 | ![General / Timeline with Minimal layout, a 750px timeline and Open Sans](assets/screenshots/01-timeline.png) | ![Navigation with Calls and Articles hidden](assets/screenshots/02-navigation.png)           |
-| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+|---------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
 | ![Interface with Grok summaries hidden](assets/screenshots/03-interface.png)                                  | ![Posts with descriptions and hidden view and like counts](assets/screenshots/04-counts.png) |
 | ![Profiles with dates, bio and follower details hidden](assets/screenshots/05-profile.png)                    |                                                                                              |
 
@@ -27,7 +27,7 @@ These examples use a 750px timeline and hide view counts, like counts and profil
 ## Controls
 
 | Section            | Available controls                                                                                                                  |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+|--------------------|-------------------------------------------------------------------------------------------------------------------------------------|
 | General / Timeline | Timeline width, Minimal layout, Open Sans, default timeline and default profile tab                                                 |
 | Navigation         | Visible navigation items, label style, vertical centering, X logo, account and More menu                                            |
 | Interface          | Unread badges, Trends, follow suggestions, Home tabs, borders, Grok controls, search bar, Post button and browser tab notifications |
@@ -101,7 +101,7 @@ npm run screenshots
 
 `npm run screenshots` captures the settings in display order. It saves the README images in [assets/screenshots](assets/screenshots/) and the 1280×800 Chrome Web Store images in [assets/screenshots/store](assets/screenshots/store/).
 
-CleanX follows [Snap Copy’s formatting conventions](https://github.com/ricardosaracino/snap-copy). EditorConfig sets two-space indentation and LF line endings. Prettier targets 100 columns, sorts and merges TypeScript imports, and uses `scripts/block-spacing.cjs` for block spacing and braces. ESLint enforces the same formatting on application code and scripts. HTML and test files keep their existing spacing while ESLint checks the extension pages and test code. Generated files, caches, IDE files, the npm lockfile, and third-party licenses are excluded from formatting.
+CleanX follows [Snap Copy’s formatting conventions](https://github.com/ricardosaracino/snap-copy). EditorConfig sets two-space indentation and LF line endings. Prettier targets 100 columns, sorts and merges TypeScript imports, and uses `scripts/block-spacing.cjs` for block spacing and braces. ESLint enforces the same formatting on application code and scripts. ESLint also disallows blank lines between consecutive imports, including in tests. HTML and test files otherwise keep their existing spacing. Generated files, caches, IDE files, the npm lockfile, and third-party licenses are excluded from formatting.
 
 The development compiler is pinned to TypeScript 6.0.3 for compatibility with typescript-eslint.
 

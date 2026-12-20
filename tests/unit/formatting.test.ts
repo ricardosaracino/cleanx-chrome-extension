@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
-
 import { ESLint } from 'eslint';
 import { format, getFileInfo, resolveConfig } from 'prettier';
 
@@ -77,7 +76,23 @@ test('pads JavaScript blocks while keeping comments with their statements', asyn
   await checkFormatting('scripts/example.mjs', expected.replaceAll('\n\n', '\n'), expected);
 });
 
-test('keeps test and HTML spacing while checking code and HTML attributes', async () => {
+test('removes blank lines between imports and preserves comments and side-effect order', async () => {
+  const imports = [
+    `import './setup';`,
+    `// Install hooks after setup.\nimport './hooks';`,
+    `import './app';`,
+  ];
+  const body = '\n\nexport const value = 1;\n';
+  const input = imports.join('\n\n') + body;
+  const expected = imports.join('\n') + body;
+  for (const filePath of ['scripts/example.mjs', 'src/example.ts', 'tests/example.test.ts']) {
+    const [fixed] = await eslint.lintText(input, { filePath });
+    assert.deepEqual(fixed?.messages, []);
+    assert.equal(fixed.output, expected);
+  }
+});
+
+test('keeps other test and HTML spacing while checking code and HTML attributes', async () => {
   const filePath = 'src/ui/example.html';
   for (const file of [filePath, 'src/example.spec.ts', 'tests/support/example.ts']) {
     const info = await getFileInfo(file, { ignorePath: '.prettierignore' });

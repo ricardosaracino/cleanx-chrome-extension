@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-
 import { launchCleanX } from '../support/extension.ts';
 import {
   layoutFixture,

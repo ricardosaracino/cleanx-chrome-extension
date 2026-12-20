@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-
 import { renderPrivacyPage } from '../../scripts/privacy.ts';
 
 const template = await readFile('src/ui/privacy.html', 'utf8');

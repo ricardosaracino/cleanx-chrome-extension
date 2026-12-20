@@ -1,7 +1,5 @@
 import { readFile } from 'node:fs/promises';
-
 import { expect, test } from '@playwright/test';
-
 import { launchCleanX, popupViewport } from '../support/extension.ts';
 
 for (const [surface, width] of [

@@ -205,9 +205,8 @@ input:focus-visible {
   margin: 0;
   position: relative;
   cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
+  transition: background 0.15s,
+  border-color 0.15s;
 }
 
 .switch:before {
@@ -347,9 +346,8 @@ input[type='range'] {
   border: 1px solid var(--control);
   border-radius: 12px;
   background: var(--raised);
-  transition:
-    background 0.15s,
-    border-color 0.15s;
+  transition: background 0.15s,
+  border-color 0.15s;
 }
 
 .nav-toggle[aria-pressed='true'] {

@@ -26,6 +26,10 @@ export default defineConfig(
     extends: [js.configs.recommended],
     rules: {
       'no-duplicate-imports': 'error',
+      'padding-line-between-statements': [
+        'error',
+        { blankLine: 'never', prev: 'import', next: 'import' },
+      ],
       curly: ['error', 'all'],
     },
   },

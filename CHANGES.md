@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Technical Changes
+
+- Enforce consecutive imports without blank lines in JavaScript and TypeScript, including scripts and tests.
+- Limit agent edits and automated fixes to this repository.
+
 ## [0.3.0] - Draft
 
 ### Added

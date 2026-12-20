@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises';
-
 import { expect, type Page } from '@playwright/test';
 
 // Native flex spacers, a separate account branch, and a nested width cap reproduce the

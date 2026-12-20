@@ -1,5 +1,4 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
-
 import { launchCleanX, popupViewport } from '../tests/support/extension.ts';
 
 const screenshots = 'assets/screenshots';

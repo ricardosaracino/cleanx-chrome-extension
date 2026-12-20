@@ -1,10 +1,8 @@
 import { cp, lstat, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
 import { build, context } from 'esbuild';
 import sharp from 'sharp';
-
 import { renderPrivacyPage } from './privacy.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');

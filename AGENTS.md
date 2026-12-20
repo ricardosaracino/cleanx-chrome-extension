@@ -1,3 +1,11 @@
+# Project scope
+
+- Never modify another project. Treat other projects as read-only, including when running scripts, applying automated fixes, or following symlinks or junctions.
+
+# Imports
+
+- Keep consecutive JavaScript and TypeScript imports together without blank lines, including in scripts and tests. Preserve comments and the order of side-effect imports.
+
 # TypeScript changes
 
 Whenever you create or edit a `.ts`, `.tsx`, `.mts`, or `.cts` file, run the following steps before handing back the work. Include tests and declaration files. Run commands from the owning package directory.
