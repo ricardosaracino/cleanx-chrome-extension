@@ -11,8 +11,23 @@
   --white: #fff;
   font-size: calc(13px * var(--ui-font-scale));
   color: var(--white);
-  scrollbar-width: thin;
-  scrollbar-color: var(--blue) var(--panel);
+}
+
+/* Native scrollbar width and color overrides prevent Chromium from hiding the arrows. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--blue) padding-box;
+  border: 2px solid transparent;
+  border-radius: 5px;
 }
 
 :root:has(body[data-surface='options']) {
@@ -43,7 +58,6 @@ body[data-surface='popup'] {
   height: 100vh;
   max-height: var(--popup-height);
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 body[data-surface='options'] {

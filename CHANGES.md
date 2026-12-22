@@ -6,6 +6,10 @@
 
 - Fixed **Hide bio** leaving text, mentions and links visible in profile hover cards that omit the usual bio marker. The bio, translation control and empty spacing disappear together.
 
+### Removed
+
+- Removed the arrows and track background from scrollbars in the popup and settings page, keeping the slim blue thumb.
+
 ### Technical Changes
 
 - Enforce consecutive imports without blank lines in JavaScript and TypeScript, including scripts and tests.

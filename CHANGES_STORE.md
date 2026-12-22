@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fixed bios and their links staying visible in some profile previews when Hide bio was on.
+- Removed the scrollbar arrows and background in the popup and settings.
 
 ## [0.3.0] - Draft
 
