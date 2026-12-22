@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Improved
+
+- Use the same Open Sans font stack in the popup, settings, privacy policy and on X when **Use Open Sans font** is on. Register the bundled regular and italic fonts as **Open Sans** and fall back to the system UI font when needed.
+
 ### Fixed
 
 - Fixed **Hide bio** leaving text, mentions and links visible in profile hover cards that omit the usual bio marker. The bio, translation control and empty spacing disappear together.

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { launchCleanX, popupViewport } from '../support/extension.ts';
+import { expectedFontStack, launchCleanX, popupViewport } from '../support/extension.ts';
 import {
   clearPreferences,
   expectSavedPreference,
@@ -279,16 +279,13 @@ for (const layout of ['classic', 'modern']) {
         page.locator('[data-cleanx-nav-label]').first(),
       ).toBeHidden();
       await expect(page).toHaveTitle('Alice / X');
-      await expect(page.locator('#bio')).toHaveCSS(
-        'font-family',
-        /Open Sans Variable/,
-      );
-      expect(
-        await page.evaluate(async () => {
-          await document.fonts.load('16px "Open Sans Variable"');
-          return document.fonts.check('16px "Open Sans Variable"');
-        }),
-      ).toBe(true);
+      await expect(page.locator('#bio')).toHaveCSS('font-family', expectedFontStack);
+      const loadedStyles = await page.evaluate(async () => {
+        const normal = await document.fonts.load('16px "Open Sans"');
+        const italic = await document.fonts.load('italic 16px "Open Sans"');
+        return [...new Set([...normal, ...italic].map((face) => face.style))];
+      });
+      expect(loadedStyles).toEqual(['normal', 'italic']);
       await page.evaluate(() => {
         document.title = '(8) Notifications / X';
       });
@@ -300,8 +297,9 @@ for (const layout of ['classic', 'modern']) {
       );
       await clearPreferences(app.settings);
       await expect(page).toHaveTitle('(8) Notifications / X');
-      await expect(page.locator('#bio')).toHaveCSS('font-family', /Open Sans Variable/);
+      await expect(page.locator('#bio')).toHaveCSS('font-family', expectedFontStack);
       await useNativeAppearance(app.settings);
+      await expect(page.locator('#bio')).not.toHaveCSS('font-family', expectedFontStack);
       await expect(page.locator('[data-cleanx-primary]')).toHaveCount(0);
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
     } finally {
@@ -417,9 +415,7 @@ test('Show descriptions keeps the first two switches and shortcut buttons compac
               return { fontFamily, fontSize, fontWeight };
             }),
           );
-          expect([...new Set(styles.map((style) => style.fontFamily))]).toEqual([
-            expect.stringMatching(/^"Open Sans Variable"/),
-          ]);
+          expect([...new Set(styles.map((style) => style.fontFamily))]).toEqual([expectedFontStack]);
           expect([...new Set(styles.map((style) => style.fontSize))]).toEqual([size]);
           expect([...new Set(styles.map((style) => style.fontWeight))]).toEqual([weight]);
         }

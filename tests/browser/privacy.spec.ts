@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { launchCleanX, popupViewport } from '../support/extension.ts';
+import { expectedFontStack, launchCleanX, popupViewport } from '../support/extension.ts';
 
 for (const [surface, width] of [
   ['options', 1280],
@@ -81,7 +81,7 @@ for (const [surface, width] of [
       await expect(sections.first()).toHaveCSS('font-size', '20px');
       await expect(sections.first()).toHaveCSS('font-weight', '700');
       const intro = policy.locator('h1 + p + p');
-      await expect(intro).toHaveCSS('font-family', /^"Open Sans Variable"/);
+      await expect(intro).toHaveCSS('font-family', expectedFontStack);
       await expect(intro).toHaveCSS('font-size', '16px');
       await expect(intro).toHaveCSS('font-weight', '400');
       await expect(intro).toHaveCSS('line-height', '26.4px');
@@ -100,7 +100,7 @@ for (const [surface, width] of [
         const main = document.querySelector('main')!.getBoundingClientRect();
         return {
           fontLoaded: [...document.fonts].some(
-            (font) => font.family.includes('Open Sans Variable') && font.status === 'loaded',
+            (font) => font.family === 'Open Sans' && font.status === 'loaded',
           ),
           overflow: root.scrollWidth - root.clientWidth,
           centered: Math.abs(main.left + main.right - root.clientWidth) < 1,

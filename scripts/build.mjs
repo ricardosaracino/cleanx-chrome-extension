@@ -55,13 +55,14 @@ await cp(join(root, 'assets/cleanx.svg'), join(output, 'icons/cleanx.svg'));
 
 const fontDir = join(root, 'node_modules/@fontsource-variable/open-sans');
 
-let fontCSS = '';
+let fontCSS = await readFile(join(root, 'src/shared/fonts.css'), 'utf8');
 
 for (const variant of ['wght.css', 'wght-italic.css']) {
   fontCSS += await readFile(join(fontDir, variant), 'utf8');
 }
 
-fontCSS = fontCSS.replaceAll('./files/', './fonts/');
+// Register Fontsource's variable faces under the family name used by the shared stack.
+fontCSS = fontCSS.replaceAll('Open Sans Variable', 'Open Sans').replaceAll('./files/', './fonts/');
 
 await writeFile(join(output, 'fonts.css'), fontCSS);
 

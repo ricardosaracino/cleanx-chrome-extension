@@ -5,7 +5,7 @@
   --secondary: #a1a1aa;
   --divider: #3f3f46;
   color-scheme: dark;
-  font-family: 'Open Sans Variable', 'Segoe UI', sans-serif;
+  font-family: var(--cleanx-font-family);
   background: var(--black);
 }
 

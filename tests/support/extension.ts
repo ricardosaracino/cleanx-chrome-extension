@@ -6,6 +6,9 @@ import { chromium } from '@playwright/test';
 
 export const popupViewport = { width: 550, height: 590 };
 
+export const expectedFontStack =
+  '"Open Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
 export async function launchCleanX(
   options: { referencePath?: string; referenceFirst?: boolean } = {},
 ) {

@@ -173,7 +173,7 @@ export function createStyles(settings: Settings, fontURL: string): string {
   if (settings.openSans) {
     rules.push(__CLEANX_FONT_CSS__.replaceAll('./fonts/', fontURL));
     rules.push(
-      'html body,html body :is(div,span,p,a,button,input,textarea,select,label):not(pre *,code *,kbd *,samp *){font-family:"Open Sans Variable",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}',
+      'html body,html body :is(div,span,p,a,button,input,textarea,select,label):not(pre *,code *,kbd *,samp *){font-family:var(--cleanx-font-family)!important}',
     );
   }
 

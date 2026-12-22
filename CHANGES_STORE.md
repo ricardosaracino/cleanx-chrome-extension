@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CleanX and X now use your system font when Open Sans is unavailable.
 - Fixed bios and their links staying visible in some profile previews when Hide bio was on.
 - Removed the scrollbar arrows and background in the popup and settings.
 
