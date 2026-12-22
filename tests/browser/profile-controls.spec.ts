@@ -283,6 +283,76 @@ for (const variant of ['classic', 'modern']) {
   });
 }
 
+test('Hide bio collapses an unmarked hover bio without hiding the account or the post', async () => {
+  const app = await launchCleanX();
+  try {
+    const bio = `<div dir="auto" style="overflow: hidden"><span>Drawing and design
+
+      Avatar by </span><a href="/artist">@artist</a><br>
+      <a href="https://example.org">Portfolio</a></div>`;
+    await app.context.route('https://x.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<main><div data-testid="primaryColumn"><article>${bio}</article></div></main>`,
+      }),
+    );
+    const page = await app.context.newPage();
+    await page.goto('https://x.com/alice/status/123');
+    await setPreferences(app.settings, { hideBio: true, hideFollowCount: true });
+    await page.evaluate((bio) => {
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        `<div data-testid="HoverCard">
+          <div data-testid="UserAvatar-Container-alice">Avatar</div>
+          <button data-testid="42-unfollow">Following</button>
+          <div><a href="/alice"><div dir="auto">Alice</div></a>
+            <a href="/alice"><div dir="ltr"><span>@alice</span></div></a></div>
+          <div dir="auto" id="account-label">Illustrator</div>
+          <div id="bio-row" style="padding:12px">${bio}</div>
+          <button>Translate bio</button>
+          <a href="/alice/followers">12 Followers</a>
+          <div data-testid="UserCell">${bio}</div>
+        </div>`,
+      );
+    }, bio);
+    const card = page.getByTestId('HoverCard');
+    const row = card.locator('#bio-row');
+    await expect(card.getByText('12 Followers')).toBeHidden();
+    await expect(row).toHaveCSS('display', 'none');
+    await expect(card.getByText('Translate bio')).toBeHidden();
+    await expect(card.getByText('Alice', { exact: true })).toBeVisible();
+    await expect(card.getByText('@alice')).toBeVisible();
+    await expect(card.getByText('Illustrator')).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Following' })).toBeVisible();
+    await expect(card.getByTestId('UserCell').getByText('Portfolio')).toBeVisible();
+    await expect(page.getByRole('article').getByText('Portfolio')).toBeVisible();
+    await setPreferences(app.settings, { hideBio: false });
+    await expect(row.getByText('Portfolio')).toBeVisible();
+    await expect(card.getByText('Translate bio')).toBeVisible();
+    await expect(card.getByText('12 Followers')).toBeHidden();
+    await setPreferences(app.settings, { hideBio: true, hideFollowCount: false });
+    await expect(card.getByText('12 Followers')).toBeVisible();
+    await card.locator('#account-label').evaluate((el) => el.remove());
+    await row.evaluate((el) => {
+      el.innerHTML = '<div dir="auto">Not followed by anyone you’re following</div>';
+    });
+    await expect(row).toBeVisible();
+    await row.evaluate((el) => {
+      el.innerHTML = '<div><span>A new bio</span></div>';
+    });
+    await expect(row.getByText('A new bio')).toBeVisible();
+    await row.locator('div').evaluate((el) => {
+      el.setAttribute('dir', 'auto');
+    });
+    await expect(row).toHaveCSS('display', 'none');
+    await setPreferences(app.settings, { enabled: false });
+    await expect(row.getByText('A new bio')).toBeVisible();
+    await expect(card.getByText('12 Followers')).toBeVisible();
+  } finally {
+    await app.close();
+  }
+});
+
 test('profile handles and parody labels collapse independently without hiding names or badges', async () => {
   const app = await launchCleanX();
   try {

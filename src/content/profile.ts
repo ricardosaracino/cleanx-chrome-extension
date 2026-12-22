@@ -163,6 +163,13 @@ function verificationBanners(primary: Element, scopes: Element[]): Element[] {
   return [...banners];
 }
 
+function isEmptyFollowMessage(element: Element): boolean {
+
+  return /^not followed by anyone you['’]re following$/i.test(
+    (element.textContent ?? '').trim().replace(/\s+/g, ' '),
+  );
+}
+
 function emptyFollowMessages(scope: Element): Element[] {
 
   const excluded = `${bio}, ${bioTranslation}, a, button, [role="button"], [role="link"], [role="menuitem"]`;
@@ -172,15 +179,62 @@ function emptyFollowMessages(scope: Element): Element[] {
       safe(element, scope) &&
       !element.closest(excluded) &&
       !element.querySelector(`${excluded}, ${protectedContent}`) &&
-      /^not followed by anyone you['’]re following$/i.test(
-        (element.textContent ?? '').trim().replace(/\s+/g, ' '),
-      ),
+      isEmptyFollowMessage(element),
   );
 
   // Mark only the message itself; compactWrappers handles its empty ancestors.
   return messages.filter(
     (element) => !messages.some((other) => other !== element && element.contains(other)),
   );
+}
+
+function profileBios(scope: Element): Element[] {
+
+  const fields = queryAll(scope, bio).filter((field) => safe(field, scope));
+
+  if (fields.length || !scope.matches(`${selectors.hoverCards}, ${selectors.profilePopovers}`)) {
+    return fields;
+  }
+
+  // Some cards render the bio as plain rich text below the account links.
+  const name = '[data-testid="UserName"], [data-testid="User-Name"]';
+
+  const identity = queryAll(scope, `${name}, a[href], div[dir="ltr"], span`).find(
+    (el) => (el.matches(name) || isHandle(el)) && safe(el, scope),
+  );
+
+  if (!identity) {
+    return [];
+  }
+
+  const excluded = `${identityExcluded}, a, [role="link"], [role="heading"], [role="status"], [data-profile-field], [data-testid^="User"], [data-testid="userFollowIndicator"], [data-testid="tweetText"]`;
+
+  const candidates = queryAll(
+    scope,
+    'div[dir="auto"], p[dir="auto"], span.whitespace-pre-wrap',
+  ).filter(
+    (el) =>
+      identity.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING &&
+      !identity.contains(el) &&
+      safe(el, scope) &&
+      !el.closest(excluded) &&
+      !el.querySelector(
+        `${protectedContent}, button, [role="button"], svg, [data-testid^="User"]`,
+      ) &&
+      el.textContent?.trim() &&
+      !isEmptyFollowMessage(el),
+  );
+
+  // Classic cards clip the description inline. An account label can precede it.
+  const clipped = candidates.find(
+    (el) => el instanceof HTMLElement && el.style.overflow === 'hidden',
+  );
+
+  if (clipped) {
+    return [clipped];
+  }
+
+  return candidates.length === 1 ? candidates : [];
 }
 
 function translationControl(element: Element): boolean {
@@ -410,7 +464,7 @@ export function profileTargets(
     }
 
     if (settings.hideBio) {
-      for (const field of queryAll(scope, bio).filter((el) => safe(el, scope))) {
+      for (const field of profileBios(scope)) {
         hideElement(field);
         bioTranslations(field, scope).forEach(hideElement);
       }

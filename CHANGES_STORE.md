@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed bios and their links staying visible in some profile previews when Hide bio was on.
+
 ## [0.3.0] - Draft
 
 - Choose For You or Following for Home and Posts, Posts All, Media or Photos for profiles.

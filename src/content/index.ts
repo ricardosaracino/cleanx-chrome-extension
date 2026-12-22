@@ -273,6 +273,7 @@ function apply(next: Settings): void {
       attributes: true,
       attributeFilter: [
         'class',
+        'dir',
         'style',
         'href',
         'id',

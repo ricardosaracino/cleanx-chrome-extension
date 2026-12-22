@@ -30,6 +30,8 @@ export const selectors = {
     'main li[data-index]:not(:has(article a[href*="/status/"] time)):has(article div > a[href]:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"]:not(:where([data-testid="tweetText"] *, .whitespace-pre-wrap *, p *, blockquote *, article article *, [data-testid="quoteTweet"] *, [data-testid="card.wrapper"] *, [role="menu"] *, [role="dialog"] *, dialog *)))',
   hoverCards:
     '[data-testid="HoverCard"], [data-slot="xds-hover-card-content"], [data-slot="xds-hover-card-popup"], [data-slot="xds-hover-card-surface"], [data-slot="hover-card-content"]',
+  profilePopovers:
+    '[data-slot="xds-popover-surface"], [data-slot="xds-popover-content"], [role="tooltip"], [role="dialog"]',
   modernProfile: '[class*="--profile-avatar-size:"]',
 };
 
@@ -210,10 +212,7 @@ export function profileScopes(document: Document, pathname: string): Element[] {
 
   // Some X rollouts render user previews through a generic popover surface. Require profile-specific
   // links and an avatar before treating a popup as a profile, and never touch an editing form.
-  queryAll(
-    document,
-    '[data-slot="xds-popover-surface"], [data-slot="xds-popover-content"], [role="tooltip"], [role="dialog"]',
-  ).forEach((popup) => {
+  queryAll(document, selectors.profilePopovers).forEach((popup) => {
 
     if (popup.querySelector('input, textarea, form, [contenteditable="true"]')) {
       return;

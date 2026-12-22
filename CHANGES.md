@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Fixed **Hide bio** leaving text, mentions and links visible in profile hover cards that omit the usual bio marker. The bio, translation control and empty spacing disappear together.
+
 ### Technical Changes
 
 - Enforce consecutive imports without blank lines in JavaScript and TypeScript, including scripts and tests.
