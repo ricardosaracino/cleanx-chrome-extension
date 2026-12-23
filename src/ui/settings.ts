@@ -1,13 +1,14 @@
 import {
   booleanSettings,
-  defaultSettings,
   loadSettings,
   navigationItems,
   saveSettings,
   timelineWidthRange,
   watchSettings,
   type BooleanKey,
+  type NavigationId,
   type Settings,
+  type SettingsPatch,
 } from '../shared/settings.ts';
 import { switchDetails } from './details.ts';
 import { icon } from './icons.ts';
@@ -18,7 +19,7 @@ type ChoiceKey = 'followingDefault' | 'profileDefaultPage' | 'navigationLabels';
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-let settings = defaultSettings();
+let settings: Settings;
 let pendingWrites: Promise<void> = Promise.resolve();
 
 function row(key: BooleanKey): string {
@@ -177,7 +178,10 @@ function render(): void {
       group(
         'Account details',
         'hideVerificationBanner',
+        'hideProfileName',
         'hideProfileHandle',
+        'hideProfileHeaderCount',
+        'hideProfileSearch',
         'hideParodyLabel',
         'hideBio',
         'hideProfessionalCategory',
@@ -191,6 +195,20 @@ function render(): void {
 
   find('version').textContent = `v${chrome.runtime.getManifest().version}`;
 }
+
+// Both surfaces render the same fixed set of controls once.
+render();
+
+const switches = document.querySelectorAll<HTMLInputElement>('[data-setting]');
+
+const shortcuts = document.querySelectorAll<HTMLButtonElement>('[data-navigation]');
+
+const choices = document.querySelectorAll<HTMLInputElement>('.segment input');
+
+const slider = find<HTMLInputElement>('timelineWidth');
+
+const shortcutKey = (button: HTMLButtonElement) =>
+  `hideNav.${button.dataset.navigation as NavigationId}` as const;
 
 function syncUI(): void {
 
@@ -208,11 +226,11 @@ function syncUI(): void {
     }
 
     if (!settings.showDetails) {
-      find('timelineWidth').setAttribute('aria-describedby', 'width-help');
+      slider.setAttribute('aria-describedby', 'width-help');
     }
   }
 
-  for (const input of document.querySelectorAll<HTMLInputElement>('[data-setting]')) {
+  for (const input of switches) {
     const key = input.dataset.setting as SwitchKey;
 
     input.checked = settings[key];
@@ -222,20 +240,15 @@ function syncUI(): void {
 
   find<HTMLInputElement>('transparentPostButton').disabled = settings.hidePostButton;
 
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-navigation]')) {
-    button.setAttribute(
-      'aria-pressed',
-      String(!settings[`hideNav.${button.dataset.navigation}` as keyof Settings]),
-    );
+  for (const button of shortcuts) {
+    button.setAttribute('aria-pressed', String(!settings[shortcutKey(button)]));
   }
 
-  find<HTMLInputElement>('timelineWidth').value = String(
-    settings.timelineWidth ?? timelineWidthRange.min,
-  );
+  slider.value = String(settings.timelineWidth ?? timelineWidthRange.min);
 
-  find('width-value').textContent = `${settings.timelineWidth ?? timelineWidthRange.min}px`;
+  find('width-value').textContent = `${slider.value}px`;
 
-  for (const input of document.querySelectorAll<HTMLInputElement>('.segment input')) {
+  for (const input of choices) {
     input.checked = input.value === String(settings[input.name as ChoiceKey]);
   }
 }
@@ -246,7 +259,7 @@ function reportLoadError(): void {
     'Settings couldn’t load. Reload the extension and reopen this page.';
 }
 
-function update(patch: Partial<Omit<Settings, 'version'>>): void {
+function update(patch: SettingsPatch): void {
 
   settings = { ...settings, ...patch };
 
@@ -265,25 +278,7 @@ function update(patch: Partial<Omit<Settings, 'version'>>): void {
     .catch(reportLoadError);
 }
 
-async function init(): Promise<void> {
-
-  if (document.body.dataset.surface === 'popup') {
-    const closeButton = find<HTMLButtonElement>('close-popup');
-
-    closeButton.hidden = false;
-    closeButton.addEventListener('click', async () => {
-
-      await pendingWrites;
-
-      window.close();
-    });
-  }
-
-  render();
-
-  settings = await loadSettings();
-
-  syncUI();
+function bindControls(): void {
 
   find<HTMLInputElement>('enabled').disabled = false;
 
@@ -291,39 +286,26 @@ async function init(): Promise<void> {
 
   find('sections').setAttribute('aria-busy', 'false');
 
-  watchSettings((next) => {
-
-    settings = next;
-
-    syncUI();
-  }, reportLoadError);
-
-  for (const input of document.querySelectorAll<HTMLInputElement>('[data-setting]')) {
+  for (const input of switches) {
     const key = input.dataset.setting as SwitchKey;
 
     input.addEventListener('change', () => update({ [key]: input.checked }));
   }
 
-  document.querySelectorAll<HTMLButtonElement>('[data-navigation]').forEach((button) =>
-    button.addEventListener('click', () => {
+  for (const button of shortcuts) {
+    const key = shortcutKey(button);
 
-      const key =
-        `hideNav.${button.dataset.navigation}` as `hideNav.${(typeof navigationItems)[number]['id']}`;
+    button.addEventListener('click', () => update({ [key]: !settings[key] }));
+  }
 
-      update({ [key]: !settings[key] });
-    }),
-  );
+  slider.addEventListener('input', () => {
 
-  find<HTMLInputElement>('timelineWidth').addEventListener('input', (event) => {
-
-    find('width-value').textContent = `${(event.target as HTMLInputElement).value}px`;
+    find('width-value').textContent = `${slider.value}px`;
   });
 
-  find('timelineWidth').addEventListener('change', (event) =>
-    update({ timelineWidth: Number((event.target as HTMLInputElement).value) }),
-  );
+  slider.addEventListener('change', () => update({ timelineWidth: slider.valueAsNumber }));
 
-  for (const input of document.querySelectorAll<HTMLInputElement>('.segment input')) {
+  for (const input of choices) {
     input.addEventListener('change', () => {
 
       const value = input.name === 'followingDefault' ? input.value === 'true' : input.value;
@@ -333,4 +315,25 @@ async function init(): Promise<void> {
   }
 }
 
-void init().catch(reportLoadError);
+if (document.body.dataset.surface === 'popup') {
+  const closeButton = find<HTMLButtonElement>('close-popup');
+
+  closeButton.hidden = false;
+  closeButton.addEventListener('click', async () => {
+
+    await pendingWrites;
+
+    window.close();
+  });
+}
+
+watchSettings((next) => {
+
+  if (!settings) {
+    bindControls();
+  }
+
+  settings = next;
+
+  syncUI();
+}, reportLoadError);

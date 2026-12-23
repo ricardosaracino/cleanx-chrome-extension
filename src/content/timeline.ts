@@ -2,17 +2,45 @@ import type { Settings } from '../shared/settings.ts';
 import { contentWidthTargets } from './content-width.ts';
 import { mark, type Targets } from './effects.ts';
 import type { PageContext } from './page-context.ts';
-import { hideNumericText } from './profile.ts';
-import {
-  allowsMinimalLayout,
-  isHome,
-  localLinkPath,
-  localLinkUrl,
-  primaryColumn,
-  queryAll,
-  selectors,
-} from './selectors.ts';
+import { isHome, localLinkPath, localLinkUrl, queryAll, selectors } from './selectors.ts';
 import { suggestionTargets } from './suggestions.ts';
+
+const actions = [
+  ['hideReplyCount', '[data-testid="reply"], [data-engagement-action="reply"]'],
+  [
+    'hideRepostCount',
+    '[data-testid="retweet"], [data-testid="unretweet"], [data-engagement-action="repost"], [data-engagement-action="retweet"]',
+  ],
+  [
+    'hideLikeCount',
+    '[data-testid="like"], [data-testid="unlike"], [data-engagement-action="like"]',
+  ],
+  [
+    'hideBookmarkCount',
+    '[data-testid="bookmark"], [data-testid="removeBookmark"], [data-engagement-action="bookmark"]',
+  ],
+] as const;
+
+function hideNumericText(container: Element, targets: Targets): void {
+
+  const candidates = queryAll(
+    container,
+    '[data-testid="app-text-transition-container"], [data-count], span',
+  );
+
+  for (const candidate of candidates) {
+    // Never hide the action button, icon, or its accessible name along with the count.
+    if (candidate.querySelector('svg, button, a')) {
+      continue;
+    }
+
+    const text = candidate.textContent?.trim() ?? '';
+
+    if (/^[\p{N}][\p{N}\p{P}\p{Z}KkMmBb万億千]*$/u.test(text) && text.length < 24) {
+      mark(targets, candidate);
+    }
+  }
+}
 
 function isTrends(section: Element): boolean {
 
@@ -29,7 +57,7 @@ function isTrends(section: Element): boolean {
     return true;
   }
 
-  const links = queryAll(section, 'a[href]').map(localLinkUrl);
+  const links = queryAll(section, 'a[href]').map((link) => localLinkUrl(link));
 
   return (
     /^\/explore\/?$/.test(links.at(-1)?.pathname ?? '') &&
@@ -184,21 +212,27 @@ export function timelineTargets(
   page: PageContext,
 ): void {
 
-  const primary = primaryColumn(document);
+  const { primary, layoutAllowed } = page;
 
   const home = isHome(page.pathname);
 
-  const layoutAllowed = allowsMinimalLayout(page.pathname);
+  const minimal = settings.minimalLayout && layoutAllowed;
 
   if (primary) {
     contentWidthTargets(primary, settings, targets, page);
 
-    if ((settings.minimalLayout || settings.hideTimelineBorders) && layoutAllowed) {
+    if (
+      layoutAllowed &&
+      (minimal || settings.hideTimelineBorders || settings.timelineWidth !== null)
+    ) {
       mark(targets, primary, 'primary');
+    }
+
+    if (layoutAllowed && (minimal || settings.hideTimelineBorders)) {
       mark(targets, primary.closest('div[class*="--x-main-column-width:"]'), 'frame');
     }
 
-    if (settings.minimalLayout && layoutAllowed) {
+    if (minimal) {
       mark(
         targets,
         primary.matches('main') ? primary.parentElement : primary.closest('main'),
@@ -245,39 +279,40 @@ export function timelineTargets(
     }
   }
 
-  for (const sidebar of queryAll(document, selectors.sidebar)) {
-    if (sidebar.closest('dialog, [role="dialog"], [role="menu"]')) {
-      continue;
-    }
+  const needsSearch = minimal || settings.hideSearch || settings.transparentSearch;
 
-    const search = sidebar.querySelector(selectors.sidebarSearch);
+  const sidebars =
+    needsSearch || settings.hideTrends || settings.hideSuggestions
+      ? queryAll(document, selectors.sidebar).filter(
+          (sidebar) => !sidebar.closest(selectors.overlay),
+        )
+      : [];
 
-    if (settings.hideSearch) {
-      mark(targets, search);
-    }
-
-    if (settings.transparentSearch) {
-      mark(targets, search, 'search');
-    }
-
-    if (settings.minimalLayout && layoutAllowed) {
+  for (const sidebar of sidebars) {
+    if (minimal) {
       mark(targets, sidebar, 'sidebar');
+    }
 
-      if (!settings.hideSearch) {
+    if (needsSearch) {
+      const search = sidebar.querySelector(selectors.sidebarSearch);
+
+      if (settings.hideSearch) {
+        mark(targets, search);
+      } else if (minimal) {
         mark(targets, search, 'float-search');
       }
 
-      if (home && !settings.hideTrends) {
-        queryAll(sidebar, 'section')
-          .filter(isTrends)
-          .forEach((el) => mark(targets, el, 'float-trends'));
+      if (settings.transparentSearch) {
+        mark(targets, search, 'search');
       }
     }
 
-    if (settings.hideTrends) {
+    if (settings.hideTrends || (minimal && home)) {
+      const marker = settings.hideTrends ? 'hidden' : 'float-trends';
+
       queryAll(sidebar, 'section')
         .filter(isTrends)
-        .forEach((el) => mark(targets, el));
+        .forEach((el) => mark(targets, el, marker));
     }
   }
 
@@ -300,24 +335,8 @@ export function timelineTargets(
   }
 
   if (settings.hideSuggestions) {
-    suggestionTargets(document, targets, page);
+    suggestionTargets(document, targets, page, sidebars);
   }
-
-  const actions: Array<[keyof Settings, string]> = [
-    ['hideReplyCount', '[data-testid="reply"], [data-engagement-action="reply"]'],
-    [
-      'hideRepostCount',
-      '[data-testid="retweet"], [data-testid="unretweet"], [data-engagement-action="repost"], [data-engagement-action="retweet"]',
-    ],
-    [
-      'hideLikeCount',
-      '[data-testid="like"], [data-testid="unlike"], [data-engagement-action="like"]',
-    ],
-    [
-      'hideBookmarkCount',
-      '[data-testid="bookmark"], [data-testid="removeBookmark"], [data-engagement-action="bookmark"]',
-    ],
-  ];
 
   for (const [key, selector] of actions) {
     if (settings[key]) {
@@ -355,7 +374,12 @@ export class HomeTimelineController {
     this.attempted = true;
   }
 
-  reconcile(document: Document, following: boolean, onMount?: () => void): void {
+  reconcile(
+    document: Document,
+    primary: Element | null,
+    following: boolean,
+    onMount?: () => void,
+  ): void {
 
     if (!isHome(location.pathname)) {
       this.reset();
@@ -370,8 +394,6 @@ export class HomeTimelineController {
     if (!onMount && this.waiting) {
       this.stopWaiting();
     }
-
-    const primary = primaryColumn(document);
 
     const id = following ? 'FollowingTab' : 'ForYouTab';
 

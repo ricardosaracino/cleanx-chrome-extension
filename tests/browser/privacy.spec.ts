@@ -91,6 +91,7 @@ for (const [surface, width] of [
       await expect(logo).toHaveCSS('width', '48px');
       await expect(logo).toHaveCSS('height', '48px');
       expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+      await expect(policy.getByRole('link')).toHaveCSS('color', 'rgb(29, 155, 240)');
       await expect(policy.getByRole('link')).toHaveAttribute(
         'href', 'https://github.com/ricardosaracino/cleanx-chrome-extension/issues',
       );

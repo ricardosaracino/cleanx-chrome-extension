@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
-import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
+import { clearPreferences, createLayoutPage, setPreferences, useNativeAppearance } from '../support/layout.ts';
 import { addNavigationCases, renderContentPage } from '../support/rollouts.ts';
 
 for (const variant of ['classic', 'modern']) {
@@ -8,11 +8,7 @@ for (const variant of ['classic', 'modern']) {
     const app = await launchCleanX();
     try {
       await useNativeAppearance(app.settings);
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.goto('https://x.com/home');
       await addNavigationCases(page);
       const native = await page.locator('#rail-position').innerHTML();
@@ -101,11 +97,7 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: selected width reaches content pages and respects native sidebars`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.setViewportSize({ width: 1920, height: 916 });
       await page.goto('https://x.com/home');
       const routes = [
@@ -239,11 +231,7 @@ for (const variant of ['classic', 'modern']) {
 test('Grok launchers hide through nested wrappers and missing state, while conversations and post actions remain', async () => {
   const app = await launchCleanX();
   try {
-    const html = await layoutFixture('modern');
-    await app.context.route('https://x.com/**', (route) =>
-      route.fulfill({ contentType: 'text/html', body: html }),
-    );
-    const page = await app.context.newPage();
+    const page = await createLayoutPage(app.context, 'modern');
     await page.goto('https://x.com/alice');
     await page.evaluate(() => {
       // Open conversations live in a fixed dock, outside the navigation rail.

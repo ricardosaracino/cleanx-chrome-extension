@@ -1,7 +1,7 @@
 import type { Settings } from '../shared/settings.ts';
 import { mark, type Targets } from './effects.ts';
 import type { PageContext } from './page-context.ts';
-import { allowsContentWidth, allowsMinimalLayout, queryAll, selectors } from './selectors.ts';
+import { queryAll, selectors } from './selectors.ts';
 
 const landmarks = [
   'header',
@@ -102,6 +102,11 @@ export function pageLoadingContainers(root: Element): Element[] {
 function expandPath(branch: Element | null, primary: Element, targets: Targets): void {
 
   for (; branch && branch !== primary; branch = branch.parentElement) {
+    // Shared feed ancestors were already expanded by an earlier landmark in this pass.
+    if (targets.get(branch)?.has('data-cleanx-content-width')) {
+      break;
+    }
+
     if (branch.matches('div, section, header, nav, ol, ul, li')) {
       mark(targets, branch, 'content-width');
     }
@@ -115,19 +120,14 @@ export function contentWidthTargets(
   page: PageContext,
 ): void {
 
-  const custom = settings.timelineWidth !== null && allowsContentWidth(page.pathname);
-
-  const minimal = settings.minimalLayout && allowsMinimalLayout(page.pathname);
-
-  if (!custom && !minimal) {
+  if (!page.layoutAllowed || (settings.timelineWidth === null && !settings.minimalLayout)) {
     return;
   }
 
-  if (custom) {
-    mark(targets, primary, 'primary');
+  if (settings.timelineWidth !== null) {
     mark(targets, primary.closest('[class*="--x-main-column-width:"]'), 'width-frame');
 
-    if (!minimal || innerWidth < 1100) {
+    if (!settings.minimalLayout || innerWidth < 1100) {
       mark(targets, primary, 'width-native');
       mark(targets, primary.parentElement, 'width-layout');
       mark(targets, primary.closest('main'), 'width-root');

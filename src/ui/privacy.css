@@ -48,7 +48,7 @@ h2 {
 }
 
 a {
-  color: #e879f9;
+  color: var(--blue);
   text-underline-offset: 0.15em;
 }
 

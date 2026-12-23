@@ -5,7 +5,6 @@ import {
   isProfileContent,
   isProfilePath,
   localLinkPath,
-  primaryColumn,
   queryAll,
   selectors,
 } from './selectors.ts';
@@ -22,9 +21,6 @@ const rows = `${virtualRows}, [role="listitem"]`;
 const controls = 'a[href], button, [role="button"], [role="link"], input, select, textarea';
 
 const userCell = '[data-testid="UserCell"]';
-
-const avatars =
-  '.x-avatar, [data-slot="xds-avatar"], [data-testid^="UserAvatar"], img[src*="profile_images"]';
 
 const protectedContent = `${selectors.posts}, dialog, [role="dialog"], [role="menu"], [role="tooltip"], ${selectors.hoverCards}, [data-slot^="xds-popover"], nav, [role="navigation"], form, [contenteditable="true"], [role="tablist"], [data-testid="profile-header"], [data-testid="UserProfileHeader_Items"], ${selectors.modernProfile}, [aria-label="Lists timeline"]`;
 
@@ -80,7 +76,7 @@ function accountParts(element: Element): Element[] {
       group && element.contains(group);
       group = group.parentElement
     ) {
-      const avatar = group.querySelector(avatars);
+      const avatar = group.querySelector(selectors.avatar);
 
       if (!avatar) {
         continue;
@@ -193,7 +189,7 @@ function hideCard(card: Element, targets: Targets): void {
     entries.push(
       ...queryAll(card, 'button, [role="button"]').filter(followButton),
       ...queryAll(card, 'a[href]').filter(
-        (link) => profileLink(link) && link.querySelector(avatars),
+        (link) => profileLink(link) && link.querySelector(selectors.avatar),
       ),
     );
   }
@@ -255,6 +251,16 @@ function adjacentEntries(heading: Element, scope: Element, targets: Targets): vo
     const parts = accountParts(next);
 
     if (!parts.length) {
+      if (next !== first.nextElementSibling) {
+        const links = (next.matches('a[href]') ? [next] : queryAll(next, 'a[href]')).filter(
+          connectLink,
+        );
+
+        if (links.length) {
+          hideParts(next, links, targets);
+        }
+      }
+
       break;
     }
 
@@ -262,25 +268,8 @@ function adjacentEntries(heading: Element, scope: Element, targets: Targets): vo
     next = next.nextElementSibling;
   }
 
-  if (next === first.nextElementSibling) {
-    return;
-  }
-
-  hide(first, targets);
-
-  if (
-    next?.matches(siblings) &&
-    safe(next) &&
-    !next.matches(headings) &&
-    !next.querySelector(headings)
-  ) {
-    const links = (next.matches('a[href]') ? [next] : queryAll(next, 'a[href]')).filter(
-      connectLink,
-    );
-
-    if (links.length) {
-      hideParts(next, links, targets);
-    }
+  if (next !== first.nextElementSibling) {
+    hide(first, targets);
   }
 }
 
@@ -354,18 +343,21 @@ function recommendationCarousel(carousel: Element): boolean {
   );
 }
 
-export function suggestionTargets(document: Document, targets: Targets, page: PageContext): void {
+export function suggestionTargets(
+  document: Document,
+  targets: Targets,
+  page: PageContext,
+  sidebars: Element[],
+): void {
 
   // Explicit recommendation IDs remain useful outside profile/Home routes.
   queryAll(document, explicitCards)
     .filter(safe)
     .forEach((card) => hideCard(card, targets));
 
-  const primary = primaryColumn(document);
+  const { primary } = page;
 
-  const scopes = queryAll(document, selectors.sidebar).filter(
-    (sidebar) => !sidebar.closest(protectedAncestors),
-  );
+  const scopes = sidebars.filter((sidebar) => !sidebar.closest(protectedAncestors));
 
   if (primary && (isHome(page.pathname) || isProfileContent(page.pathname))) {
     scopes.push(primary);

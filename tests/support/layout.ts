@@ -1,5 +1,13 @@
 import { readFile } from 'node:fs/promises';
-import { expect, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
+
+export async function createLayoutPage(context: BrowserContext, layout: string): Promise<Page> {
+  const html = await layoutFixture(layout);
+  await context.route('https://x.com/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: html }),
+  );
+  return context.newPage();
+}
 
 // Native flex spacers, a separate account branch, and a nested width cap reproduce the
 // structures missing from the original fixtures. Both extensions see the same HTML.

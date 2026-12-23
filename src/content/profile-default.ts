@@ -1,6 +1,6 @@
 import type { ProfileDefaultPage, Settings } from '../shared/settings.ts';
 import type { PageContext } from './page-context.ts';
-import { isProfilePath, primaryColumn, queryAll } from './selectors.ts';
+import { isProfilePath, localLinkUrl, queryAll } from './selectors.ts';
 
 type Menu = {
   trigger: HTMLElement;
@@ -33,34 +33,20 @@ function visible(element: Element): element is HTMLElement {
 
 function name(element: HTMLElement): string {
 
-  const copy = element.cloneNode(true) as HTMLElement;
+  let label = element.getAttribute('aria-label');
 
-  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
+  if (label === null) {
+    const copy = element.cloneNode(true) as HTMLElement;
 
-  return (element.getAttribute('aria-label') ?? copy.textContent ?? '')
-    .replace(/\s+/g, '')
-    .toLowerCase();
-}
-
-function link(element: Element): URL | null {
-
-  const href = element.getAttribute('href');
-
-  if (!href) {
-    return null;
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
+    label = copy.textContent ?? '';
   }
 
-  try {
-
-    const url = new URL(href, location.href);
-
-    return url.origin === location.origin ? url : null;
-
-  } catch {
-
-    return null;
-  }
+  return label.replace(/\s+/g, '').toLowerCase();
 }
+
+// A profile filter can be a query-only link relative to the current tab.
+const link = (element: Element) => localLinkUrl(element, location.href);
 
 function matches(url: URL, destination: URL): boolean {
 
@@ -380,9 +366,13 @@ export class ProfileDefaultController {
       return;
     }
 
-    const url = new URL(location.href);
+    const current = profile(page.pathname);
 
-    const current = profile(url.pathname);
+    if (!this.attempt && current === this.visited) {
+      return;
+    }
+
+    const url = new URL(location.href);
 
     if (current !== this.visited) {
       this.clear();
@@ -447,7 +437,7 @@ export class ProfileDefaultController {
       return;
     }
 
-    const primary = primaryColumn(document);
+    const { primary } = page;
 
     const tablist =
       primary &&
@@ -472,21 +462,22 @@ export class ProfileDefaultController {
 
     const selected = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true');
 
-    const selectedName = selected && name(selected);
+    const selectedName = selected ? name(selected) : '';
 
-    const mediaSelected =
-      !!selected &&
-      (['media', 'photos', 'videos', 'mediamedia', 'photosphotos', 'videosvideos'].includes(
-        selectedName!,
-      ) ||
-        (link(selected) && path(link(selected)!) === root + '/media'));
+    const selectedUrl = selected && link(selected);
 
-    const postsSelected =
-      !!selected &&
-      (['posts', 'all', 'postsall', 'postsposts', 'allall'].includes(selectedName!) ||
-        (link(selected) && path(link(selected)!) === root + '/all'));
+    const selectedPath = selectedUrl && path(selectedUrl);
 
-    if (matches(url, destination) && (attempt.choice === 'all' ? postsSelected : mediaSelected)) {
+    const correctTab =
+      attempt.choice === 'all'
+        ? selectedPath === root + '/all' ||
+          ['posts', 'all', 'postsall', 'postsposts', 'allall'].includes(selectedName)
+        : selectedPath === root + '/media' ||
+          ['media', 'photos', 'videos', 'mediamedia', 'photosphotos', 'videosvideos'].includes(
+            selectedName,
+          );
+
+    if (matches(url, destination) && correctTab) {
       this.clear();
 
       return;
@@ -521,11 +512,7 @@ export class ProfileDefaultController {
       if (media) {
         this.activate(media, link(media)!);
       }
-    } else if (
-      selected &&
-      selected.matches('[aria-haspopup="menu"]') &&
-      (attempt.choice === 'all' ? postsSelected : mediaSelected)
-    ) {
+    } else if (selected && selected.matches('[aria-haspopup="menu"]') && correctTab) {
       this.selectMenu(selected, destination, attempt.choice);
     }
   }

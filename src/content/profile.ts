@@ -5,8 +5,8 @@ import {
   isProfileContent,
   isProfilePath,
   localLinkPath,
-  primaryColumn,
   profileScopes,
+  profileToolbar,
   queryAll,
   selectors,
 } from './selectors.ts';
@@ -35,7 +35,9 @@ const bioTranslation =
 
 const dateIconExcluded = `${bio}, ${bioTranslation}, [data-testid="UserUrl"], [data-profile-field="website"], button, [role="button"]`;
 
-const verificationExcluded = `${protectedContent}, ${bio}, ${bioTranslation}, ${selectors.hoverCards}, dialog, [role="dialog"], [role="menu"], [role="tooltip"], [data-slot^="xds-popover-"], [data-testid="UserName"], [data-testid="UserProfileHeader_Items"]`;
+const outsideProfile = `${protectedContent}, ${bio}, ${bioTranslation}, ${selectors.hoverCards}, ${selectors.overlay}, [role="tooltip"], [data-slot^="xds-popover-"]`;
+
+const verificationExcluded = `${outsideProfile}, [data-testid="UserName"], [data-testid="UserProfileHeader_Items"]`;
 
 const verificationActions = 'a[href], button, [role="button"]';
 
@@ -52,6 +54,83 @@ function isHandle(element: Element): boolean {
     !element.closest(identityExcluded) &&
     !element.querySelector('svg, img, button, [role="button"]')
   );
+}
+
+const profileCount =
+  /^\p{N}[\p{N},.\s’'\u066b\u066c]*[kmb]?\s+(?:posts?|tweets?|photos?(?:\s*(?:&|and)\s*videos?)?|videos?|media|replies|reposts?|likes?|articles?|highlights?)$/iu;
+
+function hideHeaderCount(primary: Element, targets: Targets): void {
+
+  // Classic X puts the count after the heading. The redesigned toolbar uses
+  // two plain rows, with the display name and its badges in the first row.
+  const subtitles = queryAll(
+    primary,
+    `${profileToolbar(':scope')} :is(h1, h2, div, span) + :is(div, span, p)`,
+  );
+
+  const excluded = `${verificationExcluded}, ${selectors.modernProfile}, [data-testid="profile-header"], [role="tablist"], [role="feed"], aside, nav, a, button, [role="button"], [role="heading"]`;
+
+  for (const subtitle of subtitles) {
+    if (
+      profileCount.test(subtitle.textContent?.trim() ?? '') &&
+      subtitle.previousElementSibling?.textContent?.trim() &&
+      !subtitle.closest(excluded) &&
+      !subtitle.querySelector('a, button, [role="button"], svg, img')
+    ) {
+      mark(targets, subtitle);
+    }
+  }
+}
+
+const nameBadge =
+  '[aria-label^="Verified" i], [data-testid^="icon-verified"], [data-icon*="verified"]';
+
+function hideNameRow(title: Element, hide: (field: Element) => void): void {
+
+  if (
+    title.closest(
+      `${outsideProfile}, ${identityExcluded}, .sticky, [data-page-header], [data-testid="TopNavBar"], aside, [role="feed"]`,
+    )
+  ) {
+    return;
+  }
+
+  hide(title);
+
+  // Some headers put the checkmark and affiliation icon beside the name.
+  const badge = title.nextElementSibling;
+
+  if (
+    badge &&
+    (badge.matches(nameBadge) || badge.querySelector(nameBadge)) &&
+    !badge.querySelector(
+      '[data-testid="userFollowIndicator"], [data-testid$="-follow"], [data-testid$="-unfollow"]',
+    ) &&
+    !badge.textContent?.includes('@')
+  ) {
+    hide(badge);
+  }
+}
+
+function headingHandle(title: Element, scope: Element): Element | null {
+
+  const next = title.nextElementSibling;
+
+  if (next?.matches('div, span, a') && isHandle(next)) {
+    return next;
+  }
+
+  // Redesigned profiles wrap the heading and badges in one span, then put
+  // the handle beside the follow indicator in the next span.
+  const row = title.parentElement;
+
+  if (row === scope || !row?.matches('span')) {
+    return null;
+  }
+
+  const handle = row.nextElementSibling?.querySelector('[dir="ltr"]');
+
+  return handle && isHandle(handle) ? handle : null;
 }
 
 function controlLabel(element: Element): string {
@@ -105,11 +184,11 @@ function verificationBanners(primary: Element, scopes: Element[]): Element[] {
 
   for (const heading of queryAll(primary, 'h1, h2, h3, [role="heading"], div, span, p, strong')) {
     if (
-      heading.closest(
-        `${visitorUpsell}, ${verificationExcluded}, ${verificationActions}, [role="tablist"]`,
-      ) ||
       !/^you aren['’]t verified yet$/i.test(
         (heading.textContent ?? '').trim().replace(/\s+/g, ' '),
+      ) ||
+      heading.closest(
+        `${visitorUpsell}, ${verificationExcluded}, ${verificationActions}, [role="tablist"]`,
       ) ||
       !headers.some(
         (header) =>
@@ -248,9 +327,7 @@ function translationControl(element: Element): boolean {
 
   return (
     element.matches('button, [role="button"], a') &&
-    /^(show translation|translate bio|show original|view original)$/i.test(
-      (element.getAttribute('aria-label') ?? element.textContent ?? '').trim().replace(/\s+/g, ' '),
-    )
+    /^(show translation|translate bio|show original|view original)$/i.test(controlLabel(element))
   );
 }
 
@@ -301,11 +378,7 @@ function mutualDecoration(node: Node): boolean {
     return true;
   }
 
-  if (
-    node.matches(
-      '.x-avatar, [data-slot="xds-avatar"], [data-testid^="UserAvatar"], img[src*="profile_images"]',
-    )
-  ) {
+  if (node.matches(selectors.avatar)) {
     return true;
   }
 
@@ -375,6 +448,21 @@ function compactWrappers(scope: Element, fields: Element[], targets: Targets): v
   }
 }
 
+const profileDetailKeys = [
+  'hideVerificationBanner',
+  'hideProfileHandle',
+  'hideParodyLabel',
+  'hideBio',
+  'hideProfessionalCategory',
+  'hideLocation',
+  'hideWebsite',
+  'hideProfileBirthdate',
+  'hideProfileJoinDate',
+  'hideMutualFollowers',
+  'hideFollowCount',
+  'hideAffiliates',
+] as const;
+
 export function profileTargets(
   document: Document,
   settings: Settings,
@@ -382,36 +470,33 @@ export function profileTargets(
   page: PageContext,
 ): void {
 
-  if (
-    ![
-      'hideVerificationBanner',
-      'hideProfileHandle',
-      'hideParodyLabel',
-      'hideBio',
-      'hideProfessionalCategory',
-      'hideLocation',
-      'hideWebsite',
-      'hideProfileBirthdate',
-      'hideProfileJoinDate',
-      'hideMutualFollowers',
-      'hideFollowCount',
-      'hideAffiliates',
-    ].some((key) => settings[key as keyof Settings])
-  ) {
+  const { primary, pathname } = page;
+
+  const details = profileDetailKeys.some((key) => settings[key]);
+
+  if (!details && !settings.hideProfileName && !settings.hideProfileHeaderCount) {
     return;
   }
 
-  const scopes = profileScopes(document, page.pathname);
+  const fullProfile = primary && isProfileContent(pathname);
 
-  if (settings.hideVerificationBanner && isProfileContent(page.pathname)) {
-    const primary = primaryColumn(document);
+  if (settings.hideProfileHeaderCount && fullProfile) {
+    hideHeaderCount(primary, targets);
+  }
 
-    if (primary) {
-      const banners = verificationBanners(primary, scopes);
+  const hideName = settings.hideProfileName && fullProfile;
 
-      banners.forEach((banner) => mark(targets, banner));
-      compactWrappers(primary, banners, targets);
-    }
+  if (!hideName && !details) {
+    return;
+  }
+
+  const scopes = profileScopes(document, isProfilePath(pathname) ? primary : null);
+
+  if (settings.hideVerificationBanner && fullProfile) {
+    const banners = verificationBanners(primary, scopes);
+
+    banners.forEach((banner) => mark(targets, banner));
+    compactWrappers(primary, banners, targets);
   }
 
   for (const scope of scopes) {
@@ -425,27 +510,41 @@ export function profileTargets(
       }
     };
 
-    const hide = (selector: string) =>
-      queryAll(scope, selector)
-        .filter((element) => safe(element, scope))
-        .forEach(hideElement);
+    const hide = (selector: string) => queryAll(scope, selector).forEach(hideElement);
 
-    if (settings.hideProfileHandle) {
+    const hideProfileName = hideName && primary.contains(scope) && !scope.closest(outsideProfile);
+
+    if (hideProfileName || settings.hideProfileHandle) {
       for (const name of queryAll(scope, '[data-testid="UserName"]')) {
         // The first name field can itself look like @text while the handle is loading.
         const displayName = name.querySelector('div[dir], span, img');
 
         const handle = queryAll(name, 'div, span, a').reverse().find(isHandle);
 
-        if (handle && !displayName?.contains(handle)) {
+        if (hideProfileName && displayName && (!handle || !displayName.contains(handle))) {
+          hideNameRow(displayName, hideElement);
+        }
+
+        if (settings.hideProfileHandle && handle && !displayName?.contains(handle)) {
           hideElement(handle);
         }
       }
 
-      // Redesigned headers place the handle next to the name heading.
-      queryAll(scope, ':is(h1, [role="heading"]) + :is(div, span, a)')
-        .filter(isHandle)
-        .forEach(hideElement);
+      for (const title of queryAll(scope, 'h1, [role="heading"]')) {
+        const handle = headingHandle(title, scope);
+
+        if (
+          hideProfileName &&
+          (title.matches('h1, [aria-level="1"]') || handle) &&
+          scope.matches(`${selectors.modernProfile}, [data-testid="profile-header"]`)
+        ) {
+          hideNameRow(title, hideElement);
+        }
+
+        if (settings.hideProfileHandle && handle) {
+          hideElement(handle);
+        }
+      }
     }
 
     if (settings.hideParodyLabel) {
@@ -554,27 +653,23 @@ export function profileTargets(
 
     if (settings.hideFollowCount) {
       emptyFollowMessages(scope).forEach(hideElement);
-      queryAll(scope, 'a[href]').forEach((link) => {
-
-        if (
-          /\/(followers|verified_followers|following)\/?$/.test(localLinkPath(link)) &&
-          safe(link, scope) &&
-          !link.closest(bio)
-        ) {
-          mark(targets, link);
-          fields.push(link);
-        }
-      });
     }
 
-    if (settings.hideAffiliates) {
+    if (settings.hideFollowCount || settings.hideAffiliates) {
       queryAll(scope, 'a[href]').forEach((link) => {
 
         const path = localLinkPath(link);
 
         if (
-          isProfilePath(path) &&
+          settings.hideFollowCount &&
+          /\/(followers|verified_followers|following)\/?$/.test(path) &&
+          !link.closest(bio)
+        ) {
+          hideElement(link);
+        } else if (
+          settings.hideAffiliates &&
           /\/affiliates\/?$/.test(path) &&
+          isProfilePath(path) &&
           !link.closest(
             `${bio}, ${bioTranslation}, [data-testid="UserUrl"], [data-profile-field="website"], :is(div, span):has(> svg[data-icon="icon-link"])`,
           )
@@ -586,35 +681,14 @@ export function profileTargets(
 
     compactWrappers(scope, fields, targets);
 
-    // On classic profiles the only scope may be the padded wrapper around the metadata row.
+    // On classic profiles the only scope may be a padded name or metadata wrapper.
     if (
       scope.matches(
-        'div:not([data-testid]):has(> [data-testid="UserProfileHeader_Items"]:only-child)',
+        'div:not([data-testid]):has(> :is([data-testid="UserName"], [data-testid="UserProfileHeader_Items"]):only-child)',
       ) &&
       emptyAfterHiding(scope, targets)
     ) {
       mark(targets, scope);
-    }
-  }
-}
-
-export function hideNumericText(container: Element, targets: Targets): void {
-
-  const candidates = queryAll(
-    container,
-    '[data-testid="app-text-transition-container"], [data-count], span',
-  );
-
-  for (const candidate of candidates) {
-    // Never hide the action button, icon, or its accessible name along with the count.
-    if (candidate.querySelector('svg, button, a')) {
-      continue;
-    }
-
-    const text = candidate.textContent?.trim() ?? '';
-
-    if (/^[\p{N}][\p{N}\p{P}\p{Z}KkMmBb万億千]*$/u.test(text) && text.length < 24) {
-      mark(targets, candidate);
     }
   }
 }

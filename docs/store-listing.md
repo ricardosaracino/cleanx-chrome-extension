@@ -4,11 +4,11 @@ Update the [existing CleanX listing](https://chromewebstore.google.com/detail/cl
 
 ## Submission files
 
-The 0.3.0 draft updates the published 0.2.2 release. Run `npm run package` and `npm run screenshots` from the project root to regenerate the submission files.
+The 0.4.0 draft updates the published 0.2.2 release. Run `npm run package` and `npm run screenshots` from the project root to regenerate the submission files.
 
 | Dashboard field                   | File                                                               |
 | --------------------------------- | ------------------------------------------------------------------ |
-| Package → Upload new package      | `release/cleanx-0.3.0.zip`                                         |
+| Package → Upload new package      | `release/cleanx-0.4.0.zip`                                         |
 | Store icon                        | `release/store-icon128.png`                                        |
 | Screenshot 1 · General / Timeline | [01-timeline.png](../assets/screenshots/store/01-timeline.png)     |
 | Screenshot 2 · Navigation         | [02-navigation.png](../assets/screenshots/store/02-navigation.png) |
@@ -16,9 +16,9 @@ The 0.3.0 draft updates the published 0.2.2 release. Run `npm run package` and `
 | Screenshot 4 · Posts              | [04-counts.png](../assets/screenshots/store/04-counts.png)         |
 | Screenshot 5 · Profiles           | [05-profile.png](../assets/screenshots/store/05-profile.png)       |
 
-The five [store screenshots](../assets/screenshots/store/) are 1280×800. The narrower [README images](../assets/screenshots/) and toolbar preview are for documentation. Keep `release/cleanx-0.3.0.zip.sha256` for local integrity checks.
+The five [store screenshots](../assets/screenshots/store/) are 1280×800. The narrower [README images](../assets/screenshots/) and toolbar preview are for documentation. Keep `release/cleanx-0.4.0.zip.sha256` for local integrity checks.
 
-The saved listing below describes version 0.2.2. Its statement that every customization starts off predates the new defaults for Minimal layout and Open Sans.
+The saved listing below describes version 0.2.2. Its statement that every customization starts off predates the new defaults for Minimal layout and Open Sans. The current pause switch is labeled **Enable customizations**.
 
 ## Listing copy
 
@@ -48,7 +48,7 @@ CleanX works in desktop Chrome and is independent of X.
 
 ### What's new
 
-Use the bullets from the [0.3.0 draft](../CHANGES_STORE.md#030---draft) for the update text. Keep the detailed description above unchanged.
+Packaging copies the [0.4.0 draft](../CHANGES_STORE.md#040---draft) into `release/cleanx-0.4.0-notes.txt` with a short heading. Use that file for the update text. Keep the detailed description above unchanged.
 
 ## Privacy practices
 
@@ -62,7 +62,7 @@ CleanX saves preferences in Chrome's local extension storage so they persist acr
 
 ### Site access
 
-The content script runs only on HTTPS pages at x.com, twitter.com and mobile.twitter.com. It checks the page address, tab title and page elements to apply the selected layout, navigation, count and profile settings as the page changes.
+The content script runs only on HTTPS pages at x.com, twitter.com and mobile.twitter.com. It checks the page address, tab title, page theme and page elements to apply the selected layout, navigation, count and profile settings as the page changes.
 
 ### Remote code
 
@@ -81,8 +81,10 @@ Use `https://github.com/ricardosaracino/cleanx-chrome-extension/blob/main/PRIVAC
 1. Install CleanX and open its toolbar popup. On a fresh install, **Minimal layout** and **Use Open Sans font** are on. Turn on Show descriptions to see brief explanations. No CleanX account is needed.
 2. Open a signed-in X timeline in desktop Chrome. On a wide window, set Timeline width to 775px. Try For You and Following under Default timeline. Open CleanX’s options from Chrome’s extensions page and confirm the same width appears.
 3. Under Posts, turn on Hide like counts. Confirm that counts disappear while the Like buttons remain available. Under Profiles, toggle Hide date of birth and Hide date joined independently on a profile showing both dates. Hide the remaining fields and confirm the empty row disappears.
-4. Turn off **Enable customizations**. The original page returns and your settings stay selected. Turn it back on and confirm your customizations return.
-5. Open Private by Design from the popup or full settings page. The bundled policy opens in a new tab and works offline.
+4. With **Minimal layout** and **Transparent Post button** on, switch X between light and dark modes. Check the main scrollbar and Post label. Open a media viewer and scroll the replies. The extra replies scrollbar should stay hidden.
+5. Open a profile. Under **Profiles**, hide the user name, handle and header count one at a time. The name at the top should remain. Test **Hide profile search** with Minimal layout on and off. Only the search button in the profile header should disappear.
+6. Turn off **Enable customizations**. The original page returns and your settings stay selected. Turn it back on and confirm your customizations return.
+7. Open **Private by Design** from the popup or full settings page. The bundled policy opens in a new tab and works offline.
 
 ## Before review
 

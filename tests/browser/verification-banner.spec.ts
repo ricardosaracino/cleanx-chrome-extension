@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
-import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
+import { clearPreferences, createLayoutPage, setPreferences, useNativeAppearance } from '../support/layout.ts';
 
 // Reproduce the screenshot's callout without relying on its color or utility classes.
 const banner = `
@@ -19,11 +19,7 @@ for (const variant of ['classic', 'modern']) {
     const app = await launchCleanX();
     try {
       await useNativeAppearance(app.settings);
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.goto('https://x.com/alice/media?filter=photo');
       const markup =
         variant === 'classic'
@@ -204,11 +200,7 @@ for (const variant of ['classic', 'modern']) {
         'utf8',
       );
       await useNativeAppearance(app.settings);
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.goto('https://x.com/alice/media?filter=photo');
       await page.addStyleTag({
         content: `

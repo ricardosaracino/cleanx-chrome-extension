@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
+import { createLayoutPage, setPreferences, useNativeAppearance } from '../support/layout.ts';
 import {
   closeModal,
   finishModalSamples,
@@ -15,11 +15,7 @@ for (const variant of ['classic', 'modern']) {
     test(`${variant}: ${path} keeps its layout through composer and modal history`, async () => {
       const app = await launchCleanX();
       try {
-        const html = await layoutFixture(variant);
-        await app.context.route('https://x.com/**', (route) =>
-          route.fulfill({ contentType: 'text/html', body: html }),
-        );
-        const page = await app.context.newPage();
+        const page = await createLayoutPage(app.context, variant);
         await page.setViewportSize({ width: 1920, height: 916 });
         await page.goto(`https://x.com${path}`);
         if (path === '/alice') {
@@ -118,11 +114,7 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: modal layout follows resizing, settings, and pause`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.goto('https://x.com/home');
       await setPreferences(app.settings, {
         minimalLayout: true,
@@ -185,15 +177,11 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: standalone pages and nonmodal portals keep native route behavior`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
       await setPreferences(app.settings, {
         minimalLayout: true,
         timelineWidth: 800,
       });
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.setViewportSize({ width: 1920, height: 916 });
       for (const path of ['/i/chat', '/settings/display', '/compose/post']) {
         await page.goto(`https://x.com${path}`);

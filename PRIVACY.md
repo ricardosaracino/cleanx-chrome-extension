@@ -1,30 +1,30 @@
 # CleanX Privacy Policy
 
-Last updated December 19, 2026
+Last updated December 23, 2026
 
 CleanX customizes your X timeline, navigation and profiles on your device. It has no backend, advertising or analytics. It does not send your browsing activity or page content to the developer or sell your data.
 
 ## What the extension reads
 
-When you open x.com, twitter.com or mobile.twitter.com in a tab, CleanX reads the page address, tab title, profile details, engagement counts and related page data. This can include content visible only when you are signed in. It uses this information to adjust the layout, hide engagement counts and remove the notification count from the tab title.
+CleanX runs on HTTPS pages at x.com, twitter.com and mobile.twitter.com. It reads the current page address and the parts of the page needed for your chosen settings. These can include the tab title, the page theme, navigation labels, profile details, posts and engagement counts. Some of this content may be visible only when you are signed in.
 
-The extension can keep watching that page for new posts and other changes after you close the settings panel. Closing the tab stops it from watching that page.
+For example, CleanX checks the page theme to choose a contrasting scrollbar and Post label. It can watch for new posts and page changes while the tab is open, even after you close the settings panel.
 
 ## Who receives requests
 
-Chrome requests content directly from X. CleanX selects your default timeline and profile tab using X’s own controls. X may load content just as it would if you selected that view yourself. X receives your IP address and the requested URL. Chrome may include cookies for the host.
+CleanX uses X’s own controls to open your preferred Home timeline or profile tab. X may load content just as it would if you selected that view yourself. Chrome sends these requests directly to X, which receives your IP address and the requested URL. Chrome may include cookies for the host.
 
 ## What stays on your device
 
-CleanX processes page content in your browser. If you hide notification counts, it keeps the original tab title in memory so it can restore it. CleanX does not save or transmit the profiles, posts or page addresses you view. It does not request access to your browsing history, cookies, passwords or unrelated websites.
+CleanX processes page content in your browser. It keeps temporary information in the tab, such as the page behind an open dialog and the original tab title when you hide notification counts. CleanX does not store a history of the posts, profiles or addresses you view. It does not request access to your browsing history, cookies, passwords or unrelated websites.
 
-CleanX uses Chrome’s storage permission to save your preferences locally. These can include your timeline width, hidden navigation items and default profile view. Your preferences persist across sessions. CleanX does not sync them across devices.
+CleanX uses Chrome’s storage permission to save your preferences and a settings version number in your local browser profile. Your preferences include choices such as timeline width, hidden navigation items and default profile tab. Open tabs in the same browser profile receive changes as you make them. Your preferences persist across sessions. CleanX does not sync them across devices.
 
 CleanX bundles its scripts, styles, icons and Open Sans font. You can open the settings panel and read this policy offline.
 
 ## Your controls
 
-Turn off “Enable customizations” to pause the extension and keep your choices. Remove CleanX from Chrome to clear its local settings and extension data.
+Turn off “Enable customizations” to restore X’s appearance and keep your choices for later. CleanX still listens for settings changes so you can turn it back on in open tabs. Remove CleanX from Chrome to clear its local settings.
 
 ## Contact
 

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
-import { clearPreferences, layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
+import { clearPreferences, createLayoutPage, setPreferences, useNativeAppearance } from '../support/layout.ts';
 
 async function geometry(page: Page) {
   return page.evaluate(() => {
@@ -115,11 +115,7 @@ for (const layout of ['classic', 'modern']) {
     const app = await launchCleanX();
     try {
       await useNativeAppearance(app.settings);
-      const html = await layoutFixture(layout);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, layout);
       await page.setViewportSize({ width: 1920, height: 916 });
       await page.goto('https://x.com/alice');
       const original = await page.locator('#rail-position').innerHTML();
@@ -199,11 +195,7 @@ for (const layout of ['classic', 'modern']) {
     const app = await launchCleanX();
     try {
       await useNativeAppearance(app.settings);
-      const html = await layoutFixture(layout);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, layout);
       await page.goto('https://x.com/home');
       const post = page.locator('#compose-space a');
       const root = page.locator('html');
@@ -304,11 +296,7 @@ for (const layout of ['classic', 'modern']) {
   test(`${layout}: width expands real content, centers in the viewport, and floats the native Post action`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(layout);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, layout);
       await page.setViewportSize({ width: 1920, height: 916 });
       await page.goto('https://x.com/alice');
       await setPreferences(app.settings, {
@@ -415,11 +403,7 @@ for (const layout of ['classic', 'modern']) {
 test('Grok hiding is limited to collapsed floating launchers across dock variants', async () => {
   const app = await launchCleanX();
   try {
-    const html = await layoutFixture('modern');
-    await app.context.route('https://x.com/**', (route) =>
-      route.fulfill({ contentType: 'text/html', body: html }),
-    );
-    const page = await app.context.newPage();
+    const page = await createLayoutPage(app.context, 'modern');
     await page.goto('https://x.com/alice');
     await page.evaluate(() => {
       document

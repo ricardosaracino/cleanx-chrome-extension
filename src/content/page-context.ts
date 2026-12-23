@@ -3,7 +3,19 @@ import { primaryColumn, queryAll } from './selectors.ts';
 export type PageContext = {
   pathname: string;
   modalOpen: boolean;
+  primary: Element | null;
+  layoutAllowed: boolean;
 };
+
+function pageContext(pathname: string, modalOpen: boolean, primary: Element | null): PageContext {
+
+  return {
+    pathname,
+    modalOpen,
+    primary,
+    layoutAllowed: !/^\/(?:messages|settings|compose|i\/(?:chat|grok|flow))(?:\/|$)/.test(pathname),
+  };
+}
 
 type Background = {
   pathname: string;
@@ -34,7 +46,7 @@ function hasModal(document: Document): boolean {
 // cannot lose the page behind an open composer. No X history state is modified.
 export class PageContextController {
 
-  current: PageContext = { pathname: location.pathname, modalOpen: false };
+  current = pageContext(location.pathname, false, null);
 
   private path = location.pathname;
 
@@ -48,9 +60,7 @@ export class PageContextController {
 
   constructor(private refresh: () => void) {}
 
-  private capture(document: Document): Background | null {
-
-    const primary = primaryColumn(document);
+  private capture(primary: Element | null): Background | null {
 
     return primary
       ? {
@@ -82,7 +92,7 @@ export class PageContextController {
       if (!hasModal(document)) {
         this.background = null;
         this.previous = null;
-        this.page = this.capture(document);
+        this.page = this.capture(primaryColumn(document));
       }
 
       this.refresh();
@@ -150,13 +160,14 @@ export class PageContextController {
     }
 
     if (!this.background) {
-      this.page = this.capture(document);
+      this.page = this.capture(primary);
     }
 
-    this.current = {
-      pathname: this.background?.pathname ?? path,
-      modalOpen: modal || this.background !== null,
-    };
+    this.current = pageContext(
+      this.background?.pathname ?? path,
+      modal || this.background !== null,
+      primary,
+    );
 
     return this.current;
   }
@@ -165,5 +176,6 @@ export class PageContextController {
 
     this.cancelSettlement();
     this.page = this.previous = this.background = null;
+    this.current = pageContext(location.pathname, false, null);
   }
 }

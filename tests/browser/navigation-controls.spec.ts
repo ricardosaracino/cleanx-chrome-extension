@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
 import {
   clearPreferences,
+  createLayoutPage,
   expectSavedPreference,
-  layoutFixture,
   setPreferences,
   useNativeAppearance,
 } from '../support/layout.ts';
@@ -13,11 +13,7 @@ for (const layout of ['classic', 'modern']) {
   test(`${layout}: hover labels belong to individual controls and ignore empty stack space`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(layout);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, layout);
       await page.setViewportSize({ width: 1920, height: 1400 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('https://x.com/home');
@@ -196,11 +192,7 @@ for (const layout of ['classic', 'modern']) {
     const app = await launchCleanX();
     try {
       await useNativeAppearance(app.settings);
-      const html = await layoutFixture(layout);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, layout);
       await page.setViewportSize({ width: 1920, height: 916 });
       await page.goto('https://x.com/home');
       await addNavigationCases(page);
@@ -310,11 +302,7 @@ for (const layout of ['classic', 'modern']) {
   test(`${layout}: replaced controls are hidden without mistaking More for an account button`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(layout);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, layout);
       await page.goto('https://x.com/home');
       await addNavigationCases(page);
       await setPreferences(app.settings, {

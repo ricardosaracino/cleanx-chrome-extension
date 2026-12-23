@@ -1,10 +1,7 @@
 import { timelineWidthRange, type Settings } from '../shared/settings.ts';
-import { pageShell, selectors } from './selectors.ts';
+import { pageShell, pageTarget, profileToolbar, selectors } from './selectors.ts';
 
 declare const __CLEANX_FONT_CSS__: string;
-
-const pageTarget = (selector: string) =>
-  `:is(${selector}):not(:where(dialog,dialog *,[role="dialog"],[role="menu"],[role="dialog"] *,[role="menu"] *))`;
 
 export function createStyles(settings: Settings, fontURL: string): string {
 
@@ -118,18 +115,12 @@ export function createStyles(settings: Settings, fontURL: string): string {
     }`);
   }
 
-  if (settings.minimalLayout) {
-    // Like Minimal Twitter's Sticky Header = on, leave native positioning and
-    // Follow behavior alone. Only hide Search within the native profile toolbar.
-    const toolbar = `:is(${primary} > :is([data-page-header],div.sticky),${primary} > div > :is([data-page-header],div:has([data-testid="TopNavBar"]))):not(:has(${selectors.modernProfile},[data-testid="profile-header"],[data-testid="UserProfileHeader_Items"]))`;
-
+  if (settings.hideProfileSearch) {
     const profileSearch = pageTarget(
-      '[data-testid="SearchProfile"], [data-testid="ProfileSearchButton"], :is(button,[role="button"]):is([aria-label="Search" i],[aria-label="Search profile" i],:has(svg[data-icon="icon-search"]))',
+      '[data-testid="SearchProfile" i], [data-testid="ProfileSearchButton" i], :is(button,[role="button"],a[href]):is([aria-label="Search" i],[aria-label="Search profile" i],[aria-label="Search posts" i],:has(svg[data-icon="icon-search"], svg use[href="#icon-search"]))',
     );
 
-    rules.push(
-      `@media(min-width:1100px){${profile} ${toolbar} ${profileSearch}{display:none!important}}`,
-    );
+    rules.push(`${profile} ${profileToolbar(primary)} ${profileSearch}{display:none!important}`);
   }
 
   if (settings.hideTimelineBorders) {

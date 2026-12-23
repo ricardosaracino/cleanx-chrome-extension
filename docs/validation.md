@@ -1,6 +1,34 @@
 # Validation record
 
-## 0.3.0 Chrome Web Store draft
+## 0.4.0 Chrome Web Store draft
+
+- The [store ZIP](store-listing.md#submission-files) differs from the 0.3.1 draft only in the manifest version. The original 0.3.1 ZIP retained its checksum.
+- Formatting, ESLint, Stylelint, TypeScript and all 21 unit tests passed. Four targeted Chromium tests covered the profile controls, settings accessibility and persistence, version labels and offline privacy links.
+- Two Chromium profiles upgraded from 0.2.2 to 0.4.0 with all 13 saved values intact. Both the popup and settings page respected saved on and off choices for Minimal layout and Open Sans.
+- The workspace and an isolated build produced identical ZIPs. All 37 entries matched `dist/` byte for byte. The SHA-256 checksum, permissions and bundled privacy policy passed validation.
+- The five regenerated store screenshots are opaque 1280×800 PNGs. The 128px store icon matches the packaged icon. The update notes contain 488 characters including the heading, spaces and line breaks.
+
+The [signed-in X checks](#remaining-checks-before-chrome-web-store-submission) and [publisher dashboard checks](store-listing.md#before-review) remain open.
+
+## Earlier 0.3.1 Chrome Web Store draft
+
+Local checks on December 23, 2026 used Node.js 24.22.1, npm 11.19.1 and Chromium on Windows.
+
+- Formatting, ESLint, Stylelint, TypeScript, the EditorConfig check on changed TypeScript files and all 21 unit tests passed. The dependency audit reported no known vulnerabilities.
+- All 160 Chromium tests passed without skips, including four compatibility checks with Minimal Twitter 6.6.0 across classic and modern layouts and both extension load orders.
+- In a local test with ten successive DOM insertions on the modern profile fixture, document queries fell from 260 to 140 and element measurements from 60 to 40 compared with `1a7e9e5`. The test enabled bio, follow count, affiliate, suggestion, verification banner, like count and view count hiding alongside the default appearance settings. These counts describe the fixture and do not measure live X scrolling speed.
+- Both the workspace and an isolated `npm ci --offline --ignore-scripts` install produced the same [store package](store-listing.md#submission-files). All 37 entries matched `dist/` byte for byte, the checksum matched and the bundled policy matched [PRIVACY.md](../PRIVACY.md).
+- Compared with the saved 0.2.2 ZIP, only the version and toolbar title capitalization changed in the manifest. Site access, permissions and the stored settings format are unchanged.
+- Two isolated Chromium profiles upgraded from the 0.2.2 ZIP to the 0.3.1 ZIP with all 13 test values intact. The popup and options page respected saved on and off states for Minimal layout and Open Sans. New profile switches stayed off and the privacy page opened offline.
+- Checked the lower name and badges, handle, post total and Search button against the toolbar and profile sections from two saved public X pages. Both retained the pinned name and restored the original markup. Classic and modern Photos fixtures also covered “1,767 photos & videos”, replacement rows and separate switches for each item.
+- Confirmed that Minimal layout leaves the profile Search button visible. The profile switch hid it at 800px and 1920px with either layout, without hiding search controls in the profile body or dialogs.
+- With descriptions on, axe reported no WCAG A or AA violations in the 550×590 popup or the settings page at 320px and 1280px. The privacy page passed the same checks at both widths. None of the views overflowed horizontally.
+- Reviewed the five opaque 1280×800 store screenshots. The 128px store icon matched the packaged icon. The 596px-wide README captures and 550×590 popup preview are separate.
+- The draft store notes contain 488 characters including the heading, spaces and line breaks. Published changelog entries and the saved listing description are unchanged.
+
+The [signed-in X checks](#remaining-checks-before-chrome-web-store-submission) and [publisher dashboard checks](store-listing.md#before-review) remain open.
+
+## Earlier 0.3.0 Chrome Web Store draft
 
 - Formatting, lint, TypeScript and all 17 unit tests passed on Windows with Node.js 24.22.1 and npm 11.19.1.
 - All 152 Chromium tests passed without skips, including four Minimal Twitter 6.6.0 compatibility cases across both layouts and load orders.
@@ -429,13 +457,15 @@ Load the new `dist/` build in a desktop Chrome test profile, sign in to X and re
 3. Scroll a real timeline with ordinary videos and promoted posts. Look for blank spaces, overlapping rows, and incorrect filtering.
 4. Enable Minimal layout and confirm the account sits directly below navigation without unnecessary scrolling. Enable Center navigation vertically, shorten the window, and open both the account menu and floating Post composer. Confirm Post sits at the bottom right and clears a visible dock launcher.
 5. Select Icons only under Navigation style and confirm Chat, More, Profile and account text disappear, leaving their icons and avatar. Check the More and account menus. Try On hover with the keyboard and select Default to restore native labels.
-6. Try 600px, 775px and 1000px timeline widths on Home, profiles, notifications, Explore, bookmarks, lists, communities, post details and search. Confirm that the full right edge stays visible and media keeps its proportions. Resize the window and check Hide Trends, both default timelines and all three X themes. Chat, standalone Grok, settings and compose should retain their native layouts.
+6. Try 600px, 775px and 1000px timeline widths on Home, profiles, notifications, Explore, bookmarks, lists, communities, post details and search. Confirm that the full right edge stays visible and media keeps its proportions. Resize the window and check Hide Trends, both default timelines and X’s available themes. Chat, standalone Grok, settings and compose should retain their native layouts.
 7. Under Interface, turn on Hide Grok button and confirm the launcher disappears, including after navigating between pages and while Chat is open. Open Grok from a post, use and close the conversation, and confirm the launcher hides again. Turn the toggle off and check restoration.
 8. Repeat the additional controls with the installed Minimal Twitter extension enabled. Check pause and resume, then navigate between Home, profiles, search, and messages.
-9. With Minimal layout on, scroll another user's profile and its content tabs. Confirm Back, name, and the native Follow/Following controls remain pinned and profile search is hidden. Resize below and above 1100px, and check your own profile's native controls. Check Hide date of birth and Hide date joined separately. Hiding the last detail should collapse its row. Confirm old Unstick and Birthdate preferences have no effect.
+9. With Minimal layout on, scroll another user's profile and its content tabs. Confirm Back, the name and the native Follow/Following controls remain pinned. Search should stay visible until you turn on **Hide profile search**. Test the switch with Minimal layout on and off, above and below 1100px, including your own profile. Check Hide date of birth and Hide date joined separately. Hiding the last detail should collapse its row. Confirm old Unstick and Birthdate preferences have no effect.
 10. Try **Hide followers & following counts** and **Hide “Followed by”** independently and together. Check entire links, labels, mutual-follow avatars, and blank spacing disappear on full profiles and hover cards, while Affiliates and unrelated metadata remain. Toggle each back off and check pause and resume.
 11. Under Interface, enable Hide Grok summaries and check that summary buttons disappear on profiles, posts, threads and action menus. Verify that the separate Grok navigation and drawer controls and opened conversations still work. Turn off the switch to restore contextual actions.
 12. Under Posts, hide each engagement count separately. Check timeline posts and post details. Confirm the associated buttons stay usable and that hiding Boost leaves the post menu available.
 13. On a parody profile, try **Hide user handle** and **Hide parody account label** separately and together. Check that the display name and verification badge stay visible, the mask disappears with the label, and the rows return when you turn off the switches.
+14. In each X theme, check that Minimal layout shows a thin main scrollbar without track color or arrows. Open a media viewer and scroll through replies with the extra scrollbar hidden. Verify that the transparent Post label and main scrollbar are black in light mode and white in dark mode.
+15. Open a profile and its Photos tab. Toggle **Hide user name**, **Hide user handle** and **Hide profile header count** separately and together. Check the lower name and badges, @handle and pinned total. The pinned name and the avatar should remain visible. Turn the switches off and confirm the rows return.
 
 Use the [release guide](store-listing.md) to verify the public privacy policy and support links before submitting the update.

@@ -2,9 +2,10 @@ import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
 import {
   clearPreferences,
+  createLayoutPage,
   expectSavedPreference,
-  layoutFixture,
   setPreferences,
+  useNativeAppearance,
 } from '../support/layout.ts';
 
 const details = `
@@ -27,6 +28,129 @@ const details = `
   <div class="mutual-row" style="padding:12px"><div><span class="x-avatar">B</span><a class="field-mutual" href="/alice/followers_you_follow/?preview=1">Followed by Bob</a></div></div>`;
 
 for (const variant of ['classic', 'modern']) {
+  test(`${variant}: profile name, handle, header count and Search are independent on Photos`, async () => {
+    const app = await launchCleanX();
+    try {
+      await useNativeAppearance(app.settings);
+      const page = await createLayoutPage(app.context, variant);
+      await page.goto('https://x.com/alice/media?filter=photo');
+      await page.evaluate((modern) => {
+        const toolbar = document.querySelector('.sticky')!;
+        toolbar.id = 'native-toolbar';
+        if (!modern) {
+          toolbar.classList.remove('sticky');
+        }
+        const title = modern
+          ? '<div><span><div dir="auto">Alice</div><span aria-label="Verified account">✓</span></span></div>'
+          : '<h2 role="heading">Alice<span aria-label="Verified account">✓</span></h2>';
+        const search = modern
+          ? '<button class="search" aria-label="Buscar"><svg data-icon="icon-search"></svg></button>'
+          : '<button class="search" data-testid="SearchProfile">Search</button>';
+        toolbar.innerHTML = `
+          <div ${modern ? '' : 'data-testid="TopNavBar"'}>
+            <button id="back">Back</button>
+            <div id="pinned-name">${title}<div id="total"><span>1,767</span> photos &amp; videos</div></div>
+            ${search}<button id="follow">Follow</button>
+          </div>`;
+        const identity = modern
+          ? `<span class="name-row" style="display:block;padding:9px">
+              <h1 dir="auto">Alice</h1><div><span role="button" aria-label="Verified account">✓</span></div>
+            </span>
+            <span><span dir="ltr">@alice</span></span>`
+          : `<div data-testid="UserName">
+              <div class="name-row" style="padding:9px"><div dir="ltr"><span>Alice</span><button aria-label="Verified account">✓</button></div></div>
+              <div><div dir="ltr"><span>@alice</span></div></div>
+            </div>`;
+        document.querySelector('#profile')!.innerHTML = `
+          <a href="/alice/photo" id="avatar">Profile photo</a>
+          <div id="identity" style="padding:12px">${identity}</div>
+          <div data-testid="UserDescription"><span>Alice</span><span>1,767 photos &amp; videos</span></div>
+          <button aria-label="Search" id="other-search">Search</button>`;
+        toolbar.insertAdjacentHTML(
+          'beforeend',
+          '<div role="dialog"><h2>Alice</h2><div>10 posts</div><button aria-label="Search">Search</button></div>',
+        );
+        document.querySelector('#profile')!.insertAdjacentHTML(
+          'afterend',
+          `<div data-testid="HoverCard">${identity}</div><article id="other-post">${identity}</article>`,
+        );
+      }, variant === 'modern');
+      const total = page.locator('#total');
+      const name = page.locator('#identity .name-row');
+      const handle = page.locator('#identity').getByText('@alice', { exact: true });
+      const search = page.locator('#native-toolbar .search');
+      const original = await page.locator('#profile').innerHTML();
+      const toggle = (name: string) => app.settings.getByRole('switch', { name, exact: true });
+      for (const item of [name, handle, total, search]) {
+        await expect(item).toBeVisible();
+      }
+
+      await toggle('Hide user name').check();
+      await expect(name).toHaveCSS('display', 'none');
+      await expect(handle).toBeVisible();
+      await expect(total).toBeVisible();
+      await expect(search).toBeVisible();
+      await toggle('Hide user handle').check();
+      await expect(page.locator('#identity')).toHaveCSS('display', 'none');
+      await toggle('Hide user name').uncheck();
+      await expect(name).toBeVisible();
+      await expect(handle).toBeHidden();
+      await toggle('Hide user handle').uncheck();
+      await toggle('Hide profile header count').check();
+      await expect(total).toBeHidden();
+      await expect(name).toBeVisible();
+      await expect(handle).toBeVisible();
+      await expect(search).toBeVisible();
+      await toggle('Hide profile search').check();
+      await expect(total).toBeHidden();
+      await expect(name).toBeVisible();
+      await toggle('Hide user name').check();
+      await expect(search).toBeHidden();
+      await expect(page.locator('form[role="search"]')).toBeVisible();
+      await expect(name).toBeHidden();
+      await expect(handle).toBeVisible();
+      await expect(page.locator('#pinned-name [aria-label="Verified account"]')).toBeVisible();
+      for (const selector of [
+        '#avatar', '#back', '#follow', '#other-search', '#other-post .name-row',
+        '[data-testid="HoverCard"] .name-row', '[data-testid="UserDescription"] span:last-child',
+        '[role="dialog"] div', '[role="dialog"] button',
+      ]) {
+        await expect(page.locator(selector)).toBeVisible();
+      }
+
+      await total.evaluate((el) => {
+        el.textContent = 'Follows you';
+      });
+      await expect(total).toBeVisible();
+      await total.evaluate((el) => {
+        el.textContent = '12.3K posts';
+      });
+      await expect(total).toBeHidden();
+      await toggle('Hide profile header count').uncheck();
+      await expect(total).toBeVisible();
+      await expect(search).toBeHidden();
+      await toggle('Hide profile header count').check();
+      await page.locator('#profile').evaluate((el, markup) => {
+        el.innerHTML = markup;
+      }, original);
+      await expect(name).toBeHidden();
+      await page.evaluate(() => history.pushState({}, '', '/alice/status/123'));
+      for (const item of [name, handle, total, search]) {
+        await expect(item).toBeVisible();
+      }
+      await page.evaluate(() => history.pushState({}, '', '/alice'));
+      for (const item of [name, total, search]) {
+        await expect(item).toBeHidden();
+      }
+      await setPreferences(app.settings, { enabled: false });
+      await expect(page.locator('#profile')).toHaveJSProperty('innerHTML', original);
+      await expect(total).toBeVisible();
+      await expect(search).toBeVisible();
+    } finally {
+      await app.close();
+    }
+  });
+
   test(`${variant}: profile detail toggles apply independently to dynamic cards and restore fields`, async () => {
     const app = await launchCleanX();
     try {
@@ -54,11 +178,7 @@ for (const variant of ['classic', 'modern']) {
                 "Not  followed\nby anyone\u00a0you're following",
               )
           : details;
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.goto(
         variant === 'modern'
           ? 'https://x.com/alice/media?filter=photo'
@@ -501,7 +621,10 @@ test('profile dates collapse the padded metadata row only while it is empty', as
 for (const name of [
   'Hide professional category',
   'Hide verification banner',
+  'Hide user name',
   'Hide user handle',
+  'Hide profile header count',
+  'Hide profile search',
   'Hide parody account label',
   'Hide date of birth',
   'Hide date joined',

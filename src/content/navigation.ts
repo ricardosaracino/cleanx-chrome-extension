@@ -3,16 +3,7 @@ import { dockTargets } from './dock.ts';
 import { mark, type Targets } from './effects.ts';
 import { navigationLabelTargets } from './navigation-labels.ts';
 import type { PageContext } from './page-context.ts';
-import {
-  allowsMinimalLayout,
-  localLinkPath,
-  navigationId,
-  queryAll,
-  selectors,
-} from './selectors.ts';
-
-const accountAvatar =
-  '.x-avatar, [data-slot="xds-avatar"], img[src*="profile_images"], [data-testid^="UserAvatar"]';
+import { localLinkPath, navigationId, queryAll, selectors } from './selectors.ts';
 
 const excludedControls = 'main, article, [role="menu"], dialog, [role="dialog"], [role="tooltip"]';
 
@@ -20,7 +11,7 @@ function isAccountControl(element: Element): boolean {
 
   return (
     element.matches('[data-testid="SideNav_AccountSwitcher_Button"]') ||
-    !!element.querySelector(accountAvatar)
+    !!element.querySelector(selectors.avatar)
   );
 }
 
@@ -202,13 +193,22 @@ export function navigationTargets(
   page: PageContext,
 ): void {
 
-  const minimal = settings.minimalLayout && allowsMinimalLayout(page.pathname);
+  const minimal = settings.minimalLayout && page.layoutAllowed;
 
   const hideItems = navigationItems.some(({ id }) => settings[`hideNav.${id}`]);
 
   const triggers = new Set<Element>();
 
-  for (const nav of queryAll(document, selectors.navigation)) {
+  const needsNavigation =
+    minimal ||
+    settings.centerNavigation ||
+    settings.hideAccountButton ||
+    settings.hideMore ||
+    hideItems ||
+    settings.navigationLabels !== 'default' ||
+    settings.hideUnreadBadge;
+
+  for (const nav of needsNavigation ? queryAll(document, selectors.navigation) : []) {
     const structure = navigationStructure(nav);
 
     const account =

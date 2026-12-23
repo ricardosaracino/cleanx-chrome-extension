@@ -480,7 +480,10 @@ test('Profiles groups related switches and gives each row room in both settings 
           'Account details',
           [
             'hideVerificationBanner',
+            'hideProfileName',
             'hideProfileHandle',
+            'hideProfileHeaderCount',
+            'hideProfileSearch',
             'hideParodyLabel',
             'hideBio',
             'hideProfessionalCategory',

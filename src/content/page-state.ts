@@ -1,16 +1,7 @@
 import { pageLoadingContainers } from './content-width.ts';
 import { attribute, Effects, type Targets } from './effects.ts';
 import { PageContextController } from './page-context.ts';
-import {
-  allowsContentWidth,
-  allowsMinimalLayout,
-  isHome,
-  isProfileContent,
-  isSearch,
-  pageShell,
-  primaryColumn,
-  queryAll,
-} from './selectors.ts';
+import { isHome, isProfileContent, isSearch, pageShell, queryAll, selectors } from './selectors.ts';
 
 // Layout markers follow the rendered background page, including while a modal
 // owns the URL. Existing CSS also covers replacement elements before inspection.
@@ -42,12 +33,11 @@ export class PageState {
 
     const targets: Targets = new Map();
 
-    if (document.documentElement) {
-      const path = this.context.resolve(document).pathname;
+    const { pathname: path, primary, layoutAllowed } = this.context.resolve(document);
 
+    if (document.documentElement) {
       const route = [
-        allowsContentWidth(path) && 'content',
-        allowsMinimalLayout(path) && 'minimal',
+        layoutAllowed && 'content minimal',
         isHome(path) && 'home',
         isSearch(path) && 'search',
         isProfileContent(path) && 'profile',
@@ -58,14 +48,12 @@ export class PageState {
       attribute(targets, document.documentElement, 'data-cleanx-route', route);
     }
 
-    const primary = primaryColumn(document);
-
     if (primary?.matches('main') && primary.parentElement) {
       this.shells.add(primary.parentElement);
     }
 
     for (const main of queryAll(document, pageShell.classicMain)) {
-      if (main.closest('dialog, [role="dialog"], [role="menu"]')) {
+      if (main.closest(selectors.overlay)) {
         continue;
       }
 
@@ -85,9 +73,7 @@ export class PageState {
         main.isConnected &&
         main.matches(pageShell.classicMain) &&
         main.contains(wrapper) &&
-        !wrapper.closest(
-          '[data-testid="primaryColumn"], article, aside, dialog, [role="dialog"], [role="menu"]',
-        )
+        !wrapper.closest(`[data-testid="primaryColumn"], article, aside, ${selectors.overlay}`)
       ) {
         attribute(targets, wrapper, 'data-cleanx-classic-wrapper', '');
       } else {
@@ -96,7 +82,7 @@ export class PageState {
     }
 
     for (const shell of this.shells) {
-      if (shell.isConnected && !shell.closest('dialog, [role="dialog"], [role="menu"]')) {
+      if (shell.isConnected && !shell.closest(selectors.overlay)) {
         attribute(targets, shell, 'data-cleanx-shell', '');
       } else {
         this.shells.delete(shell);

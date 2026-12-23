@@ -30,7 +30,10 @@ export const booleanSettings = {
   hideBoostButton: { label: 'Hide Boost button' },
 
   hideVerificationBanner: { label: 'Hide verification banner' },
+  hideProfileName: { label: 'Hide user name' },
   hideProfileHandle: { label: 'Hide user handle' },
+  hideProfileHeaderCount: { label: 'Hide profile header count' },
+  hideProfileSearch: { label: 'Hide profile search' },
   hideParodyLabel: { label: 'Hide parody account label' },
   hideBio: { label: 'Hide bio' },
   hideProfessionalCategory: { label: 'Hide professional category' },
@@ -65,7 +68,7 @@ export type NavigationId = (typeof navigationItems)[number]['id'];
 
 type NavigationKey = `hideNav.${NavigationId}`;
 
-export type LabelMode = 'default' | 'hover' | 'never';
+type LabelMode = 'default' | 'hover' | 'never';
 
 export type ProfileDefaultPage = 'default' | 'all' | 'media' | 'photos';
 
@@ -80,54 +83,58 @@ export type Settings = {
 } & Record<BooleanKey, boolean> &
   Record<NavigationKey, boolean>;
 
-type SettingKey = Exclude<keyof Settings, 'version'>;
+export type SettingsPatch = Partial<Omit<Settings, 'version'>>;
 
 const STORAGE_PREFIX = 'cleanx.';
 
 const STORAGE_VERSION = `${STORAGE_PREFIX}version`;
 
-const booleanKeys = Object.keys(booleanSettings) as BooleanKey[];
+const toggleKeys = [
+  'followingDefault',
+  ...(Object.keys(booleanSettings) as BooleanKey[]),
+  ...navigationItems.map((item) => `hideNav.${item.id}` as const),
+] as const;
 
-const navigationKeys = navigationItems.map((item) => `hideNav.${item.id}` as NavigationKey);
+const booleanKeys = ['enabled', 'showDetails', ...toggleKeys] as const;
 
-const toggleKeys = ['followingDefault', ...booleanKeys, ...navigationKeys] as const;
-
-const settingKeys: SettingKey[] = [
-  'enabled',
-  'showDetails',
+const settingKeys = [
+  ...booleanKeys,
   'timelineWidth',
   'navigationLabels',
   'profileDefaultPage',
-  ...toggleKeys,
-];
+] as const;
+
+const preferenceKeys = new Map(settingKeys.map((key) => [STORAGE_PREFIX + key, key]));
+
+const storageKeys = [...preferenceKeys.keys()];
+
+const defaults: Settings = {
+  version: 1,
+  enabled: true,
+  showDetails: false,
+  timelineWidth: null,
+  navigationLabels: 'default',
+  profileDefaultPage: 'default',
+  ...(Object.fromEntries(toggleKeys.map((key) => [key, false])) as Record<
+    (typeof toggleKeys)[number],
+    boolean
+  >),
+  minimalLayout: true,
+  openSans: true,
+};
 
 export const timelineWidthRange = { min: 600, max: 1000, step: 25 } as const;
 
 export function defaultSettings(): Settings {
 
-  const flags = Object.fromEntries(toggleKeys.map((key) => [key, false])) as Record<
-    (typeof toggleKeys)[number],
-    boolean
-  >;
-
-  return {
-    version: 1,
-    enabled: true,
-    showDetails: false,
-    timelineWidth: null,
-    navigationLabels: 'default',
-    profileDefaultPage: 'default',
-    ...flags,
-    minimalLayout: true,
-    openSans: true,
-  };
+  return { ...defaults };
 }
 
 export function normalizeSettings(input: Record<string, unknown>): Settings {
 
   const output = defaultSettings();
 
-  for (const key of ['enabled', 'showDetails', ...toggleKeys] as const) {
+  for (const key of booleanKeys) {
     if (typeof input[key] === 'boolean') {
       output[key] = input[key];
     }
@@ -145,8 +152,10 @@ export function normalizeSettings(input: Record<string, unknown>): Settings {
     output.navigationLabels = input.navigationLabels;
   }
 
-  if (['default', 'all', 'media', 'photos'].includes(input.profileDefaultPage as string)) {
-    output.profileDefaultPage = input.profileDefaultPage as ProfileDefaultPage;
+  const tab = input.profileDefaultPage;
+
+  if (tab === 'all' || tab === 'media' || tab === 'photos') {
+    output.profileDefaultPage = tab;
   }
 
   return output;
@@ -154,9 +163,17 @@ export function normalizeSettings(input: Record<string, unknown>): Settings {
 
 export function fromStorage(stored: Record<string, unknown>): Settings {
 
-  return normalizeSettings(
-    Object.fromEntries(settingKeys.map((key) => [key, stored[`${STORAGE_PREFIX}${key}`]])),
-  );
+  const input: Record<string, unknown> = {};
+
+  for (const [storageKey, value] of Object.entries(stored)) {
+    const key = preferenceKeys.get(storageKey);
+
+    if (key) {
+      input[key] = value;
+    }
+  }
+
+  return normalizeSettings(input);
 }
 
 export function countChanges(settings: Settings): number {
@@ -171,17 +188,15 @@ export function countChanges(settings: Settings): number {
 
 export async function loadSettings(): Promise<Settings> {
 
-  return fromStorage(
-    await chrome.storage.local.get(settingKeys.map((key) => `${STORAGE_PREFIX}${key}`)),
-  );
+  return fromStorage(await chrome.storage.local.get(storageKeys));
 }
 
 // Separate storage keys prevent unrelated changes from two open settings pages overwriting each other.
-export async function saveSettings(patch: Partial<Omit<Settings, 'version'>>): Promise<void> {
+export async function saveSettings(patch: SettingsPatch): Promise<void> {
 
   const normalized = normalizeSettings(patch);
 
-  const changes: Record<string, unknown> = { [STORAGE_VERSION]: 1 };
+  const changes: Record<string, unknown> = { [STORAGE_VERSION]: defaults.version };
 
   for (const key of settingKeys) {
     if (Object.hasOwn(patch, key)) {
@@ -192,52 +207,64 @@ export async function saveSettings(patch: Partial<Omit<Settings, 'version'>>): P
   await chrome.storage.local.set(changes);
 }
 
-export async function resetSettings(): Promise<void> {
-
-  await chrome.storage.local.remove([
-    STORAGE_VERSION,
-    // Retired controls are never read, but Reset also removes old saved values.
-    `${STORAGE_PREFIX}hideStickyHeader`,
-    `${STORAGE_PREFIX}hideBirthdate`,
-    `${STORAGE_PREFIX}trendsOnHome`,
-    ...['lists', 'communities', 'jobs', 'topics', 'verifiedOrgs'].map(
-      (id) => `${STORAGE_PREFIX}hideNav.${id}`,
-    ),
-    ...settingKeys.map((key) => `${STORAGE_PREFIX}${key}`),
-  ]);
-}
-
+// Subscribe before reading so a change during startup wins over an older snapshot.
 export function watchSettings(
   callback: (settings: Settings) => void,
   onError: (error: unknown) => void,
 ): () => void {
 
-  let revision = 0;
+  let stored: Record<string, unknown> = {};
+  let ready = false;
+  let stopped = false;
 
   const listener = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
 
-    if (area !== 'local' || !Object.keys(changes).some((key) => key.startsWith(STORAGE_PREFIX))) {
+    if (area !== 'local' || stopped) {
       return;
     }
 
-    const current = ++revision;
+    let changed = false;
 
-    void loadSettings()
-      .then((settings) => {
+    for (const [key, change] of Object.entries(changes)) {
+      if (preferenceKeys.has(key)) {
+        // A removed key must also override an in-flight read and restore its default.
+        stored[key] = change.newValue;
+        changed = true;
+      }
+    }
 
-        if (current === revision) {
-          callback(settings);
-        }
-      })
-      .catch(onError);
+    if (ready && changed) {
+      callback(fromStorage(stored));
+    }
+  };
+
+  const stop = () => {
+
+    if (!stopped) {
+      stopped = true;
+      chrome.storage.onChanged.removeListener(listener);
+    }
   };
 
   chrome.storage.onChanged.addListener(listener);
 
-  return () => {
+  void chrome.storage.local
+    .get(storageKeys)
+    .then((snapshot) => {
 
-    revision++;
+      if (!stopped) {
+        stored = { ...snapshot, ...stored };
+        ready = true;
+        callback(fromStorage(stored));
+      }
+    })
+    .catch((error: unknown) => {
 
-    chrome.storage.onChanged.removeListener(listener);
-  };
+      if (!stopped) {
+        stop();
+        onError(error);
+      }
+    });
+
+  return stop;
 }

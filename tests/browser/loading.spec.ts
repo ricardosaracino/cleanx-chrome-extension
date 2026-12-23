@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
 import {
+  createLayoutPage,
   layoutFixture,
   nestedClassicFixture,
   setPreferences,
@@ -229,11 +230,7 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: page loaders stay centered through staged content mounts`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.setViewportSize({ width: 1920, height: 916 });
       await page.goto('https://x.com/home');
       await setPreferences(app.settings, {

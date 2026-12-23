@@ -67,8 +67,10 @@ export class Effects {
   apply(targets: Targets): void {
 
     for (const [element, previous] of this.applied) {
+      const next = targets.get(element);
+
       for (const [name, { original, value }] of previous) {
-        if (targets.get(element)?.has(name)) {
+        if (next?.has(name)) {
           continue;
         }
 
@@ -97,15 +99,19 @@ export class Effects {
       }
 
       for (const [name, value] of names) {
-        if (!previous.has(name)) {
-          previous.set(name, { original: element.getAttribute(name), value });
+        const current = element.getAttribute(name);
+
+        const applied = previous.get(name);
+
+        if (applied) {
+          applied.value = value;
+        } else {
+          previous.set(name, { original: current, value });
         }
 
-        if (element.getAttribute(name) !== value) {
+        if (current !== value) {
           element.setAttribute(name, value);
         }
-
-        previous.get(name)!.value = value;
       }
     }
   }

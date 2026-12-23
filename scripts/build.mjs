@@ -1,4 +1,4 @@
-import { cp, lstat, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, context } from 'esbuild';
@@ -14,23 +14,39 @@ if (dirname(output) !== root || (await lstat(output).catch(() => null))?.isSymbo
   throw new Error('Unsafe build output path');
 }
 
-await rm(output, { recursive: true, force: true });
-
-await mkdir(join(output, 'icons'), { recursive: true });
-
-await mkdir(join(output, 'fonts'), { recursive: true });
-
-await mkdir(join(output, 'licenses'), { recursive: true });
-
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));
 
 const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 
-if (manifest.version !== pkg.version) {
-  throw new Error('Manifest and package versions must match');
+const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
+
+if (
+  [pkg.version, lock.version, lock.packages[''].version].some(
+    (version) => version !== manifest.version,
+  )
+) {
+  throw new Error('Manifest, package and lockfile versions must match');
 }
 
-await cp(join(root, 'manifest.json'), join(output, 'manifest.json'));
+await rm(output, { recursive: true, force: true });
+
+for (const directory of ['icons', 'fonts', 'licenses']) {
+  await mkdir(join(output, directory), { recursive: true });
+}
+
+const fontDir = join(root, 'node_modules/@fontsource-variable/open-sans');
+
+const copies = [
+  ['manifest.json', 'manifest.json'],
+  ['assets/cleanx.svg', 'icons/cleanx.svg'],
+  ['assets/licenses/Minimal-Twitter-MIT.txt', 'licenses/Minimal-Twitter-MIT.txt'],
+  [join(fontDir, 'LICENSE'), 'licenses/Open-Sans-OFL.txt'],
+  ...['base.css', 'settings.css', 'privacy.css'].map((file) => [`src/ui/${file}`, file]),
+];
+
+await Promise.all(
+  copies.map(([source, destination]) => copyFile(resolve(root, source), join(output, destination))),
+);
 
 const template = await readFile(join(root, 'src/ui/settings.html'), 'utf8');
 
@@ -41,19 +57,11 @@ await writeFile(
 
 await writeFile(join(output, 'options.html'), template);
 
-for (const file of ['base.css', 'settings.css', 'privacy.css']) {
-  await cp(join(root, 'src/ui', file), join(output, file));
-}
-
 const privacyTemplate = await readFile(join(root, 'src/ui/privacy.html'), 'utf8');
 
 const policy = await readFile(join(root, 'PRIVACY.md'), 'utf8');
 
 await writeFile(join(output, 'privacy.html'), renderPrivacyPage(privacyTemplate, policy));
-
-await cp(join(root, 'assets/cleanx.svg'), join(output, 'icons/cleanx.svg'));
-
-const fontDir = join(root, 'node_modules/@fontsource-variable/open-sans');
 
 let fontCSS = await readFile(join(root, 'src/shared/fonts.css'), 'utf8');
 
@@ -66,24 +74,18 @@ fontCSS = fontCSS.replaceAll('Open Sans Variable', 'Open Sans').replaceAll('./fi
 
 await writeFile(join(output, 'fonts.css'), fontCSS);
 
-for (const file of await readdir(join(fontDir, 'files'))) {
-  if (/-wght-(normal|italic)\.woff2$/.test(file)) {
-    await cp(join(fontDir, 'files', file), join(output, 'fonts', file));
-  }
-}
+const fonts = (await readdir(join(fontDir, 'files'))).filter((file) =>
+  /-wght-(normal|italic)\.woff2$/.test(file),
+);
 
-await cp(join(fontDir, 'LICENSE'), join(output, 'licenses/Open-Sans-OFL.txt'));
-
-await cp(
-  join(root, 'assets/licenses/Minimal-Twitter-MIT.txt'),
-  join(output, 'licenses/Minimal-Twitter-MIT.txt'),
+await Promise.all(
+  fonts.map((file) => copyFile(join(fontDir, 'files', file), join(output, 'fonts', file))),
 );
 
 for (const size of [16, 32, 48, 128]) {
-  let image = sharp(join(root, 'assets/cleanx.svg')).resize(
-    size === 128 ? 96 : size,
-    size === 128 ? 96 : size,
-  );
+  const iconSize = size === 128 ? 96 : size;
+
+  let image = sharp(join(root, 'assets/cleanx.svg')).resize(iconSize, iconSize);
 
   if (size === 128) {
     image = image.extend({
@@ -98,10 +100,12 @@ for (const size of [16, 32, 48, 128]) {
   await image.png().toFile(join(output, 'icons', `icon${size}.png`));
 }
 
+const watch = process.argv.includes('--watch');
+
 const shared = {
   bundle: true,
   target: 'chrome120',
-  minify: !process.argv.includes('--watch'),
+  minify: !watch,
   legalComments: 'eof',
   logLevel: 'info',
 };
@@ -122,7 +126,7 @@ const jobs = [
   },
 ];
 
-if (process.argv.includes('--watch')) {
+if (watch) {
   for (const job of jobs) {
     const ctx = await context(job);
 

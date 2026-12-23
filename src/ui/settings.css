@@ -208,6 +208,13 @@ input:focus-visible {
   color: var(--muted);
 }
 
+.switch,
+.nav-glyph {
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
 .switch {
   appearance: none;
   flex: none;
@@ -219,8 +226,6 @@ input:focus-visible {
   margin: 0;
   position: relative;
   cursor: pointer;
-  transition: background 0.15s,
-  border-color 0.15s;
 }
 
 .switch:before {
@@ -360,8 +365,6 @@ input[type='range'] {
   border: 1px solid var(--control);
   border-radius: 12px;
   background: var(--raised);
-  transition: background 0.15s,
-  border-color 0.15s;
 }
 
 .nav-toggle[aria-pressed='true'] {

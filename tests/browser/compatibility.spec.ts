@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { createLayoutPage, setPreferences } from '../support/layout.ts';
 import {
   closeModal,
   finishModalSamples,
@@ -27,15 +27,11 @@ for (const referenceFirst of [true, false]) {
         referenceFirst,
       });
       try {
-        const html = await layoutFixture(layout);
-        await app.context.route('https://x.com/**', (route) =>
-          route.fulfill({ contentType: 'text/html', body: html }),
-        );
         await app.context.route(
           'https://raw.githubusercontent.com/**',
           (route) => route.abort(),
         );
-        const page = await app.context.newPage();
+        const page = await createLayoutPage(app.context, layout);
         await page.goto('https://x.com/alice');
         await addNavigationCases(page);
         await addProfileToolbar(page);
@@ -60,6 +56,7 @@ for (const referenceFirst of [true, false]) {
           centerNavigation: true,
           hideGrokDrawer: true,
           hideGrokSummaries: true,
+          hideProfileSearch: true,
           hideFollowCount: true,
           hideMutualFollowers: true,
           hideSuggestions: true,

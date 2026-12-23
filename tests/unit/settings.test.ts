@@ -7,8 +7,9 @@ import {
   defaultSettings,
   fromStorage,
   normalizeSettings,
-  resetSettings,
   saveSettings,
+  watchSettings,
+  type Settings,
 } from '../../src/shared/settings.ts';
 
 test('install defaults enable minimal layout and Open Sans only', () => {
@@ -35,7 +36,10 @@ test('install defaults enable minimal layout and Open Sans only', () => {
   assert.equal(settings.hideBookmarkCount, false);
   assert.equal(settings.hideBoostButton, false);
   assert.equal(settings.hideVerificationBanner, false);
+  assert.equal(settings.hideProfileName, false);
   assert.equal(settings.hideProfileHandle, false);
+  assert.equal(settings.hideProfileHeaderCount, false);
+  assert.equal(settings.hideProfileSearch, false);
   assert.equal(settings.hideParodyLabel, false);
   assert.equal(settings.hideProfileBirthdate, false);
   assert.equal(settings.hideProfileJoinDate, false);
@@ -52,6 +56,7 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
     hideBio: true,
     'cleanx.enabled': false,
     'cleanx.hideStickyHeader': true,
+    'cleanx.trendsOnHome': true,
     'cleanx.hideBirthdate': true,
     'cleanx.hideNav.lists': true,
     'cleanx.hideNav.communities': true,
@@ -65,6 +70,9 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
     'cleanx.hideBookmarkCount': 'true',
     'cleanx.hideBoostButton': 'true',
     'cleanx.hideVerificationBanner': 'true',
+    'cleanx.hideProfileName': 'true',
+    'cleanx.hideProfileHeaderCount': 1,
+    'cleanx.hideProfileSearch': 'false',
     'cleanx.hideAffiliates': 'true',
   });
   assert.equal(result.enabled, false);
@@ -120,91 +128,123 @@ test('invalid timeline widths leave the native default in place', () => {
   }
 });
 
-test('reset removes retired preferences while preserving unrelated storage', async () => {
-  const stored: Record<string, unknown> = {
-    'cleanx.version': 1,
-    'cleanx.hideStickyHeader': true,
-    'cleanx.trendsOnHome': true,
-    'cleanx.hideBirthdate': true,
-    'cleanx.hideNav.lists': true,
-    'cleanx.hideNav.communities': true,
-    'cleanx.hideNav.creatorStudio': true,
-    'cleanx.hideNav.jobs': true,
-    'cleanx.hideNav.topics': true,
-    'cleanx.hideNav.verifiedOrgs': true,
-    'cleanx.hideProfileBirthdate': true,
-    'cleanx.hideProfileJoinDate': true,
-    'cleanx.timelineWidth': 1000,
-    'cleanx.hideBio': true,
-    'cleanx.hideProfessionalCategory': true,
-    'cleanx.hideAccountButton': true,
-    'cleanx.hideMore': true,
-    'cleanx.hideBookmarkCount': true,
-    'cleanx.hideBoostButton': true,
-    'cleanx.hideVerificationBanner': true,
-    'cleanx.hideProfileHandle': true,
-    'cleanx.hideParodyLabel': true,
-    'cleanx.hideAffiliates': true,
-    'cleanx.profileDefaultPage': 'photos',
-    unrelated: 'keep',
-  };
-  const previous = globalThis.chrome;
-  globalThis.chrome = {
-    storage: {
-      local: {
-        remove: async (keys: string[]) => {
-          for (const key of keys) {
-            delete stored[key];
-          }
-        },
-      },
-    },
-  } as unknown as typeof chrome;
-  try {
-    await resetSettings();
-    assert.deepEqual(stored, { unrelated: 'keep' });
-  } finally {
-    globalThis.chrome = previous;
-  }
+test('changing a settings snapshot cannot change future defaults', () => {
+  const settings = defaultSettings();
+  settings.hideBio = true;
+  settings.minimalLayout = false;
+  assert.equal(defaultSettings().hideBio, false);
+  assert.equal(defaultSettings().minimalLayout, true);
 });
 
-test('changing a single control writes only that setting and the schema version', async () => {
-  let saved: unknown;
+type Listener = (changes: Record<string, chrome.storage.StorageChange>, area: string) => void;
+
+function mockStorage(get: () => Promise<Record<string, unknown>>) {
   const previous = globalThis.chrome;
+  const listeners = new Set<Listener>();
+  const writes: unknown[] = [];
   globalThis.chrome = {
     storage: {
       local: {
+        get,
         set: async (value: unknown) => {
-          saved = value;
+          writes.push(value);
         },
+      },
+      onChanged: {
+        addListener: (listener: Listener) => listeners.add(listener),
+        removeListener: (listener: Listener) => listeners.delete(listener),
       },
     },
   } as unknown as typeof chrome;
-  try {
-    await saveSettings({ hideBio: true });
-    assert.deepEqual(saved, { 'cleanx.version': 1, 'cleanx.hideBio': true });
-    await saveSettings({ timelineWidth: 825 });
-    assert.deepEqual(saved, { 'cleanx.version': 1, 'cleanx.timelineWidth': 825 });
-    await saveSettings({ hideBookmarkCount: true });
-    assert.deepEqual(saved, {
-      'cleanx.version': 1,
-      'cleanx.hideBookmarkCount': true,
-    });
-    assert.equal(
-      countChanges(fromStorage(saved as Record<string, unknown>)),
-      3,
-    );
-    await saveSettings({ hideAffiliates: true });
-    assert.deepEqual(saved, {
-      'cleanx.version': 1,
-      'cleanx.hideAffiliates': true,
-    });
-    assert.equal(
-      countChanges(fromStorage(saved as Record<string, unknown>)),
-      3,
-    );
-  } finally {
-    globalThis.chrome = previous;
+  return {
+    listeners,
+    writes,
+    notify(changes: Parameters<Listener>[0], area = 'local') {
+      listeners.forEach((listener) => listener(changes, area));
+    },
+    restore() {
+      globalThis.chrome = previous;
+    },
+  };
+}
+
+test('live changes win over a pending read and update only the affected local settings', async (t) => {
+  let reads = 0;
+  const storage = mockStorage(async () => {
+    reads++;
+    return { 'cleanx.hideBio': false, 'cleanx.minimalLayout': false, 'cleanx.timelineWidth': 725 };
+  });
+  t.after(storage.restore);
+  const snapshots: Settings[] = [];
+  const stop = watchSettings((settings) => snapshots.push(settings), (error) => {
+    throw error;
+  });
+  storage.notify({
+    'cleanx.hideBio': { newValue: true },
+    'cleanx.minimalLayout': { oldValue: false },
+  });
+  assert.equal(snapshots.length, 0);
+  await Promise.resolve();
+  assert.deepEqual(snapshots, [{ ...defaultSettings(), hideBio: true, timelineWidth: 725 }]);
+
+  storage.notify({ 'cleanx.hideBio': { newValue: false } }, 'sync');
+  storage.notify({ 'cleanx.version': { newValue: 1 }, 'cleanx.trendsOnHome': { newValue: true } });
+  assert.equal(snapshots.length, 1);
+  storage.notify({
+    'cleanx.timelineWidth': { newValue: 777 },
+    'cleanx.hideBio': { oldValue: true },
+    'cleanx.profileDefaultPage': { newValue: 'photos' },
+  });
+  assert.deepEqual(snapshots[1], { ...defaultSettings(), profileDefaultPage: 'photos' });
+  assert.equal(reads, 1);
+  stop();
+  assert.equal(storage.listeners.size, 0);
+});
+
+test('stopping a settings watcher cancels pending startup callbacks', async (t) => {
+  const storage = mockStorage(async () => ({}));
+  t.after(storage.restore);
+  const snapshots: Settings[] = [];
+  const stop = watchSettings((settings) => snapshots.push(settings), (error) => {
+    throw error;
+  });
+  stop();
+  await Promise.resolve();
+  assert.deepEqual(snapshots, []);
+  assert.equal(storage.listeners.size, 0);
+});
+
+test('the settings watcher reports startup errors', async (t) => {
+  const error = new Error('Storage unavailable');
+  const storage = mockStorage(async () => {
+    throw error;
+  });
+  t.after(storage.restore);
+  const failure = new Promise<unknown>((resolve, reject) => {
+    watchSettings(reject, resolve);
+  });
+  assert.equal(await failure, error);
+  assert.equal(storage.listeners.size, 0);
+});
+
+test('changing a single control writes only that setting and the schema version', async (t) => {
+  const storage = mockStorage(async () => ({}));
+  t.after(storage.restore);
+  for (const patch of [
+    { hideBio: true },
+    { timelineWidth: 825 },
+    { hideBookmarkCount: true },
+    { hideProfileName: true },
+    { hideProfileHeaderCount: true },
+    { hideProfileSearch: true },
+    { hideAffiliates: true },
+    { profileDefaultPage: 'photos' },
+  ] as const) {
+    await saveSettings(patch);
+    const [key, value] = Object.entries(patch)[0]!;
+    const expected = { 'cleanx.version': 1, [`cleanx.${key}`]: value };
+    assert.deepEqual(storage.writes.pop(), expected);
+    assert.equal(countChanges(fromStorage(expected)), 3);
   }
 });
 
@@ -231,7 +271,7 @@ test('profile detection excludes application routes and status pages', () => {
   }
 });
 
-test('profile default accepts only supported destinations and counts as one preference', async () => {
+test('profile default accepts only supported destinations and counts as one preference', () => {
   for (const value of ['all', 'media', 'photos']) {
     const settings = fromStorage({ 'cleanx.profileDefaultPage': value });
     assert.equal(settings.profileDefaultPage, value);
@@ -241,26 +281,6 @@ test('profile default accepts only supported destinations and counts as one pref
     const settings = fromStorage({ 'cleanx.profileDefaultPage': value });
     assert.equal(settings.profileDefaultPage, 'default');
     assert.equal(countChanges(settings), 2);
-  }
-  let saved: unknown;
-  const previous = globalThis.chrome;
-  globalThis.chrome = {
-    storage: {
-      local: {
-        set: async (value: unknown) => {
-          saved = value;
-        },
-      },
-    },
-  } as unknown as typeof chrome;
-  try {
-    await saveSettings({ profileDefaultPage: 'photos' });
-    assert.deepEqual(saved, {
-      'cleanx.version': 1,
-      'cleanx.profileDefaultPage': 'photos',
-    });
-  } finally {
-    globalThis.chrome = previous;
   }
 });
 

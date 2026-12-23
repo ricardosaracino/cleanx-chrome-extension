@@ -1,16 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences } from '../support/layout.ts';
+import { createLayoutPage, setPreferences } from '../support/layout.ts';
 
 for (const variant of ['classic', 'modern']) {
   test(`${variant}: the inline reply toolbar stays usable after typing`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.setViewportSize({ width: 1920, height: 916 });
       await page.goto('https://x.com/alice/status/123');
       const primary = page.locator(
@@ -54,9 +50,9 @@ for (const variant of ['classic', 'modern']) {
           counter.hidden = !value;
           counter.innerHTML = value
             ? `<div role="status">
-                 <span role="progressbar" aria-label="Characters used" aria-valuenow="${value.length}"
-                   aria-valuemin="0" aria-valuemax="280" style="display:block;width:20px;height:20px"></span>
-               </div>`
+                <span role="progressbar" aria-label="Characters used" aria-valuenow="${value.length}"
+                  aria-valuemin="0" aria-valuemax="280" style="display:block;width:20px;height:20px"></span>
+              </div>`
             : '';
         });
       }, variant === 'classic');

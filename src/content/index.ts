@@ -1,10 +1,4 @@
-import {
-  countChanges,
-  defaultSettings,
-  loadSettings,
-  watchSettings,
-  type Settings,
-} from '../shared/settings.ts';
+import { countChanges, defaultSettings, watchSettings, type Settings } from '../shared/settings.ts';
 import { Effects, type Targets } from './effects.ts';
 import { grokSummaryTargets } from './grok.ts';
 import { LayoutController } from './layout.ts';
@@ -83,7 +77,7 @@ function reconcile(): void {
   scheduleLayout();
 
   if (!page.modalOpen) {
-    homeTimeline.reconcile(document, settings.followingDefault);
+    homeTimeline.reconcile(document, page.primary, settings.followingDefault);
   }
 
   if (settings.hideTitleNotifications) {
@@ -162,7 +156,7 @@ function routeChanged(): void {
     const page = pageState.context.resolve(document);
 
     if (initialized && settings.enabled && !page.modalOpen) {
-      homeTimeline.reconcile(document, settings.followingDefault, routeChanged);
+      homeTimeline.reconcile(document, page.primary, settings.followingDefault, routeChanged);
     }
   }
 
@@ -223,10 +217,6 @@ function apply(next: Settings): void {
 
     return;
   }
-
-  pageState.context.resolve(document);
-
-  profileDefault.reconcile(document, pageState.context.current);
 
   active = true;
 
@@ -355,16 +345,6 @@ stopWatching = watchSettings((next) => {
 
   apply(next);
 }, dispose);
-
-void loadSettings()
-  .then((next) => {
-
-    if (!initialized) {
-      initialized = true;
-      apply(next);
-    }
-  })
-  .catch(dispose);
 
 window.addEventListener('resize', schedule, { passive: true });
 window.addEventListener('popstate', routeChanged);

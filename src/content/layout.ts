@@ -1,6 +1,15 @@
 import type { Settings } from '../shared/settings.ts';
 import type { PageContext } from './page-context.ts';
-import { allowsContentWidth, allowsMinimalLayout, primaryColumn, queryAll } from './selectors.ts';
+import { queryAll } from './selectors.ts';
+
+function visibleBounds(element: Element): DOMRect | null {
+
+  const rect = element.getBoundingClientRect();
+
+  return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden'
+    ? rect
+    : null;
+}
 
 // Measurements live in our stylesheet, never in inline styles on X's elements.
 // Observe only the fixed controls: label expansion, fonts, and dock rerenders can
@@ -22,18 +31,14 @@ export class LayoutController {
 
   styles(document: Document, settings: Settings, page: PageContext): string {
 
-    const minimal =
-      settings.minimalLayout && allowsMinimalLayout(page.pathname) && innerWidth >= 1100;
+    const minimal = settings.minimalLayout && page.layoutAllowed && innerWidth >= 1100;
 
-    const native = innerWidth >= 988 ? document.querySelector('[data-cleanx-width-native]') : null;
+    const custom = settings.timelineWidth !== null && page.layoutAllowed && innerWidth >= 988;
+
+    const native = custom && !minimal ? document.querySelector('[data-cleanx-width-native]') : null;
 
     if (!minimal && !native) {
-      if (
-        settings.timelineWidth !== null &&
-        innerWidth >= 988 &&
-        allowsContentWidth(page.pathname) &&
-        !primaryColumn(document)
-      ) {
+      if (custom && !page.primary) {
         return this.nativeStyles;
       }
 
@@ -63,13 +68,6 @@ export class LayoutController {
 
     this.observed = next;
 
-    const visible = (element: Element) => {
-
-      const rect = element.getBoundingClientRect();
-
-      return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
-    };
-
     if (native?.parentElement) {
       const parent = native.parentElement;
 
@@ -85,23 +83,29 @@ export class LayoutController {
 
       const boundary = main && main !== native ? main : parent;
 
-      const bounds = boundary.getBoundingClientRect();
+      const bounds = boundary === parent ? rect : boundary.getBoundingClientRect();
 
       const outerPadding = boundary === parent ? 0 : px(getComputedStyle(boundary).paddingRight);
 
-      const sidebars = queryAll(parent, '[data-cleanx-width-sidebar]').filter(visible);
+      let reserved = 0;
 
-      const reserved = sidebars.reduce((total, sidebar) => {
+      for (const sidebar of controls) {
+        if (!sidebar.matches('[data-cleanx-width-sidebar]') || !parent.contains(sidebar)) {
+          continue;
+        }
 
-        const sidebarStyle = getComputedStyle(sidebar);
+        const sidebarRect = visibleBounds(sidebar);
 
-        return (
-          total +
-          sidebar.getBoundingClientRect().width +
-          px(sidebarStyle.marginLeft) +
-          px(sidebarStyle.marginRight)
-        );
-      }, 0);
+        if (sidebarRect) {
+          const sidebarStyle = getComputedStyle(sidebar);
+
+          reserved +=
+            sidebarRect.width +
+            px(sidebarStyle.marginLeft) +
+            px(sidebarStyle.marginRight) +
+            px(style.columnGap);
+        }
+      }
 
       const available = Math.floor(
         Math.max(
@@ -111,8 +115,7 @@ export class LayoutController {
             outerPadding -
             px(style.paddingLeft) -
             px(style.paddingRight) -
-            reserved -
-            px(style.columnGap) * sidebars.length,
+            reserved,
         ),
       );
 
@@ -121,21 +124,29 @@ export class LayoutController {
       return this.nativeStyles;
     }
 
-    const navEnd = Math.max(
-      0,
-      ...queryAll(document, '[data-cleanx-nav-stack]')
-        .filter(visible)
-        .map((el) => el.getBoundingClientRect().right),
-    );
-
-    const compose = document.querySelector('[data-cleanx-compose]');
+    const compose = controls.find((element) => element.matches('[data-cleanx-compose]'));
 
     const postWidth = compose?.getBoundingClientRect().width ?? 52;
 
+    let navEnd = 0;
     let bottom = 24;
 
-    for (const dock of queryAll(document, '[data-cleanx-dock-launcher]').filter(visible)) {
-      const rect = dock.getBoundingClientRect();
+    for (const control of controls) {
+      if (!control.matches('[data-cleanx-nav-stack], [data-cleanx-dock-launcher]')) {
+        continue;
+      }
+
+      const rect = visibleBounds(control);
+
+      if (!rect) {
+        continue;
+      }
+
+      if (control.matches('[data-cleanx-nav-stack]')) {
+        navEnd = Math.max(navEnd, rect.right);
+
+        continue;
+      }
 
       if (
         rect.right > innerWidth - 16 - postWidth - 12 &&
@@ -147,10 +158,8 @@ export class LayoutController {
       }
     }
 
-    const primary = primaryColumn(document);
-
-    if (primary) {
-      this.freeSpace = innerWidth - primary.getBoundingClientRect().right;
+    if (page.primary) {
+      this.freeSpace = innerWidth - page.primary.getBoundingClientRect().right;
     }
 
     return `@media(min-width:1100px){html[data-cleanx-route~="minimal"]{--cleanx-nav-clearance:${Math.ceil(navEnd + 16)}px;--cleanx-search-visibility:${this.freeSpace >= 244 ? 'visible' : 'hidden'};--cleanx-trends-visibility:${this.freeSpace >= 332 ? 'visible' : 'hidden'}}html[data-cleanx-route~="minimal"] [data-cleanx-compose]{bottom:${Math.ceil(bottom)}px!important}}`;

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
-import { layoutFixture, setPreferences, useNativeAppearance } from '../support/layout.ts';
+import { createLayoutPage, setPreferences, useNativeAppearance } from '../support/layout.ts';
 import {
   addProfileConnections,
   addProfileToolbar,
@@ -9,11 +9,7 @@ import {
 test('native profile toolbar without a heading stays sticky with retired preferences', async () => {
   const app = await launchCleanX();
   try {
-    const html = await layoutFixture('modern');
-    await app.context.route('https://x.com/**', (route) =>
-      route.fulfill({ contentType: 'text/html', body: html }),
-    );
-    const page = await app.context.newPage();
+    const page = await createLayoutPage(app.context, 'modern');
     await page.goto('https://x.com/alice');
     await addProfileToolbar(page);
     await page.evaluate(() => {
@@ -40,6 +36,8 @@ test('native profile toolbar without a heading stays sticky with retired prefere
       'position',
       'sticky',
     );
+    await expect(page.locator('#profile-search')).toBeVisible();
+    await setPreferences(app.settings, { hideProfileSearch: true });
     await expect(page.locator('#profile-search')).toBeHidden();
     await page.evaluate(() => scrollTo(0, 900));
     await expect
@@ -60,11 +58,7 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: layout overflow preserves native sticky headers and vertical scrollers`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.goto('https://x.com/alice');
       await addProfileToolbar(page);
       await page.locator('#profile').evaluate((el) => el.remove());
@@ -75,6 +69,7 @@ for (const variant of ['classic', 'modern']) {
         .evaluate((el) => (el.style.overflowX = 'hidden'));
       await setPreferences(app.settings, {
         minimalLayout: true,
+        hideProfileSearch: true,
       });
       await expect(page.locator('#profile-search')).toBeHidden();
       await page.evaluate(() => scrollTo(0, 900));
@@ -139,11 +134,7 @@ for (const variant of ['classic', 'modern']) {
     const app = await launchCleanX();
     try {
       await useNativeAppearance(app.settings);
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.setViewportSize({ width: 1920, height: 916 });
       await page.goto('https://x.com/home');
       await page.evaluate(() => history.pushState({}, '', '/alice'));
@@ -176,6 +167,8 @@ for (const variant of ['classic', 'modern']) {
         hideStickyHeader: true,
         timelineWidth: 800,
       });
+      await expect(page.locator('#profile-search')).toBeVisible();
+      await app.settings.getByRole('switch', { name: 'Hide profile search' }).check();
       await expect(page.locator('#profile-search')).toBeHidden();
       await expect(page.locator('#profile-summary')).toBeVisible();
       await expect(page.locator('form[role=search]')).toBeVisible();
@@ -224,14 +217,18 @@ for (const variant of ['classic', 'modern']) {
       await expect(page.locator('#profile-follow')).toHaveText('Requested');
       await expect(page.locator('#profile-follow')).toBeInViewport();
       await setPreferences(app.settings, { minimalLayout: false });
-      await expect(page.locator('#profile-search')).toBeVisible();
+      await expect(page.locator('#profile-search')).toBeHidden();
       await expect(page.locator('#profile-follow')).toBeInViewport();
+      await page.setViewportSize({ width: 800, height: 916 });
+      await expect(page.locator('#profile-search')).toBeHidden();
       await setPreferences(app.settings, { minimalLayout: true });
       await expect(page.locator('#profile-toolbar')).toBeInViewport();
-      await page.setViewportSize({ width: 800, height: 916 });
-      await expect(page.locator('#profile-search')).toBeVisible();
+      await expect(page.locator('#profile-search')).toBeHidden();
       await expect(page.locator('#profile-follow')).toBeInViewport();
       await page.setViewportSize({ width: 1920, height: 916 });
+      await app.settings.getByRole('switch', { name: 'Hide profile search' }).uncheck();
+      await expect(page.locator('#profile-search')).toBeVisible();
+      await setPreferences(app.settings, { hideProfileSearch: true });
       await expect(page.locator('#profile-search')).toBeHidden();
       // Replacement headers pick up Search hiding directly through CSS.
       await addProfileToolbar(page);
@@ -266,11 +263,7 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: profile connection sections collapse completely and restore independently`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.goto('https://x.com/alice');
       await addProfileConnections(page);
       const initialHeight = await page
@@ -369,11 +362,7 @@ for (const variant of ['classic', 'modern']) {
   test(`${variant}: Grok summaries hide across content and menus independently of dock and navigation`, async () => {
     const app = await launchCleanX();
     try {
-      const html = await layoutFixture(variant);
-      await app.context.route('https://x.com/**', (route) =>
-        route.fulfill({ contentType: 'text/html', body: html }),
-      );
-      const page = await app.context.newPage();
+      const page = await createLayoutPage(app.context, variant);
       await page.goto('https://x.com/alice');
       await addProfileToolbar(page);
       await page.evaluate(() => {
@@ -407,7 +396,7 @@ for (const variant of ['classic', 'modern']) {
       ];
       await setPreferences(app.settings, { minimalLayout: true });
       await expect(page.locator('#profile-summary')).toBeVisible();
-      await expect(page.locator('#profile-search')).toBeHidden();
+      await expect(page.locator('#profile-search')).toBeVisible();
       await setPreferences(app.settings, {
         minimalLayout: false,
         hideGrokSummaries: true,

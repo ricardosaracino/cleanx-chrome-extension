@@ -15,6 +15,9 @@ export const pageShell = {
 };
 
 export const selectors = {
+  avatar:
+    '.x-avatar, [data-slot="xds-avatar"], [data-testid^="UserAvatar"], img[src*="profile_images"]',
+  overlay: 'dialog, [role="dialog"], [role="menu"]',
   primary:
     '[data-testid="primaryColumn"], html[data-app-version] main, main[class*="--x-main-column-width"]',
   navigation: 'header[role="banner"] nav, [data-rail-overflow] nav',
@@ -76,18 +79,27 @@ export const isHome = (pathname: string) => pathname === '/home' || pathname ===
 
 export const isSearch = (pathname: string) => /^\/search(?:\/|$)/.test(pathname);
 
-export const allowsContentWidth = (pathname: string) =>
-  !/^\/(?:messages|settings|compose|i\/(?:chat|grok|flow))(?:\/|$)/.test(pathname);
+export const pageTarget = (selector: string) =>
+  `:is(${selector}):not(:where(dialog,dialog *,[role="dialog"],[role="menu"],[role="dialog"] *,[role="menu"] *))`;
 
-export const allowsMinimalLayout = allowsContentWidth;
+const pagePrimary = pageTarget(selectors.primary);
 
 export function primaryColumn(document: Document): Element | null {
 
-  return (
-    queryAll(document, selectors.primary).find(
-      (element) => !element.closest('dialog, [role="dialog"], [role="menu"]'),
-    ) ?? null
-  );
+  return document.querySelector(pagePrimary);
+}
+
+// The profile toolbar sits above the cover photo. A classic wrapper can also
+// contain the profile itself, in which case it is too broad to be a toolbar.
+export function profileToolbar(primary: string): string {
+
+  const named = '[data-page-header], [data-testid="TopNavBar"]';
+
+  const body = `${selectors.modernProfile}, [data-testid="profile-header"], [data-testid="UserProfileHeader_Items"]`;
+
+  const excluded = `${body}, ${selectors.posts}, ${selectors.hoverCards}, [data-testid="UserCell"], [role="feed"], aside, form`;
+
+  return `:is(${primary} :is(${named}), ${primary} > :is(header, div.sticky), ${primary} > div > :is(header, div.sticky, div:has([data-testid="TopNavBar"], [data-testid="app-bar-back"]))):not(:has(${body})):not(:where(${excluded}, :is(${excluded}) *))`;
 }
 
 const navPaths: Record<Exclude<NavigationId, 'profile'>, RegExp> = {
@@ -181,7 +193,7 @@ export function queryAll(scope: ParentNode, selector: string): Element[] {
   return Array.from(scope.querySelectorAll(selector));
 }
 
-export function localLinkUrl(link: Element): URL | null {
+export function localLinkUrl(link: Element, base = location.origin): URL | null {
 
   const href = link.getAttribute('href');
 
@@ -191,7 +203,7 @@ export function localLinkUrl(link: Element): URL | null {
 
   try {
 
-    const url = new URL(href, location.origin);
+    const url = new URL(href, base);
 
     return url.origin === location.origin ? url : null;
 
@@ -206,7 +218,7 @@ export function localLinkPath(link: Element): string {
   return localLinkUrl(link)?.pathname ?? '';
 }
 
-export function profileScopes(document: Document, pathname: string): Element[] {
+export function profileScopes(document: Document, primary: Element | null): Element[] {
 
   const scopes = new Set(queryAll(document, selectors.hoverCards));
 
@@ -219,9 +231,7 @@ export function profileScopes(document: Document, pathname: string): Element[] {
     }
 
     if (
-      popup.querySelector(
-        '.x-avatar, [data-slot="xds-avatar"], [data-testid^="UserAvatar"], img[src*="profile_images"]',
-      ) &&
+      popup.querySelector(selectors.avatar) &&
       queryAll(popup, 'a[href]').some((link) => {
 
         const path = localLinkPath(link);
@@ -233,33 +243,29 @@ export function profileScopes(document: Document, pathname: string): Element[] {
     }
   });
 
-  if (isProfilePath(pathname)) {
-    const primary = primaryColumn(document);
+  if (primary) {
+    queryAll(primary, `${selectors.modernProfile}, [data-testid="profile-header"]`)
+      .filter(
+        (scope) =>
+          !scope.closest(
+            'article, [data-testid="UserCell"], [role="dialog"], form, [contenteditable="true"]',
+          ),
+      )
+      .forEach((scope) => scopes.add(scope));
+    queryAll(
+      primary,
+      '[data-testid="UserProfileHeader_Items"], [data-testid="UserDescription"], [data-testid="UserName"], [data-testid="UserProfessionalCategory"]',
+    ).forEach((anchor) => {
 
-    if (primary) {
-      queryAll(primary, `${selectors.modernProfile}, [data-testid="profile-header"]`)
-        .filter(
-          (scope) =>
-            !scope.closest(
-              'article, [data-testid="UserCell"], [role="dialog"], form, [contenteditable="true"]',
-            ),
-        )
-        .forEach((scope) => scopes.add(scope));
-      queryAll(
-        primary,
-        '[data-testid="UserProfileHeader_Items"], [data-testid="UserDescription"], [data-testid="UserName"], [data-testid="UserProfessionalCategory"]',
-      ).forEach((anchor) => {
-
-        if (
-          !anchor.closest(
-            'article, [data-testid="tweet"], [data-testid="UserCell"], [role="dialog"]',
-          ) &&
-          anchor.parentElement
-        ) {
-          scopes.add(anchor.parentElement);
-        }
-      });
-    }
+      if (
+        !anchor.closest(
+          'article, [data-testid="tweet"], [data-testid="UserCell"], [role="dialog"]',
+        ) &&
+        anchor.parentElement
+      ) {
+        scopes.add(anchor.parentElement);
+      }
+    });
   }
 
   return [...scopes].filter(
