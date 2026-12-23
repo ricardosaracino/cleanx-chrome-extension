@@ -789,7 +789,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       for (const [name, selected] of [['Home', true], ['Calls', false]] as const) {
         const button = surface.getByRole('button', { name, exact: true });
         const glyph = button.locator('.nav-glyph');
-        const color = selected ? 'rgb(29, 161, 242)' : 'rgb(179, 179, 179)';
+        const color = selected ? 'rgb(29, 155, 240)' : 'rgb(179, 179, 179)';
         await expect(button).toHaveAttribute('aria-pressed', String(selected));
         await expect(button.locator('.nav-label')).toHaveCSS('color', color);
         await expect(glyph.locator('svg')).toHaveCSS('stroke', color);

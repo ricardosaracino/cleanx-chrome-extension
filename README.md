@@ -36,11 +36,13 @@ These examples use a 750px timeline and hide view counts, like counts and profil
 
 The 550px-wide settings popup and full-page options view share preferences. The popup scrolls vertically within a 590px maximum height. Changes apply to open tabs automatically. Turn off **Enable customizations** to pause without losing your choices. Use **Interface** → **Hide Trends** to hide trending topics, including the floating card on Home. Profile controls do not change your saved account information.
 
-Under **Interface**, **Transparent search bar** and **Transparent Post button** sit below their respective hide switches. The transparent shortcut shows just “Post” in white in the sidebar or floating position. Hiding either control preserves its transparency setting.
+Under **Interface**, **Transparent search bar** and **Transparent Post button** sit below their respective hide switches. The transparent shortcut shows “Post” in black in light mode and white in dark mode, both in the sidebar and when floating. Hiding either control preserves its transparency setting.
 
 Under **Navigation**, all shortcuts start selected in blue. Deselect a shortcut to hide it from the sidebar and More menu. Its icon turns gray with a slash. Select it again to restore it.
 
 Turn on **Hide X logo**, **Hide account** or **Hide More menu** to remove that item from the sidebar and close the gap. The Profile shortcut has its own button in the grid.
+
+**Minimal layout** gives the page a thin scrollbar with a transparent track and no arrows. It switches between black in light mode and white in dark mode. Replies in the media viewer still scroll without a second scrollbar.
 
 At desktop widths of 1100px and up, Minimal layout places your account directly below the navigation and floats the native Post button at the bottom right. **Center navigation vertically** moves the menu and account together. Short windows keep the menu scrollable. **Icons only** hides navigation text, including Chat and More, and shows only the account avatar. At widths of 1280px and up, **On hover** reveals each item's label when its full clickable area, including padding, is hovered or it receives keyboard focus. This includes More and account details. Empty sidebar space reveals no labels, and clicking an item does not keep its label visible after the pointer leaves. Labels remain available to screen readers, and opened menus retain their text.
 

@@ -4,6 +4,10 @@
 
 ### Improved
 
+- Increase the button text for **Default timeline**, **Default profile tab** and **Navigation style** to 13.5px in the popup and settings page. Stack choices below their headings in windows narrower than 520px so the labels stay on one line.
+- Standardize the popup, settings and privacy page backgrounds on zinc-950 (`#09090B`). Use zinc-900 (`#18181B`) for settings cards and the version badge, and `#1D9BF0` for blue accents and the extension icon.
+- Give the X page scrollbar a slim thumb, a transparent track and no arrow buttons in **Minimal layout**. The thumb is black in light mode and white in dark mode. Hide the extra scrollbar beside replies in the media viewer while keeping replies scrollable.
+- Match the **Transparent Post button** label to X’s theme in the sidebar and when floating. Use black text in light mode and white text in dark mode. Adjust the shadow and the background on hover and focus to keep the label readable.
 - Use the same Open Sans font stack in the popup, settings, privacy policy and on X when **Use Open Sans font** is on. Register the bundled regular and italic fonts as **Open Sans** and fall back to the system UI font when needed.
 
 ### Fixed
@@ -26,7 +30,7 @@
 - Close the toolbar popup with the smaller × button beside the **CleanX** heading. It keeps the same click area and finishes saving pending changes before closing.
 - Choose **For You** or **Following** under **Default timeline**. CleanX selects the feed once per Home visit and respects manual switches.
 - Choose **Posts**, **Posts All**, **Media** or **Photos** under **Default profile tab**. Media opens the unfiltered media tab and Photos selects the photo filter.
-- Turn on **Transparent Post button** to keep “Post” centered and white on the sidebar or floating shortcut. The background changes from transparent to dark gray on hover or focus. Turn it off to restore X’s original text or icon color immediately. The option starts off and leaves the composer’s submit button unchanged.
+- Turn on **Transparent Post button** to keep “Post” centered on the sidebar or floating shortcut. The background changes from transparent to gray on hover or focus. Turn it off to restore X’s original text or icon color immediately. The option starts off and leaves the composer’s submit button unchanged.
 - Hide the @handle and the “Parody account” label with its mask icon independently on profiles and hover cards. Both switches start off. Hiding either row keeps the display name and verification badge visible.
 - Hide dates of birth and join dates independently on profiles and hover cards. The details row collapses when the last visible field is hidden. Both switches start off, even if an earlier installation saved a Birthdate preference.
 - Turn on **Show descriptions** for brief explanations in the popup and settings page. The switch starts off and remembers your choice.

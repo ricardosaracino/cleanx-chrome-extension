@@ -31,6 +31,85 @@ async function geometry(page: Page) {
   });
 }
 
+test('Minimal layout follows the X theme for the page scrollbar and restores native styles', async () => {
+  const app = await launchCleanX();
+  try {
+    await app.context.route('https://x.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><html data-theme="dark" style="color-scheme:light;scrollbar-color:red blue;scrollbar-width:thin">
+          <body style="height:300vh"></body></html>`,
+      }),
+    );
+    const page = await app.context.newPage();
+    await page.goto('https://x.com/home');
+    const root = page.locator('html');
+    const thumbColor = () =>
+      root.evaluate((el) => getComputedStyle(el, '::-webkit-scrollbar-thumb').backgroundColor);
+    await expect(root).toHaveCSS('scrollbar-color', 'auto');
+    await expect(root).toHaveCSS('scrollbar-width', 'auto');
+    await expect.poll(thumbColor).toBe('rgb(255, 255, 255)');
+    const scrollbar = await root.evaluate((el) => ({
+      width: getComputedStyle(el, '::-webkit-scrollbar').width,
+      inset: getComputedStyle(el, '::-webkit-scrollbar-thumb').borderWidth,
+      track: getComputedStyle(el, '::-webkit-scrollbar-track').backgroundColor,
+      buttons: getComputedStyle(el, '::-webkit-scrollbar-button').display,
+    }));
+    expect(scrollbar).toEqual({
+      width: '10px',
+      inset: '2px',
+      track: 'rgba(0, 0, 0, 0)',
+      buttons: 'none',
+    });
+    await root.evaluate((el) => el.setAttribute('data-theme', 'light'));
+    await expect.poll(thumbColor).toBe('rgb(0, 0, 0)');
+    await setPreferences(app.settings, { minimalLayout: false });
+    await expect(root).toHaveCSS('scrollbar-width', 'thin');
+    await expect(root).toHaveCSS('scrollbar-color', 'rgb(255, 0, 0) rgb(0, 0, 255)');
+  } finally {
+    await app.close();
+  }
+});
+
+test('Minimal layout keeps media replies scrollable without a second scrollbar', async () => {
+  const app = await launchCleanX();
+  try {
+    await app.context.route('https://x.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><html data-theme="dark">
+          <style>body{height:300vh} .panel{height:120px;overflow-y:auto} article{height:600px}</style>
+          <main role="main">
+            <div data-testid="swipe-to-dismiss"><img alt="Image"></div>
+            <div class="panel" id="replies"><article data-testid="tweet">Reply</article></div>
+            <div class="panel" id="other">Other content</div>
+          </main>
+          <div role="dialog" class="panel" id="composer"><article>Quoted post</article></div>
+        </html>`,
+      }),
+    );
+    const page = await app.context.newPage();
+    await page.goto('https://x.com/alice/status/123/photo/1');
+    const replies = page.locator('#replies');
+    await expect(replies).toHaveCSS('scrollbar-width', 'none');
+    await expect(page.locator('html')).toHaveCSS('scrollbar-width', 'auto');
+    await expect(page.locator('#other')).toHaveCSS('scrollbar-width', 'auto');
+    await expect(page.locator('#composer')).toHaveCSS('scrollbar-width', 'auto');
+    await replies.hover();
+    await page.mouse.wheel(0, 200);
+    await expect.poll(() => replies.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await setPreferences(app.settings, { minimalLayout: false });
+    await expect(replies).toHaveCSS('scrollbar-width', 'auto');
+    await setPreferences(app.settings, { minimalLayout: true });
+    await expect(replies).toHaveCSS('scrollbar-width', 'none');
+    await page.getByTestId('swipe-to-dismiss').evaluate((el) => el.remove());
+    await page.evaluate(() => history.pushState({}, '', '/alice/status/123'));
+    await expect(replies).toHaveCSS('scrollbar-width', 'auto');
+  } finally {
+    await app.close();
+  }
+});
+
 for (const layout of ['classic', 'modern']) {
   test(`${layout}: account follows navigation, centers as a group, and remains accessible on short screens`, async () => {
     const app = await launchCleanX();
@@ -127,6 +206,9 @@ for (const layout of ['classic', 'modern']) {
       const page = await app.context.newPage();
       await page.goto('https://x.com/home');
       const post = page.locator('#compose-space a');
+      const root = page.locator('html');
+      await root.evaluate((el) => el.setAttribute('data-theme', 'light'));
+      const black = 'rgb(0, 0, 0)';
       const white = 'rgb(255, 255, 255)';
       const nativeColor = 'rgb(15, 20, 25)';
       // A native overlay can pin a generated label to the top of the button.
@@ -152,12 +234,15 @@ for (const layout of ['classic', 'modern']) {
       const toggle = app.settings.getByRole('switch', { name: 'Transparent Post button' });
       await toggle.check();
       await expect(post).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-      await expect(post).toHaveCSS('-webkit-text-fill-color', white, { pseudo: 'after' });
+      await expect(post).toHaveCSS('-webkit-text-fill-color', black, { pseudo: 'after' });
       await expect(post).toHaveCSS('color', nativeColor);
       await expect(post).not.toHaveCSS('position', 'fixed');
       await page.locator('#rail-scroll nav a').last().focus();
       await page.keyboard.press('Tab');
       await expect(post).toBeFocused();
+      await expect(post).toHaveCSS('background-color', 'rgb(231, 231, 231)');
+      await expect(post).toHaveCSS('color', black, { pseudo: 'after' });
+      await root.evaluate((el) => el.setAttribute('data-theme', 'dark'));
       await expect(post).toHaveCSS('background-color', 'rgb(24, 24, 24)');
       await expect(post).toHaveCSS('align-items', 'center');
       await expect(post).toHaveCSS('position', 'static', { pseudo: 'after' });
@@ -193,6 +278,9 @@ for (const layout of ['classic', 'modern']) {
       await expect(post).toHaveCSS('content', '"Post"', { pseudo: 'after' });
       await expect(post).toHaveCSS('color', white, { pseudo: 'after' });
       await expect(post).toHaveCSS('-webkit-text-fill-color', white, { pseudo: 'after' });
+      await root.evaluate((el) => el.setAttribute('data-theme', 'light'));
+      await expect(post).toHaveCSS('background-color', 'rgb(231, 231, 231)');
+      await expect(post).toHaveCSS('-webkit-text-fill-color', black, { pseudo: 'after' });
       await page.mouse.move(0, 0);
       await expect(post).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await post.click();

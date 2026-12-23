@@ -1,12 +1,13 @@
 :root {
-  --black: #000;
-  --blue: #1da1f2;
+  --background: #09090b;
+  --panel: #18181b;
+  --blue: #1d9bf0;
   --body-text: #d4d4d8;
   --secondary: #a1a1aa;
   --divider: #3f3f46;
   color-scheme: dark;
   font-family: var(--cleanx-font-family);
-  background: var(--black);
+  background: var(--background);
 }
 
 * {

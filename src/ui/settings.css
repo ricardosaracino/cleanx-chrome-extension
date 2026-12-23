@@ -2,12 +2,12 @@
 
 :root {
   --ui-font-scale: 1.25;
-  --panel: #181818;
   --raised: #262626;
   --line: #303030;
   --control: #484848;
   --switch-border: #777;
   --muted: #b3b3b3;
+  --black: #000;
   --white: #fff;
   font-size: calc(13px * var(--ui-font-scale));
   color: var(--white);
@@ -443,7 +443,7 @@ fieldset {
   padding: 3px;
   gap: 3px;
   border-radius: 9px;
-  background: var(--black);
+  background: var(--background);
   border: 1px solid var(--line);
 }
 
@@ -476,7 +476,8 @@ fieldset {
   height: 100%;
   padding: 6px 0;
   border-radius: 6px;
-  font-size: calc(10px * var(--ui-font-scale));
+  font-size: 13.5px;
+  line-height: 19px;
   color: var(--muted);
   pointer-events: none;
 }
@@ -500,8 +501,8 @@ fieldset {
   margin-top: 8px;
 }
 
-/* Leave space for taller rows while keeping both defaults in the first popup view. */
-@media (min-width: 480px) {
+/* Keep all four profile choices on one line beside their heading when space allows. */
+@media (min-width: 520px) {
   body:not(.show-details) .choice-group legend {
     width: max(38%, 164px);
     margin: 0;

@@ -55,8 +55,29 @@ export function createStyles(settings: Settings, fontURL: string): string {
     );
   }
 
-  if (settings.minimalLayout) {
+  const transparentPost = settings.transparentPostButton && !settings.hidePostButton;
+
+  if (settings.minimalLayout || transparentPost) {
+    // X can select a theme independently of the browser's color scheme.
     rules.push(`
+    html{--cleanx-foreground:CanvasText;--cleanx-background:Canvas;--cleanx-post-hover:ButtonFace}
+    html[data-theme="light"]{--cleanx-foreground:#000;--cleanx-background:#fff;--cleanx-post-hover:#e7e7e7}
+    html[data-theme="dark"]{--cleanx-foreground:#fff;--cleanx-background:#000;--cleanx-post-hover:#181818}`);
+  }
+
+  if (settings.minimalLayout) {
+    // X's media viewer can mount in the main column or in a dialog over the timeline.
+    const mediaReplies = `${minimal} :is(main,dialog,[role="dialog"]):has([data-testid="swipe-to-dismiss"]) :is(div,aside,section):has(${selectors.posts})`;
+
+    // Reset X's native scrollbar properties so Chromium honors the custom thumb and buttons.
+    rules.push(`
+    ${minimal}{scrollbar-width:auto!important;scrollbar-color:auto!important}
+    ${minimal}::-webkit-scrollbar{width:10px!important;height:10px!important;background:transparent!important}
+    ${minimal}::-webkit-scrollbar-track,${minimal}::-webkit-scrollbar-corner{background:transparent!important}
+    ${minimal}::-webkit-scrollbar-button{display:none!important}
+    ${minimal}::-webkit-scrollbar-thumb{background:var(--cleanx-foreground) padding-box!important;border:2px solid transparent!important;border-radius:5px!important}
+    ${mediaReplies}{scrollbar-width:none!important}
+    ${mediaReplies}::-webkit-scrollbar{display:none!important}
     ${minimal} ${sidebar}{visibility:hidden!important;width:0!important;max-width:0!important;min-width:0!important;flex:0 0 0px!important;margin:0!important;padding:0!important}
     ${minimal} ${sidebar} *{visibility:hidden!important}
     ${searchPage} ${sidebar}{display:none!important}
@@ -153,15 +174,15 @@ export function createStyles(settings: Settings, fontURL: string): string {
     rules.push(`${sidebar} :is(${selectors.sidebarSearch}){display:none!important}`);
   }
 
-  if (settings.transparentPostButton && !settings.hidePostButton) {
+  if (transparentPost) {
     const post = pageTarget(selectors.postButton);
 
-    // Reset X's overlay on ::after so the white label stays in flow and the button owns the hover color.
+    // Reset X's overlay on ::after so the label stays in flow and the button owns the hover color.
     rules.push(`
       ${post}{background:transparent!important;border-color:transparent!important;border-radius:9999px!important;box-shadow:none!important;align-items:center!important;align-content:center!important;justify-content:center!important;gap:0!important;font-size:0!important;line-height:0!important;text-align:center!important;text-decoration:none!important}
-      ${post}:is(:hover,:focus){background-color:#181818!important}
+      ${post}:is(:hover,:focus){background-color:var(--cleanx-post-hover)!important}
       ${post}>*,${post}::before{display:none!important}
-      ${post}::after{all:unset!important;content:"Post"!important;font-size:17px!important;line-height:1.25!important;font-weight:700!important;color:#fff!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 0 1px #000,0 0 3px #000,0 1px 2px #000}
+      ${post}::after{all:unset!important;content:"Post"!important;font-size:17px!important;line-height:1.25!important;font-weight:700!important;color:var(--cleanx-foreground)!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 0 1px var(--cleanx-background),0 0 3px var(--cleanx-background),0 1px 2px var(--cleanx-background)}
       ${post}:focus-visible{outline:2px solid #1d9bf0!important;outline-offset:2px}
     `);
   }

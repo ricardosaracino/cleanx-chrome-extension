@@ -46,7 +46,7 @@ for (const [surface, width] of [
       expect(privacy.x + privacy.width).toBeCloseTo(row.x + row.width);
       expect(badge.y + badge.height / 2).toBeCloseTo(privacy.y + privacy.height / 2, 1);
       await link.hover();
-      await expect(link).toHaveCSS('color', 'rgb(29, 161, 242)');
+      await expect(link).toHaveCSS('color', 'rgb(29, 155, 240)');
       await expect(link).toHaveCSS('text-decoration-line', 'underline');
 
       const [policy] = await Promise.all([

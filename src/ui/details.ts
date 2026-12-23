@@ -22,7 +22,7 @@ export const switchDetails: Record<BooleanKey, string> = {
   hideSearch: 'Hide the search bar in the right sidebar.',
   transparentSearch: 'Remove the background from the sidebar search bar.',
   hidePostButton: 'Hide the shortcut for writing a new post.',
-  transparentPostButton: 'Show “Post” in white on a transparent background.',
+  transparentPostButton: 'Show “Post” in black or white to match the X theme.',
   hideTitleNotifications: 'Hide the unread count in the browser tab.',
 
   hideViewCount: postCount('views'),

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Larger text makes timeline, profile tab and navigation choices easier to read.
+- The popup, settings and privacy page share a near-black background. Settings cards are slightly lighter, and blue accents match the updated extension icon.
+- Minimal layout adds a thin scrollbar with no background or arrows and hides the extra bar beside media replies.
+- The scrollbar and transparent Post label are black in light mode and white in dark mode.
 - CleanX and X now use your system font when Open Sans is unavailable.
 - Fixed bios and their links staying visible in some profile previews when Hide bio was on.
 - Removed the scrollbar arrows and background in the popup and settings.
