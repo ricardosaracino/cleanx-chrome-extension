@@ -45,6 +45,7 @@ export const booleanSettings = {
   hideFollowCount: { label: 'Hide followers & following counts' },
   hideAffiliates: { label: 'Hide affiliates' },
   hideMutualFollowers: { label: 'Hide “Followed by”' },
+  hideProfileCommunities: { label: 'Hide communities' },
 } as const;
 
 // Keep the original storage IDs when X renames a shortcut.

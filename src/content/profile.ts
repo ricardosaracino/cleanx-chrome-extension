@@ -37,7 +37,10 @@ const dateIconExcluded = `${bio}, ${bioTranslation}, [data-testid="UserUrl"], [d
 
 const outsideProfile = `${protectedContent}, ${bio}, ${bioTranslation}, ${selectors.hoverCards}, ${selectors.overlay}, [role="tooltip"], [data-slot^="xds-popover-"]`;
 
-const verificationExcluded = `${outsideProfile}, [data-testid="UserName"], [data-testid="UserProfileHeader_Items"]`;
+const headerExcluded = `${outsideProfile}, [data-testid="UserName"], [data-testid="UserProfileHeader_Items"]`;
+
+const website =
+  '[data-testid="UserUrl"], [data-profile-field="website"], :is(div, span):has(> svg[data-icon="icon-link"])';
 
 const verificationActions = 'a[href], button, [role="button"]';
 
@@ -68,7 +71,7 @@ function hideHeaderCount(primary: Element, targets: Targets): void {
     `${profileToolbar(':scope')} :is(h1, h2, div, span) + :is(div, span, p)`,
   );
 
-  const excluded = `${verificationExcluded}, ${selectors.modernProfile}, [data-testid="profile-header"], [role="tablist"], [role="feed"], aside, nav, a, button, [role="button"], [role="heading"]`;
+  const excluded = `${headerExcluded}, ${selectors.modernProfile}, [data-testid="profile-header"], [role="tablist"], [role="feed"], aside, nav, a, button, [role="button"], [role="heading"]`;
 
   for (const subtitle of subtitles) {
     if (
@@ -157,30 +160,66 @@ function bannerDecoration(node: Node): boolean {
   return node.matches(wrappers) && [...node.childNodes].every(bannerDecoration);
 }
 
-function verificationBanners(primary: Element, scopes: Element[]): Element[] {
+function profileHeaderCards(primary: Element, scopes: Element[], settings: Settings): Element[] {
+
+  const headers = scopes.filter(
+    (scope) => primary.contains(scope) && !scope.closest(headerExcluded),
+  );
+
+  const tabs =
+    headers.length &&
+    queryAll(primary, '[role="tablist"]').find((element) => !element.closest(headerExcluded));
+
+  const before = (first: Element, second: Element) =>
+    !!(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  // Classic X can place cards after the profile details but before the tabs.
+  const inHeader = (element: Element) =>
+    headers.some(
+      (header) =>
+        header.contains(element) || (tabs && before(header, element) && before(element, tabs)),
+    );
+
+  const cards = settings.hideVerificationBanner
+    ? verificationBanners(primary, headers, inHeader)
+    : [];
+
+  if (settings.hideProfileCommunities && headers.length) {
+    const excluded = `${headerExcluded}, ${website}, [role="tablist"], [role="feed"], aside, nav`;
+
+    // The localized heading and preview are siblings inside one community link.
+    for (const link of queryAll(primary, 'a[href*="/i/communities/"]')) {
+      if (
+        link.childElementCount >= 2 &&
+        /^\/i\/communities\/\d+\/?$/.test(localLinkPath(link)) &&
+        !link.closest(excluded) &&
+        inHeader(link)
+      ) {
+        cards.push(link);
+      }
+    }
+  }
+
+  return cards;
+}
+
+function verificationBanners(
+  primary: Element,
+  headers: Element[],
+  inHeader: (element: Element) => boolean,
+): Element[] {
 
   // The native ID identifies the whole card, including its unlabeled close
   // button, even before profile metadata or the banner's contents hydrate.
   const banners = new Set(
     queryAll(primary, visitorUpsell).filter(
-      (card) => !card.closest(`${verificationExcluded}, [role="tablist"]`),
+      (card) => !card.closest(`${headerExcluded}, [role="tablist"]`),
     ),
-  );
-
-  const headers = scopes.filter(
-    (scope) => primary.contains(scope) && !scope.closest(verificationExcluded),
   );
 
   if (!headers.length) {
     return [...banners];
   }
-
-  const tabs = queryAll(primary, '[role="tablist"]').find(
-    (element) => !element.closest(verificationExcluded),
-  );
-
-  const before = (first: Element, second: Element) =>
-    !!(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
 
   for (const heading of queryAll(primary, 'h1, h2, h3, [role="heading"], div, span, p, strong')) {
     if (
@@ -188,12 +227,9 @@ function verificationBanners(primary: Element, scopes: Element[]): Element[] {
         (heading.textContent ?? '').trim().replace(/\s+/g, ' '),
       ) ||
       heading.closest(
-        `${visitorUpsell}, ${verificationExcluded}, ${verificationActions}, [role="tablist"]`,
+        `${visitorUpsell}, ${headerExcluded}, ${verificationActions}, [role="tablist"]`,
       ) ||
-      !headers.some(
-        (header) =>
-          header.contains(heading) || (tabs && before(header, heading) && before(heading, tabs)),
-      )
+      !inHeader(heading)
     ) {
       continue;
     }
@@ -206,7 +242,7 @@ function verificationBanners(primary: Element, scopes: Element[]): Element[] {
       card = card.parentElement
     ) {
       if (
-        card.querySelector(`${verificationExcluded}, [role="tablist"]`) ||
+        card.querySelector(`${headerExcluded}, [role="tablist"]`) ||
         headers.some((header) => card!.contains(header))
       ) {
         break;
@@ -449,7 +485,6 @@ function compactWrappers(scope: Element, fields: Element[], targets: Targets): v
 }
 
 const profileDetailKeys = [
-  'hideVerificationBanner',
   'hideProfileHandle',
   'hideParodyLabel',
   'hideBio',
@@ -472,13 +507,12 @@ export function profileTargets(
 
   const { primary, pathname } = page;
 
-  const details = profileDetailKeys.some((key) => settings[key]);
+  const hideCards = settings.hideVerificationBanner || settings.hideProfileCommunities;
 
-  if (!details && !settings.hideProfileName && !settings.hideProfileHeaderCount) {
-    return;
-  }
-
-  const fullProfile = primary && isProfileContent(pathname);
+  const fullProfile =
+    (hideCards || settings.hideProfileName || settings.hideProfileHeaderCount) &&
+    primary &&
+    isProfileContent(pathname);
 
   if (settings.hideProfileHeaderCount && fullProfile) {
     hideHeaderCount(primary, targets);
@@ -486,17 +520,23 @@ export function profileTargets(
 
   const hideName = settings.hideProfileName && fullProfile;
 
-  if (!hideName && !details) {
+  const hideDetails = hideName || profileDetailKeys.some((key) => settings[key]);
+
+  if (!hideDetails && !(hideCards && fullProfile)) {
     return;
   }
 
   const scopes = profileScopes(document, isProfilePath(pathname) ? primary : null);
 
-  if (settings.hideVerificationBanner && fullProfile) {
-    const banners = verificationBanners(primary, scopes);
+  if (hideCards && fullProfile) {
+    const cards = profileHeaderCards(primary, scopes, settings);
 
-    banners.forEach((banner) => mark(targets, banner));
-    compactWrappers(primary, banners, targets);
+    cards.forEach((card) => mark(targets, card));
+    compactWrappers(primary, cards, targets);
+
+    if (!hideDetails) {
+      return;
+    }
   }
 
   for (const scope of scopes) {
@@ -670,9 +710,7 @@ export function profileTargets(
           settings.hideAffiliates &&
           /\/affiliates\/?$/.test(path) &&
           isProfilePath(path) &&
-          !link.closest(
-            `${bio}, ${bioTranslation}, [data-testid="UserUrl"], [data-profile-field="website"], :is(div, span):has(> svg[data-icon="icon-link"])`,
-          )
+          !link.closest(`${bio}, ${bioTranslation}, ${website}`)
         ) {
           hideElement(link);
         }

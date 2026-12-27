@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Hide the Communities section above profile tabs with a new switch under Profiles.
+
 ## [0.4.0] - Draft
 
 - Choose your Home feed and default profile tab.

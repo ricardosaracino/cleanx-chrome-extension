@@ -44,6 +44,7 @@ test('install defaults enable minimal layout and Open Sans only', () => {
   assert.equal(settings.hideProfileBirthdate, false);
   assert.equal(settings.hideProfileJoinDate, false);
   assert.equal(settings.hideAffiliates, false);
+  assert.equal(settings.hideProfileCommunities, false);
 });
 
 test('corrupt or obsolete storage does not accidentally activate features', () => {
@@ -74,8 +75,10 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
     'cleanx.hideProfileHeaderCount': 1,
     'cleanx.hideProfileSearch': 'false',
     'cleanx.hideAffiliates': 'true',
+    'cleanx.hideProfileCommunities': 'true',
   });
   assert.equal(result.enabled, false);
+  assert.equal(result.hideProfileCommunities, false);
   assert.equal(countChanges(result), 0);
   assert.equal(Object.hasOwn(result, 'hideStickyHeader'), false);
   assert.equal(Object.hasOwn(result, 'hideBirthdate'), false);
@@ -238,6 +241,7 @@ test('changing a single control writes only that setting and the schema version'
     { hideProfileHeaderCount: true },
     { hideProfileSearch: true },
     { hideAffiliates: true },
+    { hideProfileCommunities: true },
     { profileDefaultPage: 'photos' },
   ] as const) {
     await saveSettings(patch);

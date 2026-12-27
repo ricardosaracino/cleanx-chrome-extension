@@ -26,13 +26,13 @@ The examples below show a 750px timeline, two hidden shortcuts and hidden view a
 
 ## Controls
 
-| Section            | Available controls                                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| General / Timeline | Timeline width, Minimal layout, Open Sans, default timeline and default profile tab                                                                                  |
-| Navigation         | Visible navigation items, label style, vertical centering, X logo, account and More menu                                                                             |
-| Interface          | Unread badges, Trends, follow suggestions, Home tabs, borders, Grok controls, search bar, Post button and browser tab notifications                                  |
-| Posts              | View, reply, repost, like and bookmark counts, promoted posts and the Boost button                                                                                   |
-| Profiles           | Verification banner, name, @handle, header count, profile search, parody label, bio, category, location, website, dates, follow counts, affiliates and “Followed by” |
+| Section            | Available controls                                                                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| General / Timeline | Timeline width, Minimal layout, Open Sans, default timeline and default profile tab                                                                                               |
+| Navigation         | Visible navigation items, label style, vertical centering, X logo, account and More menu                                                                                          |
+| Interface          | Unread badges, Trends, follow suggestions, Home tabs, borders, Grok controls, search bar, Post button and browser tab notifications                                               |
+| Posts              | View, reply, repost, like and bookmark counts, promoted posts and the Boost button                                                                                                |
+| Profiles           | Verification banner, name, @handle, header count, profile search, parody label, bio, category, location, website, dates, follow counts, affiliates, “Followed by” and communities |
 
 The 550px toolbar popup and the full settings page share the same controls. The popup scrolls within a maximum height of 590px. Choices move below their labels in windows narrower than 520px or when **Show descriptions** is on. Changes apply to open tabs automatically. Turn off **Enable customizations** to pause without losing your choices.
 
@@ -91,6 +91,7 @@ These switches under **Profiles** start off and work independently.
 | **Hide profile header count** | The post or media total below the pinned name, such as “1,767 photos & videos”.                                       |
 | **Hide profile search**       | The magnifying glass in the profile header at any window width. The sidebar search and search results stay available. |
 | **Hide parody account label** | The “Parody account” text and mask icon.                                                                              |
+| **Hide communities**          | The Communities heading and cards above profile tabs. Links in bios, posts and navigation stay visible.               |
 
 **Hide date of birth** and **Hide date joined** hide each date separately, including its icons and link where present. Both switches start off. The details row stays visible while it contains another field, such as a location or website. Hiding the last field also removes the empty space above the profile tabs.
 

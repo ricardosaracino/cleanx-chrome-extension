@@ -48,4 +48,5 @@ export const switchDetails: Record<BooleanKey, string> = {
   hideFollowCount: 'Hide the links and counts for followers and following.',
   hideAffiliates: 'Hide the affiliate count and link on profiles.',
   hideMutualFollowers: 'Hide people you follow who also follow this account.',
+  hideProfileCommunities: 'Hide the Communities heading and cards above the profile tabs.',
 };

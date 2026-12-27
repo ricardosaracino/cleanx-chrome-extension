@@ -492,7 +492,10 @@ test('Profiles groups related switches and gives each row room in both settings 
           ],
         ],
         ['Dates', ['hideProfileBirthdate', 'hideProfileJoinDate']],
-        ['Connections', ['hideFollowCount', 'hideAffiliates', 'hideMutualFollowers']],
+        [
+          'Connections',
+          ['hideFollowCount', 'hideAffiliates', 'hideMutualFollowers', 'hideProfileCommunities'],
+        ],
       ] as const) {
         const controls = profiles.getByRole('group', { name }).getByRole('switch');
         await expect(controls).toHaveCount(ids.length);

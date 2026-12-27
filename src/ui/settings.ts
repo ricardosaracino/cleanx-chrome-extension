@@ -189,7 +189,13 @@ function render(): void {
         'hideWebsite',
       ) +
         group('Dates', 'hideProfileBirthdate', 'hideProfileJoinDate') +
-        group('Connections', 'hideFollowCount', 'hideAffiliates', 'hideMutualFollowers'),
+        group(
+          'Connections',
+          'hideFollowCount',
+          'hideAffiliates',
+          'hideMutualFollowers',
+          'hideProfileCommunities',
+        ),
       'profile-details',
     );
 

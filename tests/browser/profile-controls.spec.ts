@@ -151,6 +151,79 @@ for (const variant of ['classic', 'modern']) {
     }
   });
 
+  test(`${variant}: Hide communities removes only profile cards and their spacing`, async () => {
+    const app = await launchCleanX();
+    try {
+      await useNativeAppearance(app.settings);
+      const page = await createLayoutPage(app.context, variant);
+      await page.goto('https://x.com/alice/media?filter=photo');
+      await page.evaluate((classic) => {
+        const profile = document.querySelector('#profile')!;
+        const card = `<a role="link" href="/i/communities/123">
+          <div><span>${classic ? 'Communities' : 'Comunidades'}</span></div>
+          <div><strong>Book club</strong><span>200 Members</span></div>
+        </a>`;
+        const space = document.createElement('div');
+        space.id = 'communities';
+        space.style.padding = '16px';
+        space.innerHTML = card;
+        if (classic) {
+          // The card sits beside the details, outside the named profile fields.
+          profile.removeAttribute('data-testid');
+          profile.after(space);
+        } else {
+          profile.append(space);
+        }
+        for (const selector of ['#bio', '#website', '#post']) {
+          document.querySelector(selector)!.insertAdjacentHTML('beforeend', card);
+        }
+        profile.insertAdjacentHTML('beforeend', `
+          <div data-testid="HoverCard">${card}</div>
+          <div role="dialog">${card}</div>
+          <a id="plain-community" href="/i/communities/123">Visit community</a>
+          <div id="external">${card.replace('/i/', 'https://example.org/i/')}</div>
+          <div data-testid="verified_profile_visitor_upsell">Get verified</div>`);
+        document.querySelector('[role="tablist"]')!.insertAdjacentHTML(
+          'afterend',
+          `<div id="after-tabs">${card}</div>`,
+        );
+      }, variant === 'classic');
+
+      const space = page.locator('#communities');
+      const original = await space.innerHTML();
+      const toggle = app.settings.getByRole('switch', { name: 'Hide communities', exact: true });
+      await expect(space).toBeVisible();
+      await toggle.check();
+      await expect(space).toHaveCSS('display', 'none');
+      for (const selector of [
+        '#bio', '#website', '#post', '[data-testid="HoverCard"]', '[role="dialog"]',
+        '#after-tabs', '#external',
+      ]) {
+        await expect(page.locator(`${selector} a[href*="/i/communities/"]`)).toBeVisible();
+      }
+      await expect(page.locator('#plain-community')).toBeVisible();
+      await expect(page.locator('[data-testid="verified_profile_visitor_upsell"]')).toBeVisible();
+      await expect(page.getByRole('tablist')).toBeVisible();
+      await toggle.uncheck();
+      await expect(space).toHaveJSProperty('innerHTML', original);
+      await expect(space).toBeVisible();
+
+      await setPreferences(app.settings, { hideProfileCommunities: true, minimalLayout: true });
+      await space.evaluate((el, html) => {
+        el.innerHTML = html.replace('/i/communities/123', 'https://x.com/i/communities/456/?ref=profile');
+      }, original);
+      await expect(space.locator('a')).toHaveCSS('display', 'none');
+      await page.evaluate(() => history.pushState({}, '', '/i/communities/456'));
+      await expect(space).toBeVisible();
+      await page.evaluate(() => history.pushState({}, '', '/alice'));
+      await expect(space).toBeHidden();
+      await setPreferences(app.settings, { enabled: false });
+      await expect(space.locator('a')).toBeVisible();
+    } finally {
+      await app.close();
+    }
+  });
+
   test(`${variant}: profile detail toggles apply independently to dynamic cards and restore fields`, async () => {
     const app = await launchCleanX();
     try {
@@ -629,6 +702,7 @@ for (const name of [
   'Hide date of birth',
   'Hide date joined',
   'Hide affiliates',
+  'Hide communities',
 ]) {
   test(`${name} defaults off, persists and syncs between options and popup`, async () => {
     const app = await launchCleanX();
