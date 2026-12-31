@@ -8,7 +8,7 @@
 
 ### Technical Changes
 
-- Clarify Git permissions, track [handoff status](handoffs/README.md) and add [continuous integration](.github/workflows/ci.yml) for extension checks and Chromium tests.
+- Clarify Git permissions and track each handoff in the [status index](handoffs/README.md).
 - Align README navigation and privacy formatting. Add [agent instructions](AGENTS.md#start-here) for settings, X page behaviour and offline policy checks.
 
 ## [0.4.0] - Draft
