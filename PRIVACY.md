@@ -1,6 +1,6 @@
 # CleanX Privacy Policy
 
-Last updated December 23, 2026
+Last updated 2026-12-23
 
 CleanX customizes your X timeline, navigation and profiles on your device. It has no backend, advertising or analytics. It does not send your browsing activity or page content to the developer or sell your data.
 

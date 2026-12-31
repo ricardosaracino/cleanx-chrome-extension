@@ -2,9 +2,9 @@
 
 CleanX lets you choose which parts of X to see in Chrome. Set the width of your feed, choose where Home and profiles open, and hide individual controls or counts. Your preferences stay in your browser.
 
-**[Install CleanX from the Chrome Web Store](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj)**
+**[Install CleanX from the Chrome Web Store](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj)** · [Load unpacked](#load-it-in-chrome) · [Controls](#controls) · [Compatibility](#alongside-minimal-twitter) · [Development](#development) · [Structure](#structure) · [Release status](#release-status-and-privacy)
 
-[Load unpacked](#load-it-in-chrome) · [Controls](#controls) · [Compatibility](#alongside-minimal-twitter) · [Development](#development) · [Structure](#structure) · [Release and privacy](#release-status-and-privacy) · [License](#license)
+[Privacy policy](PRIVACY.md) · [MIT license](LICENSE) · [Agent guide](AGENTS.md) · [Changelog](CHANGES.md)
 
 Special thanks to [Minimal Theme for Twitter / X](https://github.com/typefully/minimal-twitter), originally created by Thomas Wang and developed by the Typefully team. Their open-source work helped inform CleanX's layout and compatibility handling.
 
@@ -126,7 +126,7 @@ npm run screenshots
 
 `npm run screenshots` captures the settings in display order. It saves the README images in [assets/screenshots](assets/screenshots/) and the 1280×800 Chrome Web Store images in [assets/screenshots/store](assets/screenshots/store/).
 
-CleanX follows [Snap Copy’s formatting conventions](https://github.com/ricardosaracino/snap-copy). EditorConfig sets two-space indentation and LF line endings. Prettier targets 100 columns, sorts and merges TypeScript imports, and uses `scripts/block-spacing.cjs` for block spacing and braces. ESLint enforces the same formatting on application code and scripts. ESLint also disallows blank lines between consecutive imports, including in tests. HTML and test files otherwise keep their existing spacing. Generated files, caches, IDE files, the npm lockfile, and third-party licenses are excluded from formatting.
+CleanX follows [Snap Copy’s formatting conventions](https://github.com/ricardosaracino/snap-copy-web). EditorConfig sets two-space indentation and LF line endings. Prettier targets 100 columns, sorts and merges TypeScript imports, and uses `scripts/block-spacing.cjs` for block spacing and braces. ESLint enforces the same formatting on application code and scripts. ESLint also disallows blank lines between consecutive imports, including in tests. HTML and test files otherwise keep their existing spacing. Generated files, caches, IDE files, the npm lockfile, and third-party licenses are excluded from formatting.
 
 The development compiler is pinned to TypeScript 6.0.3 for compatibility with typescript-eslint.
 
@@ -168,6 +168,6 @@ CleanX reads X page content in your browser to apply your choices. Default feed 
 
 ## License
 
-CleanX is licensed under the [MIT License](LICENSE).
+[MIT License](LICENSE) · Copyright © 2026 Ricardo Saracino
 
 Open Sans is distributed under its SIL Open Font License. [Minimal Twitter](https://github.com/typefully/minimal-twitter) informed compatibility selectors and the virtualized-ad technique. Its MIT notice is included in `assets/licenses` and the built extension. CleanX is independently implemented and is not affiliated with X or Minimal Twitter.

@@ -1,21 +1,35 @@
-# Project scope
+# Agent instructions for CleanX
+
+## Start here
+
+[README](README.md) · [Privacy policy](PRIVACY.md) · [License](LICENSE) · [Changelog](CHANGES.md)
+
+Run `git status --short` and review the relevant diff before editing. Preserve unrelated changes.
+
+| Task         | Where to start                                                                                                                                                                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Settings     | Trace [shared defaults](src/shared/settings.ts) through the [settings UI](src/ui/settings.ts) to the [content script](src/content/index.ts). Reuse a single setting across the popup and options page.                                               |
+| X layout     | Start with [selectors](src/content/selectors.ts) and [page context](src/content/page-context.ts). Check navigation, disabling and restoration on both Home and profiles.                                                                             |
+| Verification | Run `npm run check` and, for browser behaviour, `npm run test:e2e`. The [policy renderer](scripts/privacy.ts) and [browser test](tests/browser/privacy.spec.ts) expect the CleanX title and a date starting with `Last updated` followed by a space. |
+
+## Project scope
 
 - Never modify another project. Treat other projects as read-only, including when running scripts, applying automated fixes, or following symlinks or junctions.
 
-# Imports
+## Imports
 
 - Keep consecutive JavaScript and TypeScript imports together without blank lines, including in scripts and tests. Preserve comments and the order of side-effect imports.
 
-# TypeScript changes
+## TypeScript changes
 
 Whenever you create or edit a `.ts`, `.tsx`, `.mts`, or `.cts` file, run the following steps before handing back the work. Include tests and declaration files. Run commands from the owning package directory.
 
-## Before editing
+### Before editing
 
 - Read `package.json`, the applicable `.editorconfig` files, and the project's Prettier and lint configurations. Use the project's package manager, local tools, plugins, and ignore rules.
 - Resolve EditorConfig settings per file. Honour nested overrides, test exceptions, and `unset` values. Follow applicable JetBrains `ij_typescript_*` settings for imports, quotes, semicolons, and braces when writing code.
 
-## After editing
+### After editing
 
 1. **Format the changed files.** Run `npm exec --no -- prettier --write` followed by the quoted paths of the TypeScript files you changed. Keep EditorConfig support enabled. Avoid repository-wide writes.
 2. **Lint the project.** Run `npm run lint`. If the script is missing, run the configured local linter on the changed files, preserving project flags such as `--type-aware`. Fix issues introduced by your changes. Use `lint:fix` only if it can limit writes to the intended files.
@@ -26,7 +40,13 @@ Repeat the checks after any fixes. Review the diff and preserve unrelated edits.
 
 In the final response, briefly report which checks passed, failed, or could not run. Identify any pre-existing failures or conflicting rules separately.
 
-## Commit Messages
+## Documentation and handoff
+
+- Keep the README introduction and navigation above the detailed sections. Preserve section anchors, examples and third-party notices. The bundled policy supports headings, paragraphs and inline HTTPS links.
+- Check relative links, heading targets and the final diff. Keep policy wording and licensing terms intact during layout changes.
+- Summarize the change, checks run, remaining risks and next step if work is unfinished. Note the X views and extension surfaces tested, including any signed-in checks still pending.
+
+## Commit messages
 
 - Never create or amend a Git commit.
 - Leave all changes uncommitted for manual review.

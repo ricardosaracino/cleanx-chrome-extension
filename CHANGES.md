@@ -6,6 +6,10 @@
 
 - Add **Hide communities** under **Profiles** to hide the Communities heading, cards and extra spacing above the profile tabs. It starts off, works independently of Minimal layout and leaves community links in bios, posts and navigation available.
 
+### Technical Changes
+
+- Align README navigation and privacy formatting. Add [agent instructions](AGENTS.md#start-here) for settings, X page behaviour and offline policy checks.
+
 ## [0.4.0] - Draft
 
 ### Added
