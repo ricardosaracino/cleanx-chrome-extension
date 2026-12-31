@@ -2,7 +2,7 @@
 
 ## Start here
 
-[README](README.md) · [Privacy policy](PRIVACY.md) · [License](LICENSE) · [Changelog](CHANGES.md)
+[README](README.md) · [Privacy policy](PRIVACY.md) · [License](LICENSE) · [Changelog](CHANGES.md) · [Handoffs](handoffs/README.md)
 
 Run `git status --short` and review the relevant diff before editing. Preserve unrelated changes.
 
@@ -12,9 +12,32 @@ Run `git status --short` and review the relevant diff before editing. Preserve u
 | X layout     | Start with [selectors](src/content/selectors.ts) and [page context](src/content/page-context.ts). Check navigation, disabling and restoration on both Home and profiles.                                                                             |
 | Verification | Run `npm run check` and, for browser behaviour, `npm run test:e2e`. The [policy renderer](scripts/privacy.ts) and [browser test](tests/browser/privacy.spec.ts) expect the CleanX title and a date starting with `Last updated` followed by a space. |
 
+## Git permissions
+
+- Leave edits unstaged for review by default. A request to commit authorizes staging and committing the requested work. A request to push also authorizes the necessary commit and a normal push to the requested branch, including `main` when specified.
+- Apply permission only to the repositories and changes in the current request. For a multi-project request, check each repository separately. Preserve unrelated staged, unstaged and untracked work.
+- Review the diff, run applicable checks and verify the destination before pushing. If the remote advances, inspect the new commits and revalidate the combined result. Verify the remote commit and report CI failures or pending checks.
+- Get separate explicit authorization for history rewrites, force pushes, tags, releases, signing, store submissions and deployments. A Git push alone grants none of these permissions.
+
+## Handoff lifecycle
+
+Use the [handoff index](handoffs/README.md) as the source of status. Read the relevant brief and check the current branch before resuming work. Keep one row per brief and update it in the same change as the work.
+
+- **Planned** records a proposal. **In progress** means work has started. **Blocked** names the dependency and what would unblock it.
+- **Partial** separates working behaviour from outstanding scope. **Implemented** requires a link to the implementation or delivered document and verification evidence. Record release status separately.
+- **Archived** retains the history of a retired or superseded item. Link its replacement or explain why it ended. Reopen the existing item if work resumes.
+
+For a new brief, use `handoffs/<topic>.md`. Record the goal, owning component, current behaviour, remaining work, relevant files, checks and results, and the next concrete action. Keep secrets and personal data out of examples. Use the existing guide directly when it already covers the topic.
+
+## Continuous integration
+
+[CI](.github/workflows/ci.yml) runs on pull requests targeting `main`, pushes to `main` and manual dispatch. Run `python .github/check_docs.py` from the repository root with Python 3.10 or newer to check local file links, JSON examples and handoff coverage.
+
+Run `npm ci`, `npm run check`, `npx playwright install --with-deps chromium` and `npm run test:e2e` with Node.js 24 on Linux. Signed-in X checks remain manual.
+
 ## Project scope
 
-- Never modify another project. Treat other projects as read-only, including when running scripts, applying automated fixes, or following symlinks or junctions.
+- Treat other projects as read-only unless explicitly included in the request, including when running scripts, applying automated fixes, or following symlinks or junctions.
 
 ## Imports
 
@@ -48,9 +71,7 @@ In the final response, briefly report which checks passed, failed, or could not 
 
 ## Commit messages
 
-- Never create or amend a Git commit.
-- Leave all changes uncommitted for manual review.
-- Always provide a suggested commit message after completing changes.
+- For uncommitted work, suggest one commit message.
 - Start with a concise, descriptive title summarizing the overall changes.
 - Separate the title from the bullet points with a blank line.
 - Format supporting details as bullet points using `-`.
@@ -155,5 +176,4 @@ Maintain two changelog files in the project root.
 - Never automatically increment version numbers.
 - Never apply store restrictions to `CHANGES.md`.
 - Never modify previously published release history unless explicitly requested.
-- Never commit changes.
-- Never create tags, push, upload, or publish releases without explicit authorization.
+- Follow [Git permissions](#git-permissions) for commits, pushes and releases.
